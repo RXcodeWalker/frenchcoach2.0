@@ -321,6 +321,12 @@ interface LabOpenedProps {
   entry: LabEntry;
 }
 
+/** A tap on a liaison arc (Lab sentence or "How it sounded"): the kind and where, never the words. */
+interface LiaisonArcTapProps {
+  kind: 'compulsory' | 'forbidden';
+  entry: LabEntry;
+}
+
 // Teacher dashboard (docs/systems/teacher-dashboard.md §7): enums and counts only —
 // never a class name, student name, code, transcript or mark comment.
 interface ClassJoinedProps {
@@ -600,6 +606,7 @@ export type TelemetryEvent =
   | { name: 'share_card_action';       props: ShareCardActionProps }
   | { name: 'lab_opened';              props: LabOpenedProps }
   | { name: 'lab_take';                props: LabTakeProps }
+  | { name: 'liaison_arc_tap';         props: LiaisonArcTapProps }
   | { name: 'lab_focus_word_used';     props: LabFocusWordUsedProps }
   | { name: 'monthly_check_done';      props: MonthlyCheckDoneProps }
   | { name: 'ear_training_round';      props: EarTrainingRoundProps }
@@ -701,6 +708,7 @@ const DECLARED_PROPS = {
   share_card_action: ['card', 'method', 'outcome'],
   lab_opened: ['entry'],
   lab_take: ['words_clear', 'words_total', 'take_index'],
+  liaison_arc_tap: ['kind', 'entry'],
   lab_focus_word_used: ['verdict'],
   monthly_check_done: ['words_clear', 'words_total', 'sentences_measured', 'first_check'],
   ear_training_round: ['correct', 'total'],

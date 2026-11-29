@@ -10,6 +10,7 @@ import { correct, enter, enterReduced, fill } from '../../components/motion/vari
 import { clipWindow } from '../../domain/pronunciation/lab/clipWindows';
 import { pickedFocusWord } from '../../domain/pronunciation/lab/focusWords';
 import { respellWord } from '../../domain/pronunciation/lab/respell';
+import { liaisonSpans, type LiaisonSpan } from '../../domain/pronunciation/lab/liaison';
 import { tokenizeSentence, watchOutFor, wordPlayTexts, type SentenceToken } from '../../domain/pronunciation/lab/textFeatures';
 import { SOUND_TIPS, tipFor } from '../../domain/pronunciation/lab/tips';
 import { buildLabTake, drillVerdict, takeWords, type LabTake, type LabWordItem } from '../../domain/pronunciation/lab/wordStates';
@@ -20,6 +21,7 @@ import { track, type LabEntry } from '../../services/telemetry/telemetryService'
 import { checkableAudio, useAudioBlobRecorder } from '../recording/useAudioBlobRecorder';
 import { failureOf } from './checkFailure';
 import { recordLabDrill, recordLabTake } from './labStore';
+import { LiaisonArcButton, LiaisonLegend } from './LiaisonArcs';
 import { RecordControl } from './RecordControl';
 import { playClip, stopClip } from './audio/clipPlayer';
 import { ListenSpeedControl, useListenSpeed } from './ListenSpeed';
@@ -121,48 +123,88 @@ function Stepper({ step, reduced }: { step: LabStep; reduced: boolean }) {
   );
 }
 
-/** The sentence before a take: each word plays on its own; "watch out for" sounds are underlined. */
+/**
+ * The sentence before a take: each word plays on its own; "watch out for"
+ * sounds are underlined; compulsory and forbidden liaisons are arcs between the
+ * two words that play the pair (rules: `domain/pronunciation/lab/liaisonRules.ts`).
+ */
 function ListenSentence({
   tokens,
   underlines,
+  spans,
   onWord,
+  onArc,
 }: {
   tokens: SentenceToken[];
   underlines: Map<number, Array<[number, number]>>;
+  spans: readonly LiaisonSpan[];
   onWord: (index: number) => void;
+  onArc: (span: LiaisonSpan) => void;
 }) {
+  const wordButton = (i: number) => {
+    const token = tokens[i];
+    const ranges = underlines.get(i) ?? [];
+    const parts: Array<{ text: string; marked: boolean }> = [];
+    let at = 0;
+    for (const [start, end] of [...ranges].sort((x, y) => x[0] - y[0])) {
+      if (start > at) parts.push({ text: token.text.slice(at, start), marked: false });
+      parts.push({ text: token.text.slice(Math.max(start, at), end), marked: true });
+      at = Math.max(at, end);
+    }
+    if (at < token.text.length) parts.push({ text: token.text.slice(at), marked: false });
+    return (
+      <button
+        key={`${token.start}`}
+        type="button"
+        onClick={() => onWord(i)}
+        aria-label={`Hear « ${token.norm} »`}
+        className="rounded-[6px] px-0.5 transition-colors duration-state ease-smooth hover:bg-track"
+      >
+        {parts.map((p, j) =>
+          p.marked ? (
+            <span key={j} className="underline decoration-action decoration-dotted decoration-2 underline-offset-4">
+              {p.text}
+            </span>
+          ) : (
+            <span key={j}>{p.text}</span>
+          ),
+        )}
+      </button>
+    );
+  };
+
+  // Words joined by an arc stay on one line (a run); an arc sits in the 6 px gap between its two words.
+  const byFrom = new Map(spans.map((s) => [s.fromToken, s]));
+  const runs: number[][] = [];
+  for (let i = 0; i < tokens.length; ) {
+    const run = [i];
+    while (byFrom.has(run[run.length - 1])) run.push(run[run.length - 1] + 1);
+    runs.push(run);
+    i = run[run.length - 1] + 1;
+  }
   return (
     <p className="flex flex-wrap gap-x-1.5 gap-y-1 text-[20px] leading-relaxed text-ink" lang="fr">
-      {tokens.map((token, i) => {
-        const ranges = underlines.get(i) ?? [];
-        const parts: Array<{ text: string; marked: boolean }> = [];
-        let at = 0;
-        for (const [start, end] of [...ranges].sort((a, b) => a[0] - b[0])) {
-          if (start > at) parts.push({ text: token.text.slice(at, start), marked: false });
-          parts.push({ text: token.text.slice(Math.max(start, at), end), marked: true });
-          at = Math.max(at, end);
-        }
-        if (at < token.text.length) parts.push({ text: token.text.slice(at), marked: false });
-        return (
-          <button
-            key={`${token.start}`}
-            type="button"
-            onClick={() => onWord(i)}
-            aria-label={`Hear « ${token.norm} »`}
-            className="rounded-[6px] px-0.5 transition-colors duration-state ease-smooth hover:bg-track"
-          >
-            {parts.map((p, j) =>
-              p.marked ? (
-                <span key={j} className="underline decoration-action decoration-dotted decoration-2 underline-offset-4">
-                  {p.text}
+      {runs.map((run) =>
+        run.length === 1 ? (
+          wordButton(run[0])
+        ) : (
+          <span key={tokens[run[0]].start} className="inline-flex items-start pb-7">
+            {run.map((i, k) => {
+              const span = byFrom.get(i);
+              return (
+                <span key={tokens[i].start} className="inline-flex items-start">
+                  {wordButton(i)}
+                  {span && k < run.length - 1 && (
+                    <span className="relative inline-block w-1.5 self-stretch">
+                      <LiaisonArcButton span={span} words={[tokens[span.fromToken].norm, tokens[span.toToken].norm]} onPlay={onArc} />
+                    </span>
+                  )}
                 </span>
-              ) : (
-                <span key={j}>{p.text}</span>
-              ),
-            )}
-          </button>
-        );
-      })}
+              );
+            })}
+          </span>
+        ),
+      )}
     </p>
   );
 }
@@ -255,10 +297,13 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
   const underlines = useMemo(() => {
     const map = new Map<number, Array<[number, number]>>();
     for (const feature of watchOutFor(targetSentence)) {
+      // A liaison is drawn as an arc between its two words, not as dotted letters.
+      if (feature.family === 'liaison') continue;
       for (const h of feature.highlights) map.set(h.tokenIndex, [...(map.get(h.tokenIndex) ?? []), [h.start, h.end]]);
     }
     return map;
   }, [targetSentence]);
+  const liaisons = useMemo(() => liaisonSpans(targetSentence), [targetSentence]);
 
   /** Each sentence take's recording, by take index. In memory only; dropped with the component. */
   const takeBlobs = useRef<Blob[]>([]);
@@ -536,7 +581,18 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
       {/* Listen + Say it */}
       {(state.step === 'listen' || state.step === 'say') && (
         <div className="space-y-4">
-          <ListenSentence tokens={tokens} underlines={underlines} onWord={(i) => { stopAudio(); void native(wordPlayTexts(targetSentence, i)); }} />
+          <ListenSentence
+            tokens={tokens}
+            underlines={underlines}
+            spans={liaisons}
+            onWord={(i) => { stopAudio(); void native(wordPlayTexts(targetSentence, i)); }}
+            onArc={(span) => {
+              stopAudio();
+              track({ name: 'liaison_arc_tap', props: { kind: span.kind, entry } });
+              void native([span.playText]);
+            }}
+          />
+          <LiaisonLegend spans={liaisons} />
           <div className="flex flex-wrap items-center gap-2">
             <PlayButton
               label="Listen"

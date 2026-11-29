@@ -503,4 +503,35 @@ describe('LabPractice — slower listening, sound cues and longer answers', () =
     expect(onResult).toHaveBeenCalledWith(null);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+
+  it('liaison arc: a compulsory arc plays the pair and is counted without any text; the legend says what it means', async () => {
+    renderLab();
+    const arc = screen.getByRole('button', { name: 'Link « les » to « enfants » with a z sound. Tap to hear it.' });
+    expect(arc.getAttribute('data-liaison')).toBe('compulsory');
+    await click(arc);
+    expect(audio.playNative).toHaveBeenLastCalledWith(['les enfants'], expect.objectContaining({ synthesize: false }));
+    expect(trackMock).toHaveBeenCalledWith({ name: 'liaison_arc_tap', props: { kind: 'compulsory', entry: 'learn_feedback' } });
+    expect(screen.getByLabelText('What the arcs mean').textContent).toMatch(/Link the sounds/);
+    // The dotted underline is replaced by the arc for a liaison.
+    expect(screen.queryByText('Don’t link')).toBeNull();
+  });
+
+  it('liaison arc: a forbidden arc (les héros) says "don\'t link" in words and plays the pair', async () => {
+    render(<LabPractice targetSentence="Les héros et un ami arrivent." entry="lab_home" onDone={vi.fn()} />);
+    const arcs = screen.getAllByRole('button', { name: /Tap to hear it\.$/ });
+    expect(arcs.map((a) => a.getAttribute('aria-label'))).toEqual([
+      'Don’t link « les » to « héros ». Tap to hear it.',
+      'Don’t link « et » to « un ». Tap to hear it.',
+      'Link « un » to « ami » with a n sound. Tap to hear it.',
+    ]);
+    await click(arcs[0]);
+    expect(audio.playNative).toHaveBeenLastCalledWith(['les héros'], expect.objectContaining({ synthesize: false }));
+    expect(trackMock).toHaveBeenCalledWith({ name: 'liaison_arc_tap', props: { kind: 'forbidden', entry: 'lab_home' } });
+  });
+
+  it('a sentence with no sourced liaison draws no arc and no legend', () => {
+    render(<LabPractice targetSentence="Je mange du pain." entry="lab_home" onDone={vi.fn()} />);
+    expect(screen.queryByLabelText('What the arcs mean')).toBeNull();
+    expect(document.querySelector('[data-liaison]')).toBeNull();
+  });
 });

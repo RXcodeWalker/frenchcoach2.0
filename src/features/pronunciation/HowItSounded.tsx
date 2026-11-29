@@ -6,14 +6,17 @@ import { PlayButton } from '../../components/ui/PlayButton';
 import { enter, enterReduced, fill, stagger } from '../../components/motion/variants';
 import { TRIM_CONFIG } from '../../domain/examPronunciation/trim';
 import type { HeardAsNote } from '../../domain/transcription/misheardExpressions';
+import { liaisonSpans, type LiaisonSpan } from '../../domain/pronunciation/lab/liaison';
 import { tokenizeSentence, watchOutFor, type SoundFeature } from '../../domain/pronunciation/lab/textFeatures';
 import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import { measureAnswerFlow, type AnswerFlow, type FlowSpan } from './audio/answerPauses';
 import { playClip, stopClip } from './audio/clipPlayer';
 import { playNative, stopNative } from './audio/nativeVoice';
 import { playNativeChunks } from './audio/playChunks';
+import { track } from '../../services/telemetry/telemetryService';
 import { NATIVE_PREPARING, NATIVE_UNAVAILABLE, flowLine } from './labCopy';
 import { ChunkedPractice } from './ChunkedPractice';
+import { LiaisonArcButton, LiaisonLegend } from './LiaisonArcs';
 import { ListenSpeedControl, useListenSpeed } from './ListenSpeed';
 
 /**
@@ -134,7 +137,19 @@ function FlowTimeline({ flow, reduced }: { flow: AnswerFlow; reduced: boolean })
 }
 
 /** The corrected sentence with each sound to listen for underlined where it is spelled. */
-function MarkedSentence({ sentence, features, active }: { sentence: string; features: readonly SoundFeature[]; active: number }) {
+function MarkedSentence({
+  sentence,
+  features,
+  active,
+  spans,
+  onArc,
+}: {
+  sentence: string;
+  features: readonly SoundFeature[];
+  active: number;
+  spans: readonly LiaisonSpan[];
+  onArc: (span: LiaisonSpan) => void;
+}) {
   const text = sentence.normalize('NFC');
   const tokens = tokenizeSentence(text);
   const marks = new Map<number, { start: number; end: number; feature: number }[]>();
@@ -145,10 +160,20 @@ function MarkedSentence({ sentence, features, active }: { sentence: string; feat
       marks.set(h.tokenIndex, list);
     }
   });
+  const arcTo = new Map(spans.map((s) => [s.toToken, s]));
   const out: ReactNode[] = [];
   let cursor = 0;
   tokens.forEach((tok, ti) => {
-    if (tok.start > cursor) out.push(text.slice(cursor, tok.start));
+    const arc = arcTo.get(ti);
+    if (arc && tok.start > cursor) {
+      // The gap before this word carries its liaison arc; a no-break space keeps the two words on one line.
+      out.push(
+        <span key={`arc-${ti}`} className="relative whitespace-nowrap">
+          {'\u00a0'}
+          <LiaisonArcButton span={arc} words={[tokens[arc.fromToken].norm, tok.norm]} onPlay={onArc} />
+        </span>,
+      );
+    } else if (tok.start > cursor) out.push(text.slice(cursor, tok.start));
     const ms = (marks.get(ti) ?? []).slice().sort((a, b) => a.start - b.start);
     let c = 0;
     ms.forEach((m, mi) => {
@@ -171,7 +196,7 @@ function MarkedSentence({ sentence, features, active }: { sentence: string; feat
   });
   if (cursor < text.length) out.push(text.slice(cursor));
   return (
-    <p lang="fr" className="text-body-base leading-loose text-ink">
+    <p lang="fr" className={`text-body-base text-ink ${spans.length > 0 ? 'leading-[2.4]' : 'leading-loose'}`}>
       {out}
     </p>
   );
@@ -204,6 +229,7 @@ export function HowItSounded({ answerBlob, sentence, heardAs = [], onPractiseOpe
   const handledSignal = useRef(openSignal);
   const target = sentence.trim();
   const features = useMemo(() => (target ? watchOutFor(target) : []), [target]);
+  const liaisons = useMemo(() => (target ? liaisonSpans(target) : []), [target]);
 
   useEffect(() => {
     alive.current = true;
@@ -374,11 +400,21 @@ export function HowItSounded({ answerBlob, sentence, heardAs = [], onPractiseOpe
       )}
 
       {/* 3. The sounds in the corrected sentence, marked where they are spelled. */}
-      {features.length > 0 && (
+      {(features.length > 0 || liaisons.length > 0) && (
         <motion.div variants={item} className="space-y-3">
           <SectionLabel icon={Ear}>Sounds to listen for</SectionLabel>
-          <div className="rounded-control border border-hairline p-3">
-            <MarkedSentence sentence={target} features={features} active={active} />
+          <div className="space-y-2 rounded-control border border-hairline p-3">
+            <MarkedSentence
+              sentence={target}
+              features={features}
+              active={active}
+              spans={liaisons}
+              onArc={(span) => {
+                track({ name: 'liaison_arc_tap', props: { kind: span.kind, entry: 'how_it_sounded' } });
+                void native(span.playText, speed);
+              }}
+            />
+            <LiaisonLegend spans={liaisons} />
           </div>
           <ul className="flex flex-wrap gap-2">
             {features.map((f, i) => (

@@ -19,6 +19,25 @@ import type { WeakSound } from '../../domain/pronunciation/lab/weakSound';
 import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import { TRIM_CONFIG, type PauseStats } from '../../domain/examPronunciation/trim';
 
+/**
+ * Liaison arcs (rules: `domain/pronunciation/lab/liaisonRules.ts`). The arc's
+ * SHAPE carries the meaning as well as its colour (solid = link, dashed with a
+ * slash = don't link), and the name always says it in words. Teaching, never a
+ * verdict on the learner.
+ */
+export const LIAISON_LEGEND = {
+  link: 'Link the sounds',
+  noLink: 'Don’t link',
+  hint: 'Tap an arc to hear it.',
+} as const;
+
+/** Spoken name of a liaison arc. `a` and `b` are the two words as written. */
+export function liaisonArcLabel(kind: 'compulsory' | 'forbidden', a: string, b: string, consonant: string | null): string {
+  return kind === 'compulsory'
+    ? `Link « ${a} » to « ${b} »${consonant ? ` with a ${consonant} sound` : ''}. Tap to hear it.`
+    : `Don’t link « ${a} » to « ${b} ». Tap to hear it.`;
+}
+
 export interface WordStateDisplay {
   /** Shown before the word; aria-hidden (the label carries the meaning). */
   glyph: string;
