@@ -14,6 +14,10 @@ export const STORAGE_KEYS = {
   // monthly-check results (no audio, no sentence text). Account-scoped, LOCAL ONLY: never synced, never in a request body or an analytics property
   // (see features/pronunciation/__tests__/labStorePrivacy.test.ts).
   pronunciationLab: 'frenchCoach_pronunciationLab',
+  // Pronunciation Lab "then and now" — only a count and a start day for the learner's own kept recordings (the audio itself is
+  // IndexedDB, services/takeTimeline/takeStore.ts), so the screen can say honestly when the browser cleared them. Account-scoped,
+  // LOCAL ONLY (see features/pronunciation/__tests__/takeTimelinePrivacy.test.ts).
+  takeTimeline: 'frenchCoach_takeTimeline',
   // Junior track (Batch 3A) — the learner's track and Junior progress. Account-scoped (not device-scoped), local only:
   // never synced, never part of a Session/XP/mastery write (see domain/junior/__tests__/juniorIsolation.test.ts).
   learnerTrack:   'frenchCoach_learnerTrack',

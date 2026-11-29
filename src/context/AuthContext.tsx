@@ -224,3 +224,12 @@ export function useAuth(): AuthContextValue {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 }
+
+/**
+ * The auth value, or null outside an `AuthProvider`. For leaf features that only
+ * *narrow* what they do from it (the Lab's "then and now" saver stands down for a
+ * guardian-pending account) and must still render in isolation.
+ */
+export function useOptionalAuth(): AuthContextValue | null {
+  return useContext(AuthContext);
+}
