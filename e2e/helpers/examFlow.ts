@@ -25,6 +25,16 @@ export async function skipOnboardingIfShown(page: Page) {
     await skip.first().click({ force: true });
   } catch {
     // already past onboarding
+    return;
+  }
+  // 'Skip for now' lands on the short "You're all set" screen (OnboardingReady);
+  // its skip button goes on to the page the test asked for (returnTo).
+  const ready = page.getByTestId('onboarding-ready-skip');
+  try {
+    await ready.waitFor({ state: 'visible', timeout: 10000 });
+    await ready.click({ force: true });
+  } catch {
+    // no welcome screen
   }
 }
 
@@ -131,7 +141,7 @@ export async function enterExam(page: Page, mode: 'sim' | 'coached') {
 
   if (mode === 'coached') {
     await page.getByRole('button', { name: /Coached Practice/ }).click({ force: true });
-    await page.getByRole('main').locator('.grid button').first().click({ force: true });
+    await page.getByTestId('exam-set-card').first().click({ force: true });
   } else {
     await clickButton(page, 'Start Exam Sim');
   }

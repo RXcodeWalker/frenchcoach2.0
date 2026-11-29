@@ -339,6 +339,7 @@ describe('recorded-voices catalogue coverage', () => {
   // 2026-11-16: 40 sports questions (spo_61–spo_100, ~17k) take the catalogue to ~743k. Guard raised to 750k.
   // 2026-11-16: 30 emotions questions (emo_71–emo_100) take the catalogue to ~755k. Guard raised to 765k.
   // 2026-11-17: 39 environment questions (env_62–env_100, ~19k) take the catalogue to ~774k. Guard raised to 785k.
+  // 2026-11-29: the catalogue is ~830k (Lab sentences/lexicon, Dictée). Owner raised the guard to 1M.
   it('keeps the recording budget under the owner-set guard', () => {
     const chars = CATALOGUE.reduce((n, l) => n + l.text.length, 0);
     expect(chars).toBeLessThan(BUDGET_LIMIT_CHARS);

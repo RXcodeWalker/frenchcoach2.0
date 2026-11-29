@@ -170,6 +170,10 @@ async function runSpokenExamToResults(page: Page) {
 
 /** The marks as the candidate sees them: the /40 total and the criteria card. */
 async function marksSnapshot(page: Page): Promise<{ total: string; card: string }> {
+  // The hero's total counts up from 0 (CountUp): read it only once it shows the final value.
+  const ring = page.locator('[aria-label$=" out of 40"]').first();
+  const final = /^(\d+) out of 40$/.exec((await ring.getAttribute('aria-label')) ?? '')?.[1];
+  await expect(page.getByTestId('exam-total')).toHaveText(final ?? /\d+/, { timeout: 10_000 });
   const total = /(\d+)\s*\/40/.exec(await bodyText(page))?.[0] ?? '';
   const card = await page.getByTestId('exam-marks').innerText();
   return { total, card };

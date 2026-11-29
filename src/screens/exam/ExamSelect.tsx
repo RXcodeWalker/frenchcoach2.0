@@ -282,6 +282,7 @@ export function ExamSelect({ onSelect, onAutoFallback, notice, onDismissNotice, 
                     key={set.questionSetId}
                     variants={v}
                     onClick={() => onSelect(set, mode === 'coached')}
+                    data-testid="exam-set-card"
                     className="rounded-card border border-hairline bg-surface p-4 text-left transition-colors duration-state ease-smooth hover:border-hairline-strong active:scale-[.97]"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">

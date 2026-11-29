@@ -180,8 +180,8 @@ describe('buildTeacherScript — examiner groups keep their own order', () => {
 
 describe('buildTeacherScript — Predict calibration lines', () => {
   const calibration = [
-    { id: 'reason' as const, answer: 'no' as const, verdict: 'wrong' as const, text: "You did better than you thought, here it is: « parce que c'est drôle ».", quote: "parce que c'est drôle" },
-    { id: 'mistakes' as const, answer: 'yes' as const, verdict: 'right' as const, text: "Good ear: there's one thing to fix, starting with « mon mère »." },
+    { id: 'reason' as const, prompt: 'Did you give a reason?', answer: 'no' as const, verdict: 'wrong' as const, text: "You did better than you thought, here it is: « parce que c'est drôle ».", quote: "parce que c'est drôle" },
+    { id: 'mistakes' as const, prompt: 'Did you make any mistakes?', answer: 'yes' as const, verdict: 'right' as const, text: "Good ear: there's one thing to fix, starting with « mon mère »." },
   ];
 
   it('sit between the opening and what went well, one talk line each', () => {
@@ -267,7 +267,7 @@ describe('buildCoachTeacherScript — what this answer does, quoted', () => {
     expect(plain.find((l) => l.role === 'highlights')?.text).toBe(
       "In this answer you gave a reason (« parce que c'est délicieux ») and talked about the past (« j'ai mangé »).",
     );
-    const calibration = [{ id: 'reason' as const, answer: 'yes' as const, verdict: 'right' as const, text: 'x', quote: 'parce que' }];
+    const calibration = [{ id: 'reason' as const, prompt: 'Did you give a reason?', answer: 'yes' as const, verdict: 'right' as const, text: 'x', quote: 'parce que' }];
     const withVerdict = talk(buildCoachTeacherScript(feedback, { transcript, calibration }));
     expect(withVerdict.find((l) => l.role === 'highlights')?.text).toBe("In this answer you talked about the past (« j'ai mangé »).");
   });

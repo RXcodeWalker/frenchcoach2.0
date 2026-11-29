@@ -235,8 +235,8 @@ async function speakBrowser(text: string, gen: number, onStart?: () => void): Pr
   return new Promise((resolve) => {
     let settled = false;
     let started = false;
-    let startWatch = 0;
-    let endWatch = 0;
+    let startWatch: ReturnType<typeof setTimeout> | undefined = undefined;
+    let endWatch: ReturnType<typeof setTimeout> | undefined = undefined;
     const finish = () => {
       if (settled) return;
       settled = true;
