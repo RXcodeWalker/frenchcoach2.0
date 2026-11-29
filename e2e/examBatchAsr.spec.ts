@@ -95,11 +95,11 @@ test.describe('Exam Sim — answers marked from Whisper, live captions as fallba
 
     // A turn's recording is handed to Whisper once the examiner has finished speaking the next
     // line (headless Chromium has no speech synthesis, so that happens when the next recording
-    // starts) — by the end of the second turn the first answer has been read, so go offline then.
+    // starts). Go offline after the first turn by which an answer has been read — how many
+    // turns that takes depends on the examiner's pacing, so don't pin it to a turn number.
     let wentOffline = false;
     await answerUntilReview(page, async (i) => {
-      if (!wentOffline && i === 1) {
-        await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
+      if (!wentOffline && i >= 1 && sent.length >= 1) {
         network.offline = true;
         await context.setOffline(true);
         wentOffline = true;

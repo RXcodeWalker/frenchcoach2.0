@@ -21,21 +21,27 @@ const TOPIC = 'hobbies';
 // A 'standard' session plans 10 slots, 3 of them review; with nothing due those 3
 // stay empty, so at most 7 questions can come back. The "fewer matches than
 // requested" tests need a core topic + focus with 1–6 matches, and the "zero
-// matches" test one with none. Pick both from the bank so ordinary content
-// edits (new questions, re-tagged time frames) can't break them.
+// matches" test a topic + focus with none (but a non-empty unfiltered pool) —
+// core topics are now big enough to match every focus, so that one searches
+// every topic. Pick both from the bank so ordinary content edits (new
+// questions, re-tagged time frames) can't break them.
 const CORE_TOPICS = TOPICS.filter((t) => !t.isAdvanced).map((t) => t.key);
+const ALL_TOPICS = TOPICS.map((t) => t.key);
 const FOCI: GrammarFocus[] = ['future', 'past', 'present', 'opinion'];
-function findTopicAndFilter(accept: (matches: number) => boolean): { topic: string; filters: LearnFilters } {
-  for (const topic of CORE_TOPICS) {
+function findTopicAndFilter(
+  accept: (matches: number, unfiltered: number) => boolean,
+  topics: string[] = CORE_TOPICS,
+): { topic: string; filters: LearnFilters } {
+  for (const topic of topics) {
     for (const grammar of FOCI) {
       const filters: LearnFilters = { grammar };
-      if (accept(filterPool(getTopicQuestions(topic), filters).length)) return { topic, filters };
+      if (accept(filterPool(getTopicQuestions(topic), filters).length, getTopicQuestions(topic).length)) return { topic, filters };
     }
   }
   throw new Error('no core topic + focus in the bank fits this test');
 }
 const FEW = findTopicAndFilter((n) => n >= 1 && n <= 6);
-const NONE = findTopicAndFilter((n) => n === 0);
+const NONE = findTopicAndFilter((n, unfiltered) => n === 0 && unfiltered > 0, ALL_TOPICS);
 
 function mastery(answered: string[], topicKey: string = TOPIC): TopicMasteryEntry {
   return {
