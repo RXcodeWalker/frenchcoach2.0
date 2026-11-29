@@ -25,6 +25,18 @@ vi.mock('../../features/pronunciation/LabPractice', () => ({
     );
   },
 }));
+const shadowProps = vi.fn();
+vi.mock('../../features/pronunciation/ShadowAlong', () => ({
+  ShadowAlong: (props: { sentence: string; onDone: () => void }) => {
+    shadowProps(props);
+    return (
+      <div data-testid="shadow-along">
+        {props.sentence}
+        <button onClick={props.onDone}>Done</button>
+      </div>
+    );
+  },
+}));
 vi.mock('../../features/pronunciation/audio/nativeVoice', () => ({
   playNative: vi.fn(async () => 'recorded'),
   stopNative: vi.fn(),
@@ -44,6 +56,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   labProps.mockClear();
+  shadowProps.mockClear();
   app.state.notebook = [];
 });
 
@@ -110,6 +123,25 @@ describe('LearnSounds (Lab home screen)', () => {
     await click(within(first).getByRole('button'));
     expect(labProps).toHaveBeenLastCalledWith(expect.objectContaining({ targetSentence: sentence, entry: 'lab_home' }));
     await click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByTestId('practice-picker')).toBeTruthy();
+  });
+
+  it('Shadow along: the home card opens a model-answer picker; a sentence opens Shadow-along, Done and Back return to the picker', async () => {
+    app.state.notebook = [{ answer: 'Hier, je suis allé au cinéma avec mes amis.' }];
+    renderScreen();
+    await click(screen.getByTestId('sounds-shadow'));
+    expect(screen.getByTestId('subtitle').textContent).toBe('Shadow a sentence');
+    expect(screen.queryByRole('button', { name: 'My notebook' })).toBeNull();
+    const first = within(screen.getByTestId('practice-picker')).getAllByRole('listitem')[0];
+    const sentence = first.textContent ?? '';
+    await click(within(first).getByRole('button'));
+    expect(shadowProps).toHaveBeenLastCalledWith(expect.objectContaining({ sentence }));
+    expect(labProps).not.toHaveBeenCalled();
+    expect(screen.getByTestId('subtitle').textContent).toBe('Shadow along');
+    await click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByTestId('practice-picker')).toBeTruthy();
+    await click(within(screen.getByTestId('practice-picker')).getAllByRole('listitem')[0].querySelector('button')!);
+    await click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByTestId('practice-picker')).toBeTruthy();
   });
 

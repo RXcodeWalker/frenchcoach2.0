@@ -4914,3 +4914,19 @@ production Supabase project via the Supabase MCP (owner's instruction). Checked 
 cannot read `daily_challenge_bank` or call the old `start_daily_challenge`; `league_cohort_roster` is gone. A real
 account's `get_my_league` (status `not_joined`), `daily_challenge_start` (8 items) and `daily_challenge_board` ran
 as `authenticated` inside a rolled-back transaction; `daily_challenge_runs` is still empty afterwards.
+
+## 2026-11-29 — Shadow-along: word aligner measured on a synthetic composite; nothing run against production
+
+What was verified: `scripts/tts/align/align_words.py` (wav2vec2 French, `7c79e105…`, Apache-2.0) run for real on three
+sentences built from espeak-ng words with known boundaries (CPU, ~25 s for the batch incl. model load). Word **starts**
+landed within −42…+29 ms of the truth after the `START_SHIFT_MS = −25` shift (before it: median +29 ms late, max +61);
+ends came out early (CTC single-frame peaks, −75 ms mean) so `END_PAD_MS = 70` extends them. 2 of 3 lines passed the
+confidence rule before the short-word exemption, 3 of 3 after. The app only reads starts for the highlight (plus a
+150 ms hold on the last word), so ~±40 ms is inside the ~100 ms budget **for this voice**.
+**Not done:** Henri (Azure neural) audio has not been measured: re-measure against Azure Speech SDK `WordBoundary`
+events for ~20 sentences (~1k characters) before trusting `START_SHIFT_MS`, `MIN_WORD_PROB` or `MIN_LINE_PROB`
+(all UNVALIDATED). The back-fill (`record-voices.yml` → `align_only`) has not run: it needs the repo's Supabase secrets,
+and the first run is ~6,268 Lab sentences (est. several hours on CPU, resumable). Highlight lag on a real phone
+(MP3 priming, output latency → `HIGHLIGHT_LEAD_MS`, currently 0) is unmeasured; the unit tests prove the lookup is
+within one 16 ms frame of the timings, not of the sound.
+

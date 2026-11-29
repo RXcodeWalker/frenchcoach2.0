@@ -88,7 +88,7 @@ export interface RecordSummary {
 }
 
 /** A 401/403, or anything else that makes carrying on pointless. */
-class AbortRun extends Error {}
+export class AbortRun extends Error {}
 
 // ── Arguments and environment ─────────────────────────────────────────────────
 
@@ -182,7 +182,7 @@ function retryAfterMs(res: Response): number | null {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
 }
 
-async function shortBody(res: Response): Promise<string> {
+export async function shortBody(res: Response): Promise<string> {
   try {
     return (await res.text()).replace(/\s+/g, ' ').slice(0, 200);
   } catch {
@@ -196,7 +196,7 @@ async function shortBody(res: Response): Promise<string> {
  * the whole run. Any other response is returned for the caller to judge.
  * `beforeEach` runs before every attempt (the Azure throttle).
  */
-async function requestWithRetry(
+export async function requestWithRetry(
   deps: RecordDeps,
   label: string,
   doFetch: () => Promise<Response>,
@@ -226,7 +226,7 @@ async function requestWithRetry(
   }
 }
 
-function supabaseHeaders(env: RecordEnv, extra: Record<string, string> = {}): Record<string, string> {
+export function supabaseHeaders(env: RecordEnv, extra: Record<string, string> = {}): Record<string, string> {
   return { apikey: env.serviceKey, Authorization: `Bearer ${env.serviceKey}`, ...extra };
 }
 
@@ -254,7 +254,8 @@ async function ensureBucket(env: RecordEnv, deps: RecordDeps): Promise<void> {
         id: TTS_BUCKET,
         name: TTS_BUCKET,
         public: true,
-        allowed_mime_types: ['audio/mpeg'],
+        // The word-timing sidecars (`scripts/tts/alignVoices.ts`) live beside the MP3s.
+        allowed_mime_types: ['audio/mpeg', 'application/json'],
         file_size_limit: 1048576,
       }),
     }),
@@ -267,7 +268,7 @@ async function ensureBucket(env: RecordEnv, deps: RecordDeps): Promise<void> {
 }
 
 /** Every object path already stored under `<version>/<voice>/`, paginating the list API. */
-async function listExisting(env: RecordEnv, deps: RecordDeps, prefix: string): Promise<Set<string>> {
+export async function listExisting(env: RecordEnv, deps: RecordDeps, prefix: string): Promise<Set<string>> {
   const existing = new Set<string>();
   for (let offset = 0; ; offset += LIST_PAGE_SIZE) {
     const res = await requestWithRetry(deps, 'Supabase list', () =>

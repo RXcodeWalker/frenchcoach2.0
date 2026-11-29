@@ -230,7 +230,7 @@ describe('recordVoices', () => {
       id: 'tts-audio',
       name: 'tts-audio',
       public: true,
-      allowed_mime_types: ['audio/mpeg'],
+      allowed_mime_types: ['audio/mpeg', 'application/json'],
       file_size_limit: 1048576,
     });
   });

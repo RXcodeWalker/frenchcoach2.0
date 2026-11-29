@@ -1,10 +1,10 @@
 # Shadow-along — a free, feedback-only mode in the Pronunciation Lab (plan, no code)
 
-Status: proposed 2026-11-29. Owner D1 / ADR 0010 apply: "words we caught", never a right/wrong verdict; every threshold is `UNVALIDATED`. Size: **L**.
+Status: **built 2026-11-29** (code + tests; the back-fill run and the Henri measurement are still to do, see §12). Proposed the same day. Owner D1 / ADR 0010 apply: "words we caught", never a right/wrong verdict; every threshold is `UNVALIDATED`. Size: **L**.
 
 ## 1. Where it lives — recommendation: add it to the Lab; leave `ShadowingPanel` alone
 - `ShadowingPanel` is metered (Azure via `assessPronunciation`), writes XP (`'shadowing'`) and `shad_*` mastery, and sits behind launch scope (pronunciation-lab plan §1.4). Replacing it would delete XP/mastery plumbing for a screen few can reach; a free mode inside it would be a second hidden copy.
-- The Lab already has what Shadow-along needs: 2,685 recorded Learn sentences (`lab-sentences`), `SpeakingConsentGate`, `PlayButton`, the flag, and a rule that it writes no XP. New screen `features/pronunciation/ShadowAlong.tsx`, opened from the sentence picker (`PracticePicker`) and `LabPractice`'s Listen step ("Shadow it").
+- The Lab already has what Shadow-along needs: 6,268 recorded Learn sentences (the catalogue grew since the first count) (`lab-sentences`), `SpeakingConsentGate`, `PlayButton`, the flag, and a rule that it writes no XP. New screen `features/pronunciation/ShadowAlong.tsx`, opened from the sentence picker (`PracticePicker`) and `LabPractice`'s Listen step ("Shadow it").
 - Retiring `ShadowingPanel` stays a later owner call (Q4). Its 24 phrases are catalogued, so they get timings for free if it is ever revived.
 - **No XP.** "Caught" depends on Chrome's recogniser, which mishears accents; paying XP for it rewards luck and punishes accent. The Lab writes none today; a source would also need an `xp_source_limits` row (a source without one is worth 0). Revisit only with owner data.
 
@@ -58,9 +58,15 @@ Status: proposed 2026-11-29. Owner D1 / ADR 0010 apply: "words we caught", never
 - Forced alignment on synthetic speech with elision and liaison can mis-time a word; reject lines where aligner confidence is low (→ no JSON → fallback).
 - Actions: Python/aligner install time and a 350-min cap; the job is resumable.
 
-## 11. Open owner questions
-1. Is turn-taking (listen, then speak) enough, or must v1 support speaking *over* Henri (headphones toggle, echo risk)?
-2. OK to add a Python aligner dependency to Actions, MFA or wav2vec2, both licence-safe?
-3. Should AI-corrected sentences ever get timings (needs backend work)? Default no.
-4. Retire `ShadowingPanel` (metered, hidden) once this ships, or keep it?
-5. Show a count ("7 of 9 caught")? Default none, since a count reads as a score.
+## 11. Decisions taken (the open questions, answered by the build)
+1. **Turn-taking** (listen, then speak). Over-the-voice shadowing is not built: the recogniser would transcribe the loudspeaker.
+2. **Aligner:** `wav2vec2-large-xlsr-53-french`, Apache-2.0, pinned commit, own numpy CTC alignment (no torchaudio, whose `forced_align` is deprecated). MMS_FA excluded (CC-BY-NC).
+3. **AI-corrected sentences get no timings** (hashed paths, no known text). The picker offers model answers only.
+4. **`ShadowingPanel` untouched** (metered, hidden). Retiring it stays an owner call.
+5. **No count, no XP.** Lit words only.
+
+## 12. Still to do (needs secrets or a device)
+- Run `Record voices` → `align_only` once (≈ 6,268 sentences, hours on CPU, resumable); read the REJECTED list and tune `MIN_WORD_PROB`/`MIN_LINE_PROB`.
+- Measure Henri: ~20 sentences against Azure SDK `WordBoundary` (≈ 1k characters), then fix `START_SHIFT_MS`. Measured so far only on an espeak composite (`verification-log.md` 2026-11-29).
+- Phone check (Chrome Android + the TWA) of highlight lag; tune `HIGHLIGHT_LEAD_MS` (0 now).
+- Not built: a "Shadow it" entry inside `LabPractice`'s Listen step (the Lab home card and picker are the entries).

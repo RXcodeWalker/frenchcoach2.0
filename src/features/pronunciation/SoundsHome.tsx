@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Ear, ChevronRight, ListChecks, PenLine, Sparkles } from 'lucide-react';
+import { AudioLines, Ear, ChevronRight, ListChecks, PenLine, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { fadeUp, stagger } from '../../components/motion/variants';
 import { SCORED_FAMILIES, SOUND_FAMILIES, type ScoredFamilyId } from '../../domain/pronunciation/lab/soundFamilies';
@@ -8,6 +8,7 @@ import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import type { SoundFamilyId } from '../../domain/pronunciation/lab/types';
 import { localDay, trickyDeck } from '../../domain/pronunciation/lab/trickyWords';
 import { buildTodayPlan, TODAY_TITLE } from '../../domain/pronunciation/lab/todayPlan';
+import { SHADOW_HOME_NOTE, SHADOW_PICK_TITLE } from './shadowAlongCopy';
 import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOUNDS_EMPTY, YOUR_SOUNDS_HELP, trickyCardNote } from './soundsCopy';
 
 /**
@@ -27,6 +28,8 @@ interface Props {
   onOpenEar: () => void;
   onOpenTricky: () => void;
   onOpenPractise: () => void;
+  /** Shadow-along (docs/plans/shadow-along.md); the card is shown only when given. */
+  onOpenShadow?: () => void;
 }
 
 const TEXT_ONLY = SOUND_FAMILIES.filter((f) => !(SCORED_FAMILIES as readonly SoundFamilyId[]).includes(f));
@@ -53,7 +56,7 @@ function ActionCard({ icon, title, note, onClick, testId }: { icon: ReactNode; t
   );
 }
 
-export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise }: Props) {
+export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow }: Props) {
   const statuses = historyStatuses(history);
   const today = localDay(new Date());
   const deck = trickyDeck(history.words, today);
@@ -88,6 +91,9 @@ export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpe
 
       <motion.div variants={fadeUp} className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <ActionCard icon={<PenLine size={20} />} title="Practise a sentence" note="Listen, say it, compare" onClick={onOpenPractise} testId="sounds-practise" />
+        {onOpenShadow && (
+          <ActionCard icon={<AudioLines size={20} />} title={SHADOW_PICK_TITLE} note={SHADOW_HOME_NOTE} onClick={onOpenShadow} testId="sounds-shadow" />
+        )}
         <ActionCard icon={<Ear size={20} />} title="Ear training" note="Which word did you hear? No recording" onClick={onOpenEar} testId="sounds-ear" />
         <ActionCard icon={<ListChecks size={20} />} title="Tricky words" note={trickyCardNote(deck)} onClick={onOpenTricky} testId="sounds-tricky" />
       </motion.div>
