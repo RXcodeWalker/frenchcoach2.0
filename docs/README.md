@@ -27,6 +27,7 @@ Depth 2. Four live categories, one archive.
 - `systems/learner-model.md` — the one per-skill learner model: the closed skill registry, the decayed Beta estimator, evidence sources and weights, AppState slice + `skill_model` sync, readers and their flags (ADR 0016; §-numbered, cited as `learner-model §N` — do not renumber)
 - `systems/daily-news.md` — Daily News Flash: the hand-written three-level story bank and its lint, date rotation, the Listen → Check → Report → Review flow, deterministic fact matching, XP once per edition-day, streak and archive (§-numbered, cited as `daily-news §N` — do not renumber)
 - `systems/question-detective.md` — Question Detective: the eight tools, tap/type/say ladder, mix-ups, Ask it, case files (§-numbered, cited as `question-detective §N` — do not renumber)
+- `systems/verb-gym.md` — Verb Gym: the in-house conjugation engine (56 models, 546 verbs, 15 forms), the three ways to answer (type, say, hear), the endless drill, "my slips", the verb tables and the tense guide; no XP, no server, no outside data (§-numbered, cited as `verb-gym §N` — do not renumber)
 - `systems/fluency-trainer.md` — the fluency view over Learn's speaking log and the 4-3-2 (60/45/30 s) drill: flow, never a mark; UNVALIDATED change cut-offs; drills local-only (§-numbered, cited as `fluency-trainer §N` — do not renumber)
 - `systems/public-seo-pages.md` — the crawlable IGCSE topic pages (model answers) and role-play examples under `/igcse-french-speaking/`: allowed content sources, routing, prerender/sitemap, the free-tier call to action (§-numbered, cited as `public-seo-pages §N` — do not renumber)
 - `systems/daily-challenge-and-leagues.md` — the server-marked Daily Challenge, lazily-joined weekly leagues and the XP ledger's per-source caps (§-numbered, cited as `daily-challenge-and-leagues §N` — do not renumber)
@@ -39,7 +40,7 @@ Depth 2. Four live categories, one archive.
 - `guides/learn-demands.md` — Learn demand-tagging rules
 - `guides/learn-marking-test-protocol.md` — the pre-registered 22-answer test set rules, stages, budget and pass gates G1–G14 for the Learn marking ladder
 - `guides/development.md` — commands, the three test suites, the Assessment-Engine change procedure
-- `decisions/0001-cambridge-0520-only.md` through `0015-teacher-access-by-class-membership.md` — ADRs (`0014` is Premium)
+- `decisions/0001-cambridge-0520-only.md` through `0017-verb-data-is-written-in-house.md` — ADRs (`0014` is Premium, `0017` is why Verb Gym's verb data is written here and no GPL/CC BY-SA table is imported)
 - `archive/` — historical documents; see `archive/README.md`
 
 ## Authority model

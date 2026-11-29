@@ -105,6 +105,8 @@ export const STORAGE_KEYS = {
   wordDropBests: 'frenchCoach_wordDropBests',
   // ── Dictée (listen and type) bests, last setup, lines to practise again (a game for its own sake: no XP, no Session) ────
   dictee: 'frenchCoach_dictee',
+  // ── Verb Gym (conjugation drills) bests, last setup, (verb, tense) pairs to practise again, per-tense tallies (a game for its own sake: no XP, no Session) ────
+  verbGym: 'frenchCoach_verbGym',
   // ── Sentence Rebuilder bests, last setup and sentences mastered (a game for its own sake: no XP, no Session) ────
   sentenceRebuilder: 'frenchCoach_sentenceRebuilder',
   // ── Boss Battle personal records (versioned payload): stars and bests per boss. LOCAL ONLY — a fight writes no XP,

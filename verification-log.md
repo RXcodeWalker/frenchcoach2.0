@@ -4914,3 +4914,32 @@ production Supabase project via the Supabase MCP (owner's instruction). Checked 
 cannot read `daily_challenge_bank` or call the old `start_daily_challenge`; `league_cohort_roster` is gone. A real
 account's `get_my_league` (status `not_joined`), `daily_challenge_start` (8 items) and `daily_challenge_board` ran
 as `authenticated` inside a rolled-back transaction; `daily_challenge_runs` is still empty afterwards.
+
+## 2026-11-29 — Verb Gym (built and tested locally; never seen on a real device)
+
+Spec `docs/systems/verb-gym.md`, ADR `0017-verb-data-is-written-in-house.md`. Engine `src/domain/conjugation/` (56
+models, 15 forms), verb list `src/data/verbs/` (546 verbs: A1 102, A2 122, B1 172, B2 150), game `src/features/verbGym/`,
+screen `src/screens/VerbGym.tsx`, flag `verbGym` `live`, route `/verb-gym`. No backend change.
+
+**Licences.** No outside conjugation data was imported or read. Checked from registry metadata on this date: `conjugation-fr`
+0.3.4 is GPL-2.0 ("based on the Verbiste database"); `mlconjug3` 4.0.1 is MIT code trained on Verbiste; `french-verbs` 5.4.0
+and `french-verbs-lefff` 3.4.0 are Apache-2.0 over the Lefff lexicon, whose own licence was **not** checked; Wiktionary's
+CC BY-SA was **not** checked. An attempt to run `conjugation-fr` locally as a cross-check oracle was blocked by the
+environment's permission classifier and was dropped (the downloaded copy was deleted); no output from it was used.
+
+**What the tests establish.** `golden.test.ts`: 234 hand-written rows (written from the grammar) across 80+ verbs and all 15
+forms — it caught a real bug on its first run (the *ouvrir* family built `ouvrert`). `invariants.test.ts`: 18 tests (the grammar
+rules, and the shape of the list) over all 546 verbs; mutation-checked by breaking *boire*'s imparfait stem (two rules failed). `judge.test.ts`: an exhaustive
+pass that types back every form of every verb (answer, whole phrase, alternatives, capitals, trailing full stop) and
+requires "correct" — it found that a reflexive answer for *nous*/*vous* (`nous levons`) was being stripped as a pronoun.
+`drill.test.ts`: 1,500 generated "which did you hear?" and 1,500 "which tense?" questions, every one with four (or at least
+three) choices that sound different and exactly one right. `sound.test.ts`: the strict sound key keeps é and è apart —
+this fixed a real defect found by a flaky screen test (*vous parlez* was accepted for *il parlait*). The screen test
+(`VerbGym.test.tsx`, 23 tests) passed 40 of 40 repeated runs after two test/marker fixes (it was failing about 1 in 8
+before). `verbGym.isolation.test.ts` and `verbGym.designRules.test.ts` pin no-XP, no-server, one-storage-key, one-mic-door,
+the engine's purity and the UI rules.
+
+**Not verified.** Say it and Hear it have only run against a mocked recogniser and a mocked voice: nothing has been tried
+with real Chrome speech recognition, on iOS Safari, or with a real device French voice. The sound keys have been checked
+against the engine's own forms, not against what a recogniser actually writes. Every verb's level, every English gloss and
+the tense-per-level plan are unvalidated choices; a teacher's read of the list is owed. No Playwright test was added.
