@@ -29,6 +29,10 @@ Depth 2. Four live categories, one archive.
 - `systems/question-detective.md` — Question Detective: the eight tools, tap/type/say ladder, mix-ups, Ask it, case files (§-numbered, cited as `question-detective §N` — do not renumber)
 - `systems/fluency-trainer.md` — the fluency view over Learn's speaking log and the 4-3-2 (60/45/30 s) drill: flow, never a mark; UNVALIDATED change cut-offs; drills local-only (§-numbered, cited as `fluency-trainer §N` — do not renumber)
 - `systems/public-seo-pages.md` — the crawlable IGCSE topic pages (model answers) and role-play examples under `/igcse-french-speaking/`: allowed content sources, routing, prerender/sitemap, the free-tier call to action (§-numbered, cited as `public-seo-pages §N` — do not renumber)
+- `systems/daily-challenge-and-leagues.md` — the server-marked Daily Challenge, lazily-joined weekly leagues and the XP ledger's per-source caps (§-numbered, cited as `daily-challenge-and-leagues §N` — do not renumber)
+- `systems/achievements.md` — the achievement set and its design rules: honest, reachable, ids permanent
+- `systems/parent-view.md` — the shared read-only parent dashboard and the weekly parent email's link to it
+- `systems/my-plan.md` — My Plan (`/plan`): the path to the exam that replaced the Roadmap, Mastery Journey and Fluency Heatmap stubs; a reader of the coach brain, week plan, learner model and outcome log
 - `guides/content-authoring.md` — content-authoring rules for the question bank
 - `guides/review/` — generated G2 review sheet (`0520-g2-review.md`) and its English glosses source; regenerate, never hand-edit
 - `guides/corpus-matrix.md` — corpus coverage rules

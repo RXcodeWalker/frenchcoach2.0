@@ -242,8 +242,8 @@ export function useRecording(blocked = false): RecordingState {
         // answer would otherwise be silently lost. Restart it, keeping
         // finalTextRef so nothing already transcribed is dropped. The
         // generation guard (not call-site awaiting) is still what keeps this
-        // safe if a caller has since moved on to a new start() (CLAUDE.md
-        // Known Traps: useRecording's callbacks are generation-guarded).
+        // safe if a caller has since moved on to a new start() (.claude/rules/
+        // sound-voice-recording.md: useRecording's callbacks are generation-guarded).
         if (recogRef.current === recog && !fatalError) {
           try {
             recog.start();

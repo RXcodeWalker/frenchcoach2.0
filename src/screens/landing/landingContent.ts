@@ -12,7 +12,7 @@
 
 import { LEARN_ANSWERS_PER_DAY } from '../../features/learn/dailyAllowance';
 
-// Launch limits (CLAUDE.md "Launch usage limits"): LEARN_ANSWERS_PER_DAY marked
+// Launch limits (.claude/rules/quotas-and-billing.md "Launch usage limits"): LEARN_ANSWERS_PER_DAY marked
 // Learn answers a day, and one mock exam per rolling 7 days
 // (server/examAllowance.ts's EXAM_WINDOW_DAYS — server-only, so restated here).
 export const LIMITS_COPY = `${LEARN_ANSWERS_PER_DAY} marked answers a day and a full mock exam every week`;

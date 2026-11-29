@@ -27,7 +27,7 @@ const EXPECTED_ERROR_NAMES = new Set([
   'AudioTooLongError',
 ]);
 
-/** HTTP statuses the backends use for expected states (see CLAUDE.md "Known Traps"). */
+/** HTTP statuses the backends use for expected states (see .claude/rules/telemetry.md). */
 const EXPECTED_STATUSES = new Set([401, 403, 409, 422, 429]);
 
 /** The HTTP status an error carries, from a `status`/`statusCode` field or an "API /x → 429" message. */
