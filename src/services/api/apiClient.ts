@@ -45,10 +45,13 @@ const API_BASE = import.meta.env.PROD
 // Budgets must exceed the backend's own per-provider latency, or a provider that
 // is working perfectly still reads as "timed out" here and gets skipped forever.
 // Measured against prod: Gemini ~23s end-to-end (gemini-3.5-flash thinks before
-// its first token), Groq ~2-5s.
+// its first token), Groq ~2-5s. The 'groq' engine is the backend's open-model chat
+// slot: Groq first, Featherless when Groq is rate-limited (backend lib/chat_client.py),
+// and Featherless takes 9-20s for a full feedback — so 45s, above the backend's own
+// per-call limit (AI_PROVIDER_TIMEOUT_SEC, 40s). 15s threw good Featherless answers away.
 const ENGINE_TIMEOUT_MS: Record<AIEngine, number> = {
   gemini: 35000,
-  groq: 15000,
+  groq: 45000,
   offline: 0,
 };
 

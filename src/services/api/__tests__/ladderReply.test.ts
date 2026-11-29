@@ -98,7 +98,7 @@ describe('ladder reply (learn-marking §7)', () => {
       const pending = getAIFeedback(TRANSCRIPT, QUESTION, undefined, undefined, 'groq', 'intermediate', 'speech', LEARN_MARKING_SCHEME);
       await vi.advanceTimersByTimeAsync(41000);
       const fb = await pending;
-      expect(fb.engineMeta?.actualEngine).toBe('groq'); // 15 s Groq budget + LADDER_CHECK_GRACE_MS
+      expect(fb.engineMeta?.actualEngine).toBe('groq'); // 45 s Groq budget + LADDER_CHECK_GRACE_MS
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(LADDER_CHECK_GRACE_MS).toBe(60000);
     } finally {

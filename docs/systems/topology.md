@@ -106,6 +106,26 @@ and may charge `assignment_learn_answer` instead of `learn_answer`. Both decisio
   deployed environment has it set — check, and consider adding it to the example file as part of
   that change.
 
+### Text-chat providers: Groq + Featherless (2026-11-29)
+
+- **`FEATHERLESS_API_KEY`** (FastAPI; unset = Groq alone, as before). Featherless is an
+  OpenAI-compatible pay-as-you-go provider serving the same `openai/gpt-oss-120b`. With both keys
+  set, every backend text chat call (Learn feedback + level checklist, examiner prompts, coach chat,
+  grammar lessons, role-play, pronunciation coach, `/api/exam/interpret`, scenarios) goes through
+  `backend/lib/chat_client.py`: one provider first, the other when the first can't serve it (429,
+  413, auth/credit errors, 5xx, network). Whisper stays on Groq; Featherless has no speech-to-text.
+- **`CHAT_PROVIDER`** (FastAPI): `""`/`groq-first` (default) Groq first, Featherless backup —
+  Groq is ~3 s but its free tier is ~8,000 tokens/minute (about one feedback a minute app-wide);
+  `featherless` Featherless first (9-20 s per full feedback, ~$0.0013 each); `groq` Groq only.
+- **`FEATHERLESS_MODEL`**, **`FEATHERLESS_REASONING_EFFORT`**, **`FEATHERLESS_BASE_URL`**,
+  **`FEATHERLESS_TIMEOUT_SEC`** (FastAPI; defaults in `lib/model_config.py`). `/health` adds
+  `featherless_configured` and `chat_provider`; its `groq` field probes Featherless when configured.
+- **`AI_PROVIDER_TIMEOUT_SEC`** default is 40 s (was 25) for Featherless's speed; the frontend's
+  `ENGINE_TIMEOUT_MS.groq` (45 s, `apiClient.ts`) must stay above it. A Render value of 25 overrides
+  the default — raise it there too.
+- The Node scoring service (`server/`) does **not** use Featherless: the exam judge is still
+  Gemini primary, Groq fallback (`scripts/scoring/providers/judgeFactory.ts`).
+
 ### Premium billing variables (2026-11-03)
 
 - **FastAPI (Render dashboard):** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`,
