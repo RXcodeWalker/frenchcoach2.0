@@ -4943,3 +4943,5 @@ the engine's purity and the UI rules.
 with real Chrome speech recognition, on iOS Safari, or with a real device French voice. The sound keys have been checked
 against the engine's own forms, not against what a recogniser actually writes. Every verb's level, every English gloss and
 the tense-per-level plan are unvalidated choices; a teacher's read of the list is owed. No Playwright test was added.
+
+**Whole repo.** Full `npx vitest run` with the `backend/` symlink in place, started after the last code change: 702 files, 8,923 tests passed, 1 skipped, 0 failed (185 s). `npm run typecheck` and `npm run lint` report 0 errors (23 existing lint warnings, none in Verb Gym). `npm run typecheck:scripts` has 14 errors, all in files this change does not touch.
