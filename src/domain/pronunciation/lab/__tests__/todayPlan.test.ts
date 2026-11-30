@@ -26,6 +26,14 @@ describe('buildTodayPlan', () => {
     expect(doneToday.map((s) => s.kind)).toEqual(['sentence', 'ear']);
   });
 
+  it('offers an old sentence to say again, after tricky words and before the new sentence, only when one is due', () => {
+    const plan = buildTodayPlan(withTricky('jardin', '2026-11-20'), TODAY, { text: 'Bonjour, ça va ?' });
+    expect(plan.map((s) => s.kind)).toEqual(['tricky', 'revisit', 'sentence', 'ear']);
+    expect(plan[1]).toMatchObject({ sentence: 'Bonjour, ça va ?', family: null });
+    expect(`${plan[1].title} ${plan[1].note}`).not.toMatch(/\b\d+\b|better|worse|score|%/i);
+    expect(buildTodayPlan(emptyLabHistory(), TODAY, null).map((s) => s.kind)).toEqual(['sentence', 'ear']);
+  });
+
   it('aims the sentence and the ear round at the weakest sound once one is named', () => {
     const observations = [];
     for (const day of ['2026-11-01', '2026-11-02']) {

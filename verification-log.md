@@ -4927,3 +4927,6 @@ stores, deletes, persistence across instances) was run once in Chromium via Play
 backend. **Not verified:** playback of a stored recording on iOS/Safari (`decodeAudioData` of mp4/opus from IndexedDB) needs
 a real phone; Safari's ~7-day script-storage eviction is an accepted limit the copy states, not something tested.
 
+## 2026-11-30 — "Today's 5 minutes" offers an old sentence to say again
+
+`pickRevisit` (pure, `takeTimeline.ts`) + a `revisit` plan step (`todayPlan.ts`), wired in `LearnSounds`/`SoundsHome`. Tested: step order and absence for a guest/fresh account, the longest-overdue pick, opening the Lab on that sentence, and the tick afterwards. No new storage, request or event.

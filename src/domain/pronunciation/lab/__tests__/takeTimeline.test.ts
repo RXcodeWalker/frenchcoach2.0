@@ -9,6 +9,7 @@ import {
   pairedCount,
   parseMarker,
   pickPair,
+  pickRevisit,
   planKeep,
   revisitState,
   sentenceKey,
@@ -169,5 +170,14 @@ describe('the eviction marker', () => {
 describe('what a take carries', () => {
   it('has no score, count, colour or verdict field', () => {
     expect(Object.keys(take('Bonjour.', '2026-09-14')).sort()).toEqual(['bytes', 'day', 'id', 'mime', 'sentenceKey', 'text']);
+  });
+});
+
+describe('pickRevisit', () => {
+  it('picks the due sentence gone longest, and nothing when none is due or nothing is kept', () => {
+    const takes = [take('Bonjour.', '2026-09-14'), take('Merci.', '2026-10-20'), take('Salut.', '2026-11-25')];
+    expect(pickRevisit(takes, '2026-11-30')).toEqual({ text: 'Bonjour.', daysSince: 77 });
+    expect(pickRevisit([take('Salut.', '2026-11-25')], '2026-11-30')).toBeNull();
+    expect(pickRevisit([], '2026-11-30')).toBeNull();
   });
 });
