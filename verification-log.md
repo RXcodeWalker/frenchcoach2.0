@@ -4975,3 +4975,33 @@ a real phone; Safari's ~7-day script-storage eviction is an accepted limit the c
 ## 2026-11-30 — "Today's 5 minutes" offers an old sentence to say again
 
 `pickRevisit` (pure, `takeTimeline.ts`) + a `revisit` plan step (`todayPlan.ts`), wired in `LearnSounds`/`SoundsHome`. Tested: step order and absence for a guest/fresh account, the longest-overdue pick, opening the Lab on that sentence, and the tick afterwards. No new storage, request or event.
+
+## 2026-11-30 — Answer Builder: build an answer from five parts, then say it
+
+Frontend only (`src/features/answerBuilder`, `src/data/answerBuilder`, `src/screens/AnswerBuilder.tsx`, flag `answerBuilder`, route
+`/answer-builder`, Explore → Speak & Listen); no backend, migration, request or sync change. A game for its own sake: no XP, no
+Session, no server of ours, one local key. Spec: `docs/systems/answer-builder.md`. It counts structures and never gives a mark
+(`answerBuilder.isolation.test.ts` fails on any mark/band/grade/score/points/percentage wording in code or text, which reworded two
+of its own explanations during the build).
+
+**Verified.** `answerBuilder.bank.test.ts` (196 tests): the 24 hand-written prompts keep the writing rules the engine joins sentences
+by, every right card contains its signal words, every decoy is demonstrably the wrong sort, the time word and the verb agree on the
+right card and disagree on the decoy, relations are spread (no past consequence), linking words are findable when said — it caught
+nothing wrong in the data but two of its own regexes (JS `\b` cannot see the `à` of "à partir de"; a longer opinion marker was missing).
+`engine.test.ts` (123): every prompt × both time frames offers three cards a part with one right, one linking word of each relation,
+every kind of decoy has a message, every prompt × frame reads back as clean text (no doubled punctuation, capital after a full stop,
+lower case after the linking word), rounds are seeded and never repeat a prompt seen lately while an unseen one exists — that last
+test found a real defect (the first draft preferred a new topic over an unseen prompt). `heard.test.ts` (13): a part read aloud is
+found for every prompt tried, silence finds nothing, a part half-said is "not picked up", never wrong. `store.test.ts` (8) and the
+screen test `AnswerBuilder.test.tsx` (22) drive the real screens end to end (wrong card, linking word last, Hear/Slower through the
+browser voice without `recorded`, Say it through a mocked recogniser, five-answer round, practise-a-part, end early, nothing written
+outside its own key). A one-off Playwright run on a 390 px viewport (not committed) built an answer in the real app and read the
+screenshots: no page error, no request to `/api/` or Supabase. Whole repo, rebased on `origin/main` at 78fd123: `npx vitest run` with the `backend/`
+symlink — 722 files, 9,622 passed, 1 skipped, 0 failed (186 s); `npm run typecheck` 0 errors; `npm run lint` 0 errors (24 existing warnings, none in
+Answer Builder).
+
+**Not verified.** Say it and Hear it have only run against a mocked recogniser and a mocked voice (and a fake French voice in the
+Playwright run): nothing has been tried with real Chrome speech recognition, on iOS Safari or with a real device voice, and the
+captions matcher has been checked against the game's own sentences, not against what a recogniser actually writes. The five-part
+model, every prompt and the A2/B1 split are unvalidated product choices; a teacher's read of the bank is owed, especially that no
+plan-sentence reads as both *addition* and *consequence*. No committed Playwright spec was added.

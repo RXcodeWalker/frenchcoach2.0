@@ -80,6 +80,7 @@ import {
   WordDrop,
   Dictee,
   VerbGym,
+  AnswerBuilder,
   QuestionDetective,
   BossBattle,
   EmojiMaster,
@@ -436,6 +437,11 @@ function AppShell() {
           <Route path="/verb-gym" element={
             <ComingSoonGate status={resolveFeatureStatus('verbGym')} featureId="verbGym" name="Verb Gym" description="Endless conjugation drills: type it, say it, or hear it and pick it." fallbackRoute="/explore" fallbackLabel="Back to Explore">
               <VerbGym />
+            </ComingSoonGate>
+          } />
+          <Route path="/answer-builder" element={
+            <ComingSoonGate status={resolveFeatureStatus('answerBuilder')} featureId="answerBuilder" name="Answer Builder" description="Build an answer from parts (opinion, reason, example, a second time frame), then say it." fallbackRoute="/explore" fallbackLabel="Back to Explore">
+              <AnswerBuilder />
             </ComingSoonGate>
           } />
           <Route path="/question-detective" element={

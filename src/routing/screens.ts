@@ -54,6 +54,7 @@ export const RoleplaySession = lazyScreen(() => import('../screens/RoleplaySessi
 export const WordDrop = lazyScreen(() => import('../screens/WordDrop'), 'WordDrop');
 export const Dictee = lazyScreen(() => import('../screens/Dictee'), 'Dictee');
 export const VerbGym = lazyScreen(() => import('../screens/VerbGym'), 'VerbGym');
+export const AnswerBuilder = lazyScreen(() => import('../screens/AnswerBuilder'), 'AnswerBuilder');
 export const QuestionDetective = lazyScreen(() => import('../screens/QuestionDetective'), 'QuestionDetective');
 export const BossBattle = lazyScreen(() => import('../screens/BossBattle'), 'BossBattle');
 export const EmojiMaster = lazyScreen(() => import('../screens/EmojiMaster'), 'EmojiMaster');
@@ -166,6 +167,7 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/word-drop', [WordDrop]],
   ['/dictee', [Dictee]],
   ['/verb-gym', [VerbGym]],
+  ['/answer-builder', [AnswerBuilder]],
   ['/question-detective', [QuestionDetective]],
   ['/boss-battle', [BossBattle]],
   ['/emoji-master', [EmojiMaster]],
