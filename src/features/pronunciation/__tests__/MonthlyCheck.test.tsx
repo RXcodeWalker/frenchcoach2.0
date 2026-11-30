@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { azureWord, scripted } from '../../../domain/pronunciation/lab/__tests__/labFixtures';
 import { BENCHMARK_SENTENCES } from '../../../domain/pronunciation/lab/benchmark';
 
@@ -21,7 +21,7 @@ const audio = vi.hoisted(() => ({
   playNative: vi.fn(async () => 'browser'),
   stopNative: vi.fn(),
 }));
-vi.mock('../audio/clipPlayer', () => ({ playClip: audio.playClip, stopClip: audio.stopClip }));
+vi.mock('../audio/clipPlayer', () => ({ playClip: audio.playClip, stopClip: audio.stopClip, canDecodeClip: async () => true }));
 vi.mock('../audio/nativeVoice', () => ({ playNative: audio.playNative, stopNative: audio.stopNative }));
 
 const rec = vi.hoisted(() => ({ recording: false, startFails: false }));
@@ -44,6 +44,7 @@ vi.mock('../../recording/useAudioBlobRecorder', () => ({
 }));
 
 import { MonthlyCheck } from '../MonthlyCheck';
+import { keepTake, listTakes, memoryBackend, setTakeBackend } from '../../../services/takeTimeline/takeStore';
 import { AuthRequiredError } from '../../../lib/authToken';
 import { ConsentRequiredError } from '../../../lib/consentRequired';
 import { loadLabHistory } from '../labStore';
@@ -71,6 +72,7 @@ async function sayIt() {
 
 beforeEach(() => {
   localStorage.clear();
+  setTakeBackend(memoryBackend());
   setStorageScope('test-user');
   rec.recording = false;
   rec.startFails = false;
@@ -78,6 +80,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  setTakeBackend(null);
   assessMock.mockReset();
   trackMock.mockReset();
   allowanceMock.fn.mockReset();
@@ -125,6 +128,43 @@ describe('MonthlyCheck', () => {
 
     await click(screen.getByRole('button', { name: 'Done' }));
     expect(onDone).toHaveBeenCalled();
+  });
+
+  it('keeps each counted take on this device and, next month, plays last month’s beside it', async () => {
+    const earlier = new Blob([new Uint8Array(3)], { type: 'audio/webm' });
+    await keepTake({ text: BENCHMARK_SENTENCES[0], audio: earlier, now: new Date(2026, 8, 14, 12) });
+    assessMock.mockImplementation(async ({ targetText }: { targetText: string }) => answerFor(targetText, 95));
+    render(<MonthlyCheck onDone={vi.fn()} />);
+    await click(screen.getByRole('button', { name: 'Start the check' }));
+    await sayIt();
+
+    await waitFor(async () => expect((await listTakes()).length).toBe(2));
+    const line = await screen.findByTestId('earlier-take');
+    expect(line.textContent).toContain('14 September');
+    expect(line.textContent).not.toMatch(/better|worse|improv|score/i);
+    audio.playClip.mockClear();
+    await click(screen.getByTestId('earlier-take-play'));
+    await waitFor(() => expect(audio.playClip).toHaveBeenCalledTimes(2)); // then, then now
+    expect(trackMock).toHaveBeenCalledWith({ name: 'then_now_played', props: { gap_days: expect.any(Number), source: 'monthly_check', sentences_kept: 1 } });
+  });
+
+  it('a first check shows no earlier take, and a guest keeps nothing', async () => {
+    assessMock.mockImplementation(async ({ targetText }: { targetText: string }) => answerFor(targetText, 95));
+    render(<MonthlyCheck onDone={vi.fn()} />);
+    await click(screen.getByRole('button', { name: 'Start the check' }));
+    await sayIt();
+    await waitFor(async () => expect((await listTakes()).length).toBe(1));
+    expect(screen.queryByTestId('earlier-take')).toBeNull();
+    cleanup();
+
+    setStorageScope('guest');
+    const backend = memoryBackend();
+    setTakeBackend(backend);
+    render(<MonthlyCheck onDone={vi.fn()} />);
+    await click(screen.getByRole('button', { name: 'Start the check' }));
+    await sayIt();
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(await backend.allMeta()).toEqual([]);
   });
 
   it('shows this check beside the last one, over the same sentences', async () => {

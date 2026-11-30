@@ -4929,4 +4929,15 @@ events for ~20 sentences (~1k characters) before trusting `START_SHIFT_MS`, `MIN
 and the first run is ~6,268 Lab sentences (est. several hours on CPU, resumable). Highlight lag on a real phone
 (MP3 priming, output latency → `HIGHLIGHT_LEAD_MS`, currently 0) is unmeasured; the unit tests prove the lookup is
 within one 16 ms frame of the timings, not of the sound.
+## 2026-11-29 — "You, then and now": the learner's own earlier Lab takes kept on this device
+
+Built from `docs/plans/then-and-now-takes.md` (device-only, account-scoped, behind the speaking consent gate, feedback only —
+ADR 0010, ADR 0005). Frontend only; no backend, migration, request body or sync change. Verified: the pure retention rules
+(first ever pinned, one per day, spread, sentence/byte caps), account isolation, a guest writing/reading nothing and never
+opening the backend, sign-out mid-save, honest eviction (marker vs empty IndexedDB), `deleteMyAccount` erasing the audio
+and marker (with the storage-scope fallback), the guardian-pending stand-down, and the no-verdict wording — each by a test;
+`takeTimelinePrivacy.test.ts` pins that nothing syncs, requests, logs or tracks it. The real `indexedDbBackend` (two object
+stores, deletes, persistence across instances) was run once in Chromium via Playwright, since the unit tests use the memory
+backend. **Not verified:** playback of a stored recording on iOS/Safari (`decodeAudioData` of mp4/opus from IndexedDB) needs
+a real phone; Safari's ~7-day script-storage eviction is an accepted limit the copy states, not something tested.
 

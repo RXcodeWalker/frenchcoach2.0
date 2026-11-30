@@ -21,6 +21,11 @@ import { SoundGuide } from '../features/pronunciation/SoundGuide';
 import { SoundsHome } from '../features/pronunciation/SoundsHome';
 import { TrickyWords } from '../features/pronunciation/TrickyWords';
 import { useLabHistory } from '../features/pronunciation/labStore';
+import { ThenAndNow } from '../features/pronunciation/ThenAndNow';
+import { THEN_NOW_SUBTITLE } from '../features/pronunciation/thenNowCopy';
+import { useTakeTimeline } from '../features/pronunciation/useTakeTimeline';
+import { pairedCount, groupBySentence } from '../domain/pronunciation/lab/takeTimeline';
+import { takeTimelineAvailable } from '../services/takeTimeline/takeStore';
 
 /**
  * The Pronunciation Lab home, `/learn/sounds` (pronunciation-lab plan §3.3).
@@ -39,6 +44,7 @@ type View =
   | { kind: 'guide'; family: SoundFamilyId }
   | { kind: 'ear'; family: SoundFamilyId | 'all'; back?: View; planStep?: PlanStepKind }
   | { kind: 'tricky'; back?: View }
+  | { kind: 'thenNow' }
   | { kind: 'practise'; family: SoundFamilyId | null; mode?: 'say' | 'shadow' }
   | { kind: 'shadow'; sentence: string; back: View; nonce: number }
   | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind };
@@ -52,6 +58,7 @@ function subtitleOf(view: View): string {
     case 'guide': return SOUND_TIPS[view.family].name;
     case 'ear': return 'Ear training';
     case 'tricky': return 'Tricky words';
+    case 'thenNow': return THEN_NOW_SUBTITLE;
     case 'practise': return view.mode === 'shadow' ? 'Shadow a sentence' : 'Practise a sentence';
     case 'shadow': return 'Shadow along';
     case 'lab': return 'Say it again';
@@ -62,6 +69,7 @@ export function LearnSounds() {
   const navigate = useNavigate();
   const { state } = useApp();
   const history = useLabHistory();
+  const timeline = useTakeTimeline();
   const [view, setView] = useState<View>(HOME);
   /** Remounts the practice flow when the same sentence is picked twice. */
   const nonce = useRef(0);
@@ -129,8 +137,14 @@ export function LearnSounds() {
             onOpenTricky={() => setView({ kind: 'tricky' })}
             onOpenPractise={() => setView({ kind: 'practise', family: null })}
             onOpenShadow={() => setView({ kind: 'practise', family: null, mode: 'shadow' })}
+            thenNow={
+              takeTimelineAvailable()
+                ? { paired: pairedCount(timeline.takes), kept: groupBySentence(timeline.takes).length, onOpen: () => setView({ kind: 'thenNow' }) }
+                : null
+            }
           />
         )}
+        {view.kind === 'thenNow' && <ThenAndNow onSayAgain={(sentence) => openLab(sentence, 'lab_home', view)} />}
         {view.kind === 'today' && <TodayPlan steps={shownPlan} done={doneKinds} onStart={startStep} />}
         {view.kind === 'guide' && (
           <SoundGuide
