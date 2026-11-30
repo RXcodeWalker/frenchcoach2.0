@@ -28,6 +28,8 @@ export const FEATURE_FLAGS = {
   wordDrop:          'live',
   // Dictée (listen and type): hand-written lines, recorded voice, deterministic marker, no AI. Rollback: 'coming-soon'.
   dictee:            'live',
+  // Verb Gym (conjugation drills: type, say, hear): a rule-based engine written for this app, deterministic marker, no AI. Rollback: 'coming-soon'.
+  verbGym:           'live',
   bossBattle:        'live',
   emojiMaster:       'live',
   survivalMode:      'coming-soon',

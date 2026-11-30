@@ -4915,6 +4915,51 @@ cannot read `daily_challenge_bank` or call the old `start_daily_challenge`; `lea
 account's `get_my_league` (status `not_joined`), `daily_challenge_start` (8 items) and `daily_challenge_board` ran
 as `authenticated` inside a rolled-back transaction; `daily_challenge_runs` is still empty afterwards.
 
+## 2026-11-29 — Shadow-along: word aligner measured on a synthetic composite; nothing run against production
+
+What was verified: `scripts/tts/align/align_words.py` (wav2vec2 French, `7c79e105…`, Apache-2.0) run for real on three
+sentences built from espeak-ng words with known boundaries (CPU, ~25 s for the batch incl. model load). Word **starts**
+landed within −42…+29 ms of the truth after the `START_SHIFT_MS = −25` shift (before it: median +29 ms late, max +61);
+ends came out early (CTC single-frame peaks, −75 ms mean) so `END_PAD_MS = 70` extends them. 2 of 3 lines passed the
+confidence rule before the short-word exemption, 3 of 3 after. The app only reads starts for the highlight (plus a
+150 ms hold on the last word), so ~±40 ms is inside the ~100 ms budget **for this voice**.
+**Not done:** Henri (Azure neural) audio has not been measured: re-measure against Azure Speech SDK `WordBoundary`
+events for ~20 sentences (~1k characters) before trusting `START_SHIFT_MS`, `MIN_WORD_PROB` or `MIN_LINE_PROB`
+(all UNVALIDATED). The back-fill (`record-voices.yml` → `align_only`) has not run: it needs the repo's Supabase secrets,
+and the first run is ~6,268 Lab sentences (est. several hours on CPU, resumable). Highlight lag on a real phone
+(MP3 priming, output latency → `HIGHLIGHT_LEAD_MS`, currently 0) is unmeasured; the unit tests prove the lookup is
+within one 16 ms frame of the timings, not of the sound.
+## 2026-11-29 — Verb Gym (built and tested locally; never seen on a real device)
+
+Spec `docs/systems/verb-gym.md`, ADR `0017-verb-data-is-written-in-house.md`. Engine `src/domain/conjugation/` (56
+models, 15 forms), verb list `src/data/verbs/` (546 verbs: A1 102, A2 122, B1 172, B2 150), game `src/features/verbGym/`,
+screen `src/screens/VerbGym.tsx`, flag `verbGym` `live`, route `/verb-gym`. No backend change.
+
+**Licences.** No outside conjugation data was imported or read. Checked from registry metadata on this date: `conjugation-fr`
+0.3.4 is GPL-2.0 ("based on the Verbiste database"); `mlconjug3` 4.0.1 is MIT code trained on Verbiste; `french-verbs` 5.4.0
+and `french-verbs-lefff` 3.4.0 are Apache-2.0 over the Lefff lexicon, whose own licence was **not** checked; Wiktionary's
+CC BY-SA was **not** checked. An attempt to run `conjugation-fr` locally as a cross-check oracle was blocked by the
+environment's permission classifier and was dropped (the downloaded copy was deleted); no output from it was used.
+
+**What the tests establish.** `golden.test.ts`: 234 hand-written rows (written from the grammar) across 80+ verbs and all 15
+forms — it caught a real bug on its first run (the *ouvrir* family built `ouvrert`). `invariants.test.ts`: 18 tests (the grammar
+rules, and the shape of the list) over all 546 verbs; mutation-checked by breaking *boire*'s imparfait stem (two rules failed). `judge.test.ts`: an exhaustive
+pass that types back every form of every verb (answer, whole phrase, alternatives, capitals, trailing full stop) and
+requires "correct" — it found that a reflexive answer for *nous*/*vous* (`nous levons`) was being stripped as a pronoun.
+`drill.test.ts`: 1,500 generated "which did you hear?" and 1,500 "which tense?" questions, every one with four (or at least
+three) choices that sound different and exactly one right. `sound.test.ts`: the strict sound key keeps é and è apart —
+this fixed a real defect found by a flaky screen test (*vous parlez* was accepted for *il parlait*). The screen test
+(`VerbGym.test.tsx`, 23 tests) passed 40 of 40 repeated runs after two test/marker fixes (it was failing about 1 in 8
+before). `verbGym.isolation.test.ts` and `verbGym.designRules.test.ts` pin no-XP, no-server, one-storage-key, one-mic-door,
+the engine's purity and the UI rules.
+
+**Not verified.** Say it and Hear it have only run against a mocked recogniser and a mocked voice: nothing has been tried
+with real Chrome speech recognition, on iOS Safari, or with a real device French voice. The sound keys have been checked
+against the engine's own forms, not against what a recogniser actually writes. Every verb's level, every English gloss and
+the tense-per-level plan are unvalidated choices; a teacher's read of the list is owed. No Playwright test was added.
+
+**Whole repo.** Full `npx vitest run` with the `backend/` symlink in place, started after the last code change: 702 files, 8,923 tests passed, 1 skipped, 0 failed (185 s). `npm run typecheck` and `npm run lint` report 0 errors (23 existing lint warnings, none in Verb Gym). `npm run typecheck:scripts` has 14 errors, all in files this change does not touch.
+
 ## 2026-11-29 — "You, then and now": the learner's own earlier Lab takes kept on this device
 
 Built from `docs/plans/then-and-now-takes.md` (device-only, account-scoped, behind the speaking consent gate, feedback only —

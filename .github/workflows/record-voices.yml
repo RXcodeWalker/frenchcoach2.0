@@ -23,9 +23,13 @@ on:
         type: boolean
         default: true
       limit:
-        description: 'Record at most N missing lines per voice (empty = no limit)'
+        description: 'Record at most N missing lines per voice, and time at most N lines (empty = no limit)'
         type: string
         default: ''
+      align_only:
+        description: 'Only time the words of lines already recorded (no Azure call, no characters used)'
+        type: boolean
+        default: false
 
 concurrency:
   group: record-voices
@@ -33,6 +37,8 @@ concurrency:
 
 jobs:
   record:
+    # `align_only` skips this job: Shadow-along's word timings (the `align` job below) need no Azure.
+    if: ${{ !inputs.align_only }}
     runs-on: ubuntu-latest
     # GitHub's hosted-runner ceiling is 360. The whole catalogue (with the Pronunciation Lab's
     # words and sentences) is ~9–10 h at Azure F0's 20 requests/min, so the first full recording
@@ -82,3 +88,69 @@ jobs:
             args+=(--limit "$LIMIT")
           fi
           npm run voices:record -- "${args[@]}"
+
+  # Shadow-along (docs/plans/shadow-along.md §4): force-aligns each recorded sentence's MP3 against its
+  # text and stores the word timings beside it (`<hash>.json` in the same bucket). Costs NO Azure
+  # characters — it reads the MP3s already stored — so it needs only the Supabase secrets. Resumable:
+  # a sentence that already has timings is skipped. A sentence the aligner is unsure of gets no file
+  # and the app shows it without a moving highlight. Runs after `record` (so lines recorded this run
+  # are timed too) even when `record` stopped early or was skipped (`align_only`).
+  align:
+    needs: record
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check required secrets
+        if: ${{ !inputs.dry_run }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          missing=()
+          for name in SUPABASE_URL SUPABASE_SERVICE_KEY; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Missing repo secrets::Not set: ${missing[*]}. Add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        if: ${{ !inputs.dry_run }}
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/tts/align/requirements.txt
+      - name: Install the aligner
+        if: ${{ !inputs.dry_run }}
+        run: python -m pip install -r scripts/tts/align/requirements.txt
+      - name: Cache the aligner model
+        if: ${{ !inputs.dry_run }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-wav2vec2-fr-${{ hashFiles('scripts/tts/align/align_words.py') }}
+      - name: Time the words
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+          ALIGN_PYTHON: python
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        # Inputs reach the script through env, never interpolated into the shell.
+        run: |
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$LIMIT" ]; then
+            if ! [[ "$LIMIT" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error title=Bad limit::limit must be a positive whole number, got '$LIMIT'"
+              exit 1
+            fi
+            args+=(--limit "$LIMIT")
+          fi
+          npm run voices:timings -- "${args[@]}"

@@ -34,6 +34,18 @@ describe('PracticePicker', () => {
     expect(onPick).toHaveBeenCalledWith(first.textContent);
   });
 
+  it('shadow mode: model answers only (they have word timings), never the notebook, and a clear title', () => {
+    const onPick = vi.fn();
+    render(<PracticePicker notebookAnswers={['Je suis allé au marché avec ma mère.']} mode="shadow" onPick={onPick} />);
+    expect(screen.getByRole('heading', { name: 'Shadow a sentence' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'My notebook' })).toBeNull();
+    const shown = list().map((li) => li.textContent ?? '');
+    expect(shown.length).toBe(8);
+    for (const sentence of shown) expect(allModelSentences.has(sentence)).toBe(true);
+    fireEvent.click(within(list()[0]).getByRole('button'));
+    expect(onPick).toHaveBeenCalledWith(shown[0]);
+  });
+
   it('filters by sound: every sentence shown has that sound in its spelling', () => {
     render(<PracticePicker notebookAnswers={[]} initialFamily="liaison" onPick={vi.fn()} />);
     const shown = list().map((li) => li.textContent ?? '');
