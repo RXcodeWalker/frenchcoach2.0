@@ -37,8 +37,8 @@ export function LiaisonArcButton({ span, words, onPlay }: ArcProps) {
       }`}
     >
       <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true" className="overflow-visible">
-        <path d="M1 1 Q11 11 21 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={forbidden ? '3 3' : undefined} />
-        {forbidden && <path d="M8 10 L14 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+        <path d="M1 1 Q11 11 21 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={forbidden ? "2 3" : undefined} />
+        {forbidden && <path d="M8.5 13 L13.5 -1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
       </svg>
     </button>
   );
@@ -51,8 +51,8 @@ export function LiaisonLegend({ spans }: { spans: readonly LiaisonSpan[] }) {
   if (!hasLink && !hasNoLink) return null;
   const sample = (forbidden: boolean): ReactNode => (
     <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true" className={forbidden ? 'text-ink-muted' : 'text-action-text'}>
-      <path d="M1 1 Q11 11 21 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={forbidden ? '3 3' : undefined} />
-      {forbidden && <path d="M8 10 L14 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+      <path d="M1 1 Q11 11 21 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={forbidden ? "2 3" : undefined} />
+      {forbidden && <path d="M8.5 13 L13.5 -1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
     </svg>
   );
   return (

@@ -184,12 +184,12 @@ function ListenSentence({
     i = run[run.length - 1] + 1;
   }
   return (
-    <p className="flex flex-wrap gap-x-1.5 gap-y-1 text-[20px] leading-relaxed text-ink" lang="fr">
+    <p className="flex flex-wrap items-start gap-x-1.5 gap-y-1 text-[20px] leading-relaxed text-ink" lang="fr">
       {runs.map((run) =>
         run.length === 1 ? (
           wordButton(run[0])
         ) : (
-          <span key={tokens[run[0]].start} className="inline-flex items-start pb-7">
+          <span key={tokens[run[0]].start} className="inline-flex items-start pb-5">
             {run.map((i, k) => {
               const span = byFrom.get(i);
               return (
