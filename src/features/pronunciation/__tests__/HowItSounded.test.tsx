@@ -153,6 +153,14 @@ describe('How it sounded', () => {
     expect(audio.playNative).toHaveBeenLastCalledWith('les enfants', expect.objectContaining({ speed: 1, synthesize: false }));
   });
 
+  it('liaison arcs: the corrected sentence shows the link between les and enfants, tap plays the pair', async () => {
+    await renderCard();
+    const arc = screen.getByRole('button', { name: 'Link « les » to « enfants » with a z sound. Tap to hear it.' });
+    fireEvent.click(arc);
+    expect(audio.playNative).toHaveBeenLastCalledWith('les enfants', expect.objectContaining({ speed: 1, synthesize: false }));
+    expect(screen.getByLabelText('What the arcs mean')).toBeTruthy();
+  });
+
   it('Practise it opens the Lab on the corrected sentence in place, and Done comes back', async () => {
     const onPractiseOpened = vi.fn();
     await renderCard({ onPractiseOpened });

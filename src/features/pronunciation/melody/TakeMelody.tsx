@@ -21,7 +21,7 @@ import {
 } from './melodyCopy';
 
 /**
- * Melody Mirror inside the Lab's Compare step (plan Stage 2b, ADR 0017): the
+ * Melody Mirror inside the Lab's Compare step (plan Stage 2b, ADR 0018): the
  * take the learner just made, drawn over the native reading. No recorder of
  * its own — the take already exists — and no new request with the voice: the
  * analysis runs on the device, the take stays in `LabPractice`'s memory. The

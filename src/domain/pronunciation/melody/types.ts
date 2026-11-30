@@ -1,5 +1,5 @@
 /**
- * Melody Mirror's display shape (ADR 0017): plotted points and neutral flags
+ * Melody Mirror's display shape (ADR 0018): plotted points and neutral flags
  * only — no score, distance, percentage or match figure. `types.test.ts`
  * fails if a field is added.
  */

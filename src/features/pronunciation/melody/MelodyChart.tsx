@@ -3,7 +3,7 @@ import { VOICE_DSP_CONFIG } from '../../../domain/pronunciation/dsp/config';
 import { LEGEND_NATIVE, LEGEND_YOU, chartLabel } from './melodyCopy';
 
 /**
- * Melody Mirror's chart (ADR 0017): the native line (muted, thicker) and the
+ * Melody Mirror's chart (ADR 0018): the native line (muted, thicker) and the
  * learner's (action colour) on the native reading's clock, each around its
  * own usual pitch (the dashed middle line). No axis numbers, no colour-coded
  * segments, nothing that reads as a mark. Colours come from role tokens via

@@ -1,5 +1,5 @@
 /**
- * Version pin for the voice DSP's numbers (ADR 0017 rule 4): any change to
+ * Version pin for the voice DSP's numbers (ADR 0018 rule 4): any change to
  * VOICE_DSP_CONFIG fails here until VOICE_DSP_VERSION is bumped and
  * VOICE_DSP_HASH updated in the same commit.
  */

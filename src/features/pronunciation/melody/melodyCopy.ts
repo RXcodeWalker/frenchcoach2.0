@@ -1,5 +1,5 @@
 /**
- * Melody Mirror's wording (ADR 0017): it describes the two lines and the
+ * Melody Mirror's wording (ADR 0018): it describes the two lines and the
  * recording, never the learner's performance — no score, "correct", "wrong",
  * "better" or "match". `melodyCopy.test.ts` bans those words.
  */

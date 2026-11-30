@@ -28,6 +28,10 @@ export const FEATURE_FLAGS = {
   wordDrop:          'live',
   // Dictée (listen and type): hand-written lines, recorded voice, deterministic marker, no AI. Rollback: 'coming-soon'.
   dictee:            'live',
+  // Verb Gym (conjugation drills: type, say, hear): a rule-based engine written for this app, deterministic marker, no AI. Rollback: 'coming-soon'.
+  verbGym:           'live',
+  // Answer Builder (assemble an answer from parts, then say it): hand-written prompts, rule-based engine, counts structures and never a mark, no AI. Rollback: 'coming-soon'.
+  answerBuilder:     'live',
   bossBattle:        'live',
   emojiMaster:       'live',
   survivalMode:      'coming-soon',
@@ -55,7 +59,7 @@ export const FEATURE_FLAGS = {
   // word marks may be unreliable); see verification-log.md and the waiver in
   // scripts/labCalibration/__tests__/gate.test.ts. Rollback: 'coming-soon'.
   pronunciationLab: 'live',
-  // Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md, ADR 0017): the learner's pitch line over a
+  // Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md, ADR 0018): the learner's pitch line over a
   // native reading, analysed on the device — no score, no request with the voice, no allowance. A tile on the
   // Lab home, so it also needs pronunciationLab live. Preview with ?ff_melodyMirror=live. Rollback: 'coming-soon'.
   melodyMirror:     'coming-soon',

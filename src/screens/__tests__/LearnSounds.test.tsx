@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const app = { state: { notebook: [] as Array<{ answer: string }> } };
@@ -25,16 +25,37 @@ vi.mock('../../features/pronunciation/LabPractice', () => ({
     );
   },
 }));
+const shadowProps = vi.fn();
+vi.mock('../../features/pronunciation/ShadowAlong', () => ({
+  ShadowAlong: (props: { sentence: string; onDone: () => void }) => {
+    shadowProps(props);
+    return (
+      <div data-testid="shadow-along">
+        {props.sentence}
+        <button onClick={props.onDone}>Done</button>
+      </div>
+    );
+  },
+}));
 vi.mock('../../features/pronunciation/audio/nativeVoice', () => ({
   playNative: vi.fn(async () => 'recorded'),
   stopNative: vi.fn(),
 }));
 vi.mock('../../services/telemetry/telemetryService', () => ({ track: vi.fn(), captureError: vi.fn() }));
+vi.mock('../../context/AuthContext', () => ({
+  useAuth: () => ({ consentStatus: 'granted' }),
+  useOptionalAuth: () => ({ consentStatus: 'granted' }),
+}));
+vi.mock('../../features/pronunciation/audio/clipPlayer', () => ({ playClip: vi.fn(async () => true), stopClip: vi.fn(), canDecodeClip: async () => true }));
 
 import { LearnSounds } from '../LearnSounds';
+import { setStorageScope } from '../../services/persistence/storage';
+import { keepTake, memoryBackend, setTakeBackend } from '../../services/takeTimeline/takeStore';
 
 beforeEach(() => {
   localStorage.clear();
+  setTakeBackend(memoryBackend());
+  setStorageScope('guest');
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     writable: true,
@@ -43,7 +64,9 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  setTakeBackend(null);
   labProps.mockClear();
+  shadowProps.mockClear();
   app.state.notebook = [];
 });
 
@@ -113,6 +136,25 @@ describe('LearnSounds (Lab home screen)', () => {
     expect(screen.getByTestId('practice-picker')).toBeTruthy();
   });
 
+  it('Shadow along: the home card opens a model-answer picker; a sentence opens Shadow-along, Done and Back return to the picker', async () => {
+    app.state.notebook = [{ answer: 'Hier, je suis allé au cinéma avec mes amis.' }];
+    renderScreen();
+    await click(screen.getByTestId('sounds-shadow'));
+    expect(screen.getByTestId('subtitle').textContent).toBe('Shadow a sentence');
+    expect(screen.queryByRole('button', { name: 'My notebook' })).toBeNull();
+    const first = within(screen.getByTestId('practice-picker')).getAllByRole('listitem')[0];
+    const sentence = first.textContent ?? '';
+    await click(within(first).getByRole('button'));
+    expect(shadowProps).toHaveBeenLastCalledWith(expect.objectContaining({ sentence }));
+    expect(labProps).not.toHaveBeenCalled();
+    expect(screen.getByTestId('subtitle').textContent).toBe('Shadow along');
+    await click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByTestId('practice-picker')).toBeTruthy();
+    await click(within(screen.getByTestId('practice-picker')).getAllByRole('listitem')[0].querySelector('button')!);
+    await click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByTestId('practice-picker')).toBeTruthy();
+  });
+
   it('the guide\'s sentences button opens the picker filtered to that sound', async () => {
     renderScreen();
     await click(screen.getByTestId('family-liaison'));
@@ -125,5 +167,57 @@ describe('LearnSounds (Lab home screen)', () => {
     renderScreen();
     await click(screen.getByTestId('sounds-practise'));
     expect(screen.getByRole('button', { name: 'My notebook' })).toBeTruthy();
+  });
+
+  describe('You, then and now', () => {
+    const rec = (bytes: number) => new Blob([new Uint8Array(bytes)], { type: 'audio/webm' });
+
+    it('a guest keeps nothing, so the home has no card for it', () => {
+      renderScreen();
+      expect(screen.queryByTestId('sounds-then-now')).toBeNull();
+    });
+
+    it('a signed-in account sees the card, opens it, and "Say it again" opens the Lab on that sentence; Back returns to it', async () => {
+      setStorageScope('user-a');
+      await keepTake({ text: 'Merci beaucoup.', audio: rec(3), now: new Date(2026, 8, 14, 12) });
+      await keepTake({ text: 'Merci beaucoup.', audio: rec(5), now: new Date(2026, 10, 20, 12) });
+      renderScreen();
+      const card = await screen.findByTestId('sounds-then-now');
+      await waitFor(() => expect(card.textContent).toContain('One sentence to hear then and now'));
+      await click(card);
+      expect(screen.getByTestId('subtitle').textContent).toBe('Your own voice, side by side');
+      expect(await screen.findByTestId('then-now-sentence')).toBeTruthy();
+
+      await click(screen.getByRole('button', { name: 'Say it again' }));
+      expect(labProps).toHaveBeenLastCalledWith(expect.objectContaining({ targetSentence: 'Merci beaucoup.', entry: 'lab_home' }));
+      await click(screen.getByRole('button', { name: 'Done' }));
+      expect(screen.getByTestId('then-now')).toBeTruthy();
+      await click(screen.getByRole('button', { name: 'Back' }));
+      expect(screen.getByTestId('sounds-home')).toBeTruthy();
+    });
+
+    it("Today's 5 minutes offers an old sentence to say again, and it opens the Lab on that sentence", async () => {
+      setStorageScope('user-a');
+      await keepTake({ text: 'Merci beaucoup.', audio: rec(3), now: new Date(2026, 7, 14, 12) });
+      renderScreen();
+      await waitFor(() => expect(screen.getByTestId('sounds-today').textContent).toContain('say an old sentence again'));
+      await click(screen.getByTestId('sounds-today'));
+      await click(screen.getByTestId('plan-revisit'));
+      expect(labProps).toHaveBeenLastCalledWith(expect.objectContaining({ targetSentence: 'Merci beaucoup.', entry: 'lab_home' }));
+      await click(screen.getByRole('button', { name: 'Done' }));
+      expect(screen.getByTestId('plan-revisit').getAttribute('aria-label')).toContain('done');
+    });
+
+    it('a guest or a fresh account gets no revisit step', async () => {
+      renderScreen();
+      await click(screen.getByTestId('sounds-today'));
+      expect(screen.queryByTestId('plan-revisit')).toBeNull();
+    });
+
+    it('an account with nothing kept still gets the card, with an invitation', async () => {
+      setStorageScope('user-a');
+      renderScreen();
+      expect((await screen.findByTestId('sounds-then-now')).textContent).toContain('Your own recordings, side by side');
+    });
   });
 });

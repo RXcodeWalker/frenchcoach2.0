@@ -97,6 +97,25 @@ export interface PlayRecordedOptions {
   onEnd?: () => void;
 }
 
+/**
+ * Where the recording that is playing (or paused) now is, in ms of media time
+ * (so `playbackRate` needs no maths); `null` when no recording is the current
+ * sound, e.g. a browser voice is reading the line. Read-only: for Shadow-along's
+ * word highlight (docs/plans/shadow-along.md §6).
+ */
+export function getRecordedPositionMs(): number | null {
+  if (!cutOffCurrent || !audio) return null;
+  const t = audio.currentTime;
+  return Number.isFinite(t) ? t * 1000 : null;
+}
+
+/** Length of the recording that is playing now, in ms of media time; `null` when unknown. */
+export function getRecordedDurationMs(): number | null {
+  if (!cutOffCurrent || !audio) return null;
+  const d = audio.duration;
+  return Number.isFinite(d) && d > 0 ? d * 1000 : null;
+}
+
 /** Cuts off the current recording (it resolves `'stopped'`) and drops a call still building its URL. */
 export function stopRecorded(): void {
   epoch += 1;

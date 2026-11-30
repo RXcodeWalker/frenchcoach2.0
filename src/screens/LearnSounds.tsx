@@ -16,6 +16,7 @@ import { ChunkedPractice } from '../features/pronunciation/ChunkedPractice';
 import { TodayPlan } from '../features/pronunciation/TodayPlan';
 import { pickTodaySentence } from '../features/pronunciation/todaySentence';
 import { PracticePicker } from '../features/pronunciation/PracticePicker';
+import { ShadowAlong } from '../features/pronunciation/ShadowAlong';
 import { SoundGuide } from '../features/pronunciation/SoundGuide';
 import { SoundsHome } from '../features/pronunciation/SoundsHome';
 import { TrickyWords } from '../features/pronunciation/TrickyWords';
@@ -23,6 +24,11 @@ import { useLabHistory } from '../features/pronunciation/labStore';
 import { MelodyMirror } from '../features/pronunciation/melody/MelodyMirror';
 import { MELODY_PICK_INTRO, MELODY_TITLE } from '../features/pronunciation/melody/melodyCopy';
 import { resolveFeatureStatus } from '../config/featureFlags';
+import { ThenAndNow } from '../features/pronunciation/ThenAndNow';
+import { THEN_NOW_SUBTITLE } from '../features/pronunciation/thenNowCopy';
+import { useTakeTimeline } from '../features/pronunciation/useTakeTimeline';
+import { pairedCount, groupBySentence, pickRevisit } from '../domain/pronunciation/lab/takeTimeline';
+import { takeTimelineAvailable } from '../services/takeTimeline/takeStore';
 
 /**
  * The Pronunciation Lab home, `/learn/sounds` (pronunciation-lab plan §3.3).
@@ -41,7 +47,9 @@ type View =
   | { kind: 'guide'; family: SoundFamilyId }
   | { kind: 'ear'; family: SoundFamilyId | 'all'; back?: View; planStep?: PlanStepKind }
   | { kind: 'tricky'; back?: View }
-  | { kind: 'practise'; family: SoundFamilyId | null }
+  | { kind: 'thenNow' }
+  | { kind: 'practise'; family: SoundFamilyId | null; mode?: 'say' | 'shadow' }
+  | { kind: 'shadow'; sentence: string; back: View; nonce: number }
   | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind }
   | { kind: 'melodyPick' }
   | { kind: 'melody'; sentence: string; nonce: number };
@@ -55,7 +63,9 @@ function subtitleOf(view: View): string {
     case 'guide': return SOUND_TIPS[view.family].name;
     case 'ear': return 'Ear training';
     case 'tricky': return 'Tricky words';
-    case 'practise': return 'Practise a sentence';
+    case 'thenNow': return THEN_NOW_SUBTITLE;
+    case 'practise': return view.mode === 'shadow' ? 'Shadow a sentence' : 'Practise a sentence';
+    case 'shadow': return 'Shadow along';
     case 'lab': return 'Say it again';
     case 'melodyPick':
     case 'melody': return MELODY_TITLE;
@@ -66,8 +76,9 @@ export function LearnSounds() {
   const navigate = useNavigate();
   const { state } = useApp();
   const history = useLabHistory();
-  // Melody Mirror (ADR 0017): a tile only while its flag is live.
+  // Melody Mirror (ADR 0018): a tile only while its flag is live.
   const melodyLive = resolveFeatureStatus('melodyMirror') === 'live';
+  const timeline = useTakeTimeline();
   const [view, setView] = useState<View>(HOME);
   /** Remounts the practice flow when the same sentence is picked twice. */
   const nonce = useRef(0);
@@ -82,7 +93,8 @@ export function LearnSounds() {
   const [planSteps, setPlanSteps] = useState<PlanStep[] | null>(null);
   const [planDone, setPlanDone] = useState<ReadonlySet<PlanStepKind>>(() => new Set());
   const markDone = (kind: PlanStepKind) => setPlanDone((prev) => new Set(prev).add(kind));
-  const livePlan = buildTodayPlan(history, localDay(new Date()));
+  const revisit = pickRevisit(timeline.takes, localDay(new Date()));
+  const livePlan = buildTodayPlan(history, localDay(new Date()), revisit);
   const shownPlan = planSteps ?? livePlan;
   /** A tricky step whose words are all practised now counts as done, even though it has left the live plan. */
   const doneKinds: ReadonlySet<PlanStepKind> =
@@ -91,7 +103,7 @@ export function LearnSounds() {
       : planDone;
 
   const openToday = () => {
-    setPlanSteps(buildTodayPlan(history, localDay(new Date())));
+    setPlanSteps(buildTodayPlan(history, localDay(new Date()), revisit));
     setPlanDone(new Set());
     setView({ kind: 'today' });
   };
@@ -99,6 +111,8 @@ export function LearnSounds() {
     const today: View = { kind: 'today' };
     if (step.kind === 'tricky') {
       setView({ kind: 'tricky', back: today });
+    } else if (step.kind === 'revisit' && step.sentence) {
+      openLab(step.sentence, 'lab_home', today, 'revisit');
     } else if (step.kind === 'ear') {
       const family = step.family && pairsFor(step.family).length > 0 ? step.family : 'all';
       setView({ kind: 'ear', family, back: today, planStep: 'ear' });
@@ -111,7 +125,7 @@ export function LearnSounds() {
 
   const handleBack = () => {
     if (view.kind === 'home') navigate('/learn');
-    else if (view.kind === 'lab') setView(view.back);
+    else if (view.kind === 'lab' || view.kind === 'shadow') setView(view.back);
     else if (view.kind === 'tricky' || view.kind === 'ear') setView(view.back ?? HOME);
     else if (view.kind === 'melody') setView({ kind: 'melodyPick' });
     else setView(HOME);
@@ -130,14 +144,22 @@ export function LearnSounds() {
         {view.kind === 'home' && (
           <SoundsHome
             history={history}
+            revisit={revisit}
             onOpenToday={openToday}
             onOpenGuide={(family) => setView({ kind: 'guide', family })}
             onOpenEar={() => setView({ kind: 'ear', family: 'all' })}
             onOpenTricky={() => setView({ kind: 'tricky' })}
             onOpenPractise={() => setView({ kind: 'practise', family: null })}
+            onOpenShadow={() => setView({ kind: 'practise', family: null, mode: 'shadow' })}
+            thenNow={
+              takeTimelineAvailable()
+                ? { paired: pairedCount(timeline.takes), kept: groupBySentence(timeline.takes).length, onOpen: () => setView({ kind: 'thenNow' }) }
+                : null
+            }
             onOpenMelody={melodyLive ? () => setView({ kind: 'melodyPick' }) : undefined}
           />
         )}
+        {view.kind === 'thenNow' && <ThenAndNow onSayAgain={(sentence) => openLab(sentence, 'lab_home', view)} />}
         {view.kind === 'today' && <TodayPlan steps={shownPlan} done={doneKinds} onStart={startStep} />}
         {view.kind === 'guide' && (
           <SoundGuide
@@ -158,12 +180,18 @@ export function LearnSounds() {
         {view.kind === 'tricky' && <TrickyWords history={history} onPractiseSentence={() => setView({ kind: 'practise', family: null })} />}
         {view.kind === 'practise' && (
           <PracticePicker
-            key={view.family ?? 'any'}
+            key={`${view.mode ?? 'say'}-${view.family ?? 'any'}`}
             notebookAnswers={notebookAnswers}
             initialFamily={view.family}
-            onPick={(sentence) => openLab(sentence, 'lab_home', view)}
+            mode={view.mode}
+            onPick={(sentence) =>
+              view.mode === 'shadow'
+                ? setView({ kind: 'shadow', sentence, back: view, nonce: ++nonce.current })
+                : openLab(sentence, 'lab_home', view)
+            }
           />
         )}
+        {view.kind === 'shadow' && <ShadowAlong key={view.nonce} sentence={view.sentence} onDone={() => setView(view.back)} />}
         {view.kind === 'melodyPick' && (
           // Model answers only: they are recorded, and Melody Mirror never records a sentence on demand.
           <PracticePicker

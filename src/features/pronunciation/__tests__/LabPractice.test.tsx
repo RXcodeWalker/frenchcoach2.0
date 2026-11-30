@@ -23,6 +23,10 @@ const audio = vi.hoisted(() => ({
 vi.mock('../audio/clipPlayer', () => ({ playClip: audio.playClip, stopClip: audio.stopClip }));
 vi.mock('../audio/nativeVoice', () => ({ playNative: audio.playNative, stopNative: audio.stopNative }));
 
+// "You, then and now": the saver is its own unit (keepTimelineTake.test.tsx); here only WHEN the Lab calls it.
+const keepSpy = vi.hoisted(() => vi.fn());
+vi.mock('../keepTimelineTake', () => ({ useKeepTimelineTake: () => keepSpy }));
+
 const rec = vi.hoisted(() => ({ recording: false, startFails: false, stopReturnsNull: false, wav: null as Blob | null }));
 const BLOB = new Blob(['x'], { type: 'audio/wav' });
 vi.mock('../../recording/useAudioBlobRecorder', () => ({
@@ -69,6 +73,7 @@ beforeEach(() => {
   rec.startFails = false;
   rec.stopReturnsNull = false;
   rec.wav = null;
+  keepSpy.mockClear();
 });
 
 afterEach(() => {
@@ -110,6 +115,26 @@ describe('LabPractice', () => {
     expect(days.length).toBeGreaterThan(0);
     // One take, not two: no family is recorded twice from a single take.
     expect(new Set(days).size).toBe(days.length);
+  });
+
+  it('keeps an accepted whole-sentence take for "then and now" — never a refused one, never a word drill', async () => {
+    renderLab();
+    assessMock.mockResolvedValueOnce(scripted(WORDS.map((w) => azureWord(w, 90)), { couldNotAssess: true }));
+    await recordTake(/Tap and say the sentence/);
+    expect(keepSpy).not.toHaveBeenCalled();
+
+    assessMock.mockResolvedValueOnce(sentenceResult([95, 40, 95, 95, 95, 70]));
+    await click(screen.getByRole('button', { name: /Say the whole sentence again/ }));
+    await recordTake(/Tap and say the sentence/);
+    expect(keepSpy).toHaveBeenCalledTimes(1);
+    expect(keepSpy).toHaveBeenCalledWith(SENTENCE, expect.objectContaining({ blob: BLOB }));
+
+    await click(screen.getByRole('button', { name: 'Practise these words' }));
+    assessMock.mockResolvedValueOnce(scripted([azureWord('enfants', 92)]));
+    await recordTake(/Tap and say the word/);
+    expect(keepSpy).toHaveBeenCalledTimes(1);
+    // the take it keeps is announced to analytics as a count only, as before
+    expect(trackMock.mock.calls.some(([e]) => (e as { name: string }).name === 'then_now_played')).toBe(false);
   });
 
   it('Listen: the sentence, Listen, a speed slider, and a record button; lab_opened is tracked', () => {
@@ -533,6 +558,37 @@ describe('LabPractice — slower listening, sound cues and longer answers', () =
       await click(screen.getByRole('button', { name: 'Hide the melody' }));
       expect(screen.queryByTestId('take-melody-stub')).toBeNull();
     });
+  });
+
+  it('liaison arc: a compulsory arc plays the pair and is counted without any text; the legend says what it means', async () => {
+    renderLab();
+    const arc = screen.getByRole('button', { name: 'Link « les » to « enfants » with a z sound. Tap to hear it.' });
+    expect(arc.getAttribute('data-liaison')).toBe('compulsory');
+    await click(arc);
+    expect(audio.playNative).toHaveBeenLastCalledWith(['les enfants'], expect.objectContaining({ synthesize: false }));
+    expect(trackMock).toHaveBeenCalledWith({ name: 'liaison_arc_tap', props: { kind: 'compulsory', entry: 'learn_feedback' } });
+    expect(screen.getByLabelText('What the arcs mean').textContent).toMatch(/Link the sounds/);
+    // The dotted underline is replaced by the arc for a liaison.
+    expect(screen.queryByText('Don’t link')).toBeNull();
+  });
+
+  it('liaison arc: a forbidden arc (les héros) says "don\'t link" in words and plays the pair', async () => {
+    render(<LabPractice targetSentence="Les héros et un ami arrivent." entry="lab_home" onDone={vi.fn()} />);
+    const arcs = screen.getAllByRole('button', { name: /Tap to hear it\.$/ });
+    expect(arcs.map((a) => a.getAttribute('aria-label'))).toEqual([
+      'Don’t link « les » to « héros ». Tap to hear it.',
+      'Don’t link « et » to « un ». Tap to hear it.',
+      'Link « un » to « ami » with a n sound. Tap to hear it.',
+    ]);
+    await click(arcs[0]);
+    expect(audio.playNative).toHaveBeenLastCalledWith(['les héros'], expect.objectContaining({ synthesize: false }));
+    expect(trackMock).toHaveBeenCalledWith({ name: 'liaison_arc_tap', props: { kind: 'forbidden', entry: 'lab_home' } });
+  });
+
+  it('a sentence with no sourced liaison draws no arc and no legend', () => {
+    render(<LabPractice targetSentence="Je mange du pain." entry="lab_home" onDone={vi.fn()} />);
+    expect(screen.queryByLabelText('What the arcs mean')).toBeNull();
+    expect(document.querySelector('[data-liaison]')).toBeNull();
   });
 });
 

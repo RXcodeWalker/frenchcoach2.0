@@ -1,5 +1,5 @@
 /**
- * ADR 0017 rule 1: Melody Mirror's words describe the lines and the recording,
+ * ADR 0018 rule 1: Melody Mirror's words describe the lines and the recording,
  * never the learner's performance.
  */
 import { readFileSync, readdirSync } from 'node:fs';

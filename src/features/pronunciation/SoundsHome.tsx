@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { AudioLines, Ear, ChevronRight, ListChecks, PenLine, Sparkles } from 'lucide-react';
+import { AudioLines, Ear, ChevronRight, History, ListChecks, PenLine, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { fadeUp, stagger } from '../../components/motion/variants';
 import { SCORED_FAMILIES, SOUND_FAMILIES, type ScoredFamilyId } from '../../domain/pronunciation/lab/soundFamilies';
@@ -9,6 +9,8 @@ import type { SoundFamilyId } from '../../domain/pronunciation/lab/types';
 import { localDay, trickyDeck } from '../../domain/pronunciation/lab/trickyWords';
 import { buildTodayPlan, TODAY_TITLE } from '../../domain/pronunciation/lab/todayPlan';
 import { MELODY_HOME_NOTE, MELODY_TITLE } from './melody/melodyCopy';
+import { SHADOW_HOME_NOTE, SHADOW_PICK_TITLE } from './shadowAlongCopy';
+import { THEN_NOW_TITLE, homeCardNote } from './thenNowCopy';
 import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOUNDS_EMPTY, YOUR_SOUNDS_HELP, trickyCardNote } from './soundsCopy';
 
 /**
@@ -23,6 +25,8 @@ import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOU
 
 interface Props {
   history: LabHistory;
+  /** A sentence due to be said again (account only); adds a step to today's plan. */
+  revisit?: { text: string } | null;
   onOpenToday: () => void;
   onOpenGuide: (family: SoundFamilyId) => void;
   onOpenEar: () => void;
@@ -30,6 +34,10 @@ interface Props {
   onOpenPractise: () => void;
   /** Melody Mirror's way in; omitted (no tile) while its flag is off. */
   onOpenMelody?: () => void;
+  /** Shadow-along (docs/plans/shadow-along.md); the card is shown only when given. */
+  onOpenShadow?: () => void;
+  /** "You, then and now": shown only for a signed-in account (a guest keeps nothing). */
+  thenNow?: { paired: number; kept: number; onOpen: () => void } | null;
 }
 
 const TEXT_ONLY = SOUND_FAMILIES.filter((f) => !(SCORED_FAMILIES as readonly SoundFamilyId[]).includes(f));
@@ -56,11 +64,11 @@ function ActionCard({ icon, title, note, onClick, testId }: { icon: ReactNode; t
   );
 }
 
-export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenMelody }: Props) {
+export function SoundsHome({ history, revisit = null, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow, thenNow = null, onOpenMelody }: Props) {
   const statuses = historyStatuses(history);
   const today = localDay(new Date());
   const deck = trickyDeck(history.words, today);
-  const plan = buildTodayPlan(history, today);
+  const plan = buildTodayPlan(history, today, revisit);
   // Until at least one sound has enough practice behind it, ten grey "Not enough data" chips say nothing.
   const anyStatus = SCORED_FAMILIES.some((f) => statuses[f] !== 'notEnoughData');
 
@@ -91,8 +99,14 @@ export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpe
 
       <motion.div variants={fadeUp} className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <ActionCard icon={<PenLine size={20} />} title="Practise a sentence" note="Listen, say it, compare" onClick={onOpenPractise} testId="sounds-practise" />
+        {onOpenShadow && (
+          <ActionCard icon={<AudioLines size={20} />} title={SHADOW_PICK_TITLE} note={SHADOW_HOME_NOTE} onClick={onOpenShadow} testId="sounds-shadow" />
+        )}
         <ActionCard icon={<Ear size={20} />} title="Ear training" note="Which word did you hear? No recording" onClick={onOpenEar} testId="sounds-ear" />
         <ActionCard icon={<ListChecks size={20} />} title="Tricky words" note={trickyCardNote(deck)} onClick={onOpenTricky} testId="sounds-tricky" />
+        {thenNow && (
+          <ActionCard icon={<History size={20} />} title={THEN_NOW_TITLE} note={homeCardNote(thenNow.paired, thenNow.kept)} onClick={thenNow.onOpen} testId="sounds-then-now" />
+        )}
         {onOpenMelody && <ActionCard icon={<AudioLines size={20} />} title={MELODY_TITLE} note={MELODY_HOME_NOTE} onClick={onOpenMelody} testId="sounds-melody" />}
       </motion.div>
 

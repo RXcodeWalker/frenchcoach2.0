@@ -53,6 +53,22 @@ function decode(ctx: AudioContext, blob: Blob): Promise<AudioBuffer> {
   return promise;
 }
 
+/**
+ * True when this browser can decode `blob` back into sound. MediaRecorder's
+ * webm/opus occasionally can't be (`useAudioBlobRecorder`'s `captureWav`), so a
+ * recording is only kept in that form for later if it passes this.
+ */
+export async function canDecodeClip(blob: Blob): Promise<boolean> {
+  const ctx = getContext();
+  if (!ctx) return false;
+  try {
+    await decode(ctx, blob);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Stops whatever clip is playing (its play call resolves). Safe to call when nothing is. */
 export function stopClip(): void {
   const source = current;

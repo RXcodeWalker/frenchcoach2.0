@@ -1,5 +1,5 @@
 /**
- * ADR 0017 rule 3: the voice DSP and Melody Mirror never reach marking, and
+ * ADR 0018 rule 3: the voice DSP and Melody Mirror never reach marking, and
  * they are loaded lazily — no app file imports them statically (only types,
  * and the number-only `dsp/config`), except the one loader.
  */

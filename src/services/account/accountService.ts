@@ -15,6 +15,7 @@ import { supabase, supabaseConfigured } from '../../lib/supabase';
 import { exportData as exportLocalAnalytics } from '../analytics/analyticsService';
 import { STORAGE_KEYS, getStorageScope, storageRemove } from '../persistence/storage';
 import { deleteSavedAnswersFor } from '../offline/savedAnswers';
+import { deleteTakesFor } from '../takeTimeline/takeStore';
 import { cancelSubscriptionsForDeletion } from '../billing/billingClient';
 
 /** `active_subscription`: Premium could not be cancelled, so the database refused the delete. */
@@ -109,8 +110,8 @@ export async function exportMyData(): Promise<ExportedAccountData> {
  * call signOut() and navigate away.
  *
  * Once the cloud erase has succeeded it also removes this account's exam
- * notebook (Learn feedback Batch 6d), Pronunciation Lab history, speaking log and saved
- * offline answers (their recordings) from the device: sign-out and the guest copy leave per-user keys behind, so the
+ * notebook (Learn feedback Batch 6d), Pronunciation Lab history, the Lab's kept "then and now" recordings,
+ * speaking log and saved offline answers (their recordings) from the device: sign-out and the guest copy leave per-user keys behind, so the
  * learner's own notes are removed here, before the caller signs out. A failed
  * erase leaves them alone.
  */
@@ -135,6 +136,11 @@ export async function deleteMyAccount(): Promise<void> {
   if (error) throw mapRpcError(error.message);
   // Answers recorded offline (audio, in IndexedDB) for this account.
   if (userId) await deleteSavedAnswersFor(userId).catch(() => {});
+  // The Lab's kept recordings of the learner's own takes (IndexedDB). If the session could not be read, the scope the app
+  // is running under is the same account.
+  const takesScope = userId ?? getStorageScope();
+  if (takesScope) await deleteTakesFor(takesScope).catch(() => {});
+  storageRemove(STORAGE_KEYS.takeTimeline);
   storageRemove(STORAGE_KEYS.notebook);
   storageRemove(STORAGE_KEYS.pronunciationLab);
   storageRemove(STORAGE_KEYS.speakingLog);

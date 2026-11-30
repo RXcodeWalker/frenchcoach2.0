@@ -36,7 +36,7 @@ import {
 } from './melodyCopy';
 
 /**
- * Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md §2, ADR 0017):
+ * Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md §2, ADR 0018):
  * the native reading's pitch line, then the learner's drawn over it.
  *
  *  - Everything is analysed on the device by the lazily loaded engine; the

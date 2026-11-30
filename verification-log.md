@@ -4915,9 +4915,100 @@ cannot read `daily_challenge_bank` or call the old `start_daily_challenge`; `lea
 account's `get_my_league` (status `not_joined`), `daily_challenge_start` (8 items) and `daily_challenge_board` ran
 as `authenticated` inside a rolled-back transaction; `daily_challenge_runs` is still empty afterwards.
 
+## 2026-11-29 — Shadow-along: word aligner measured on a synthetic composite; nothing run against production
+
+What was verified: `scripts/tts/align/align_words.py` (wav2vec2 French, `7c79e105…`, Apache-2.0) run for real on three
+sentences built from espeak-ng words with known boundaries (CPU, ~25 s for the batch incl. model load). Word **starts**
+landed within −42…+29 ms of the truth after the `START_SHIFT_MS = −25` shift (before it: median +29 ms late, max +61);
+ends came out early (CTC single-frame peaks, −75 ms mean) so `END_PAD_MS = 70` extends them. 2 of 3 lines passed the
+confidence rule before the short-word exemption, 3 of 3 after. The app only reads starts for the highlight (plus a
+150 ms hold on the last word), so ~±40 ms is inside the ~100 ms budget **for this voice**.
+**Not done:** Henri (Azure neural) audio has not been measured: re-measure against Azure Speech SDK `WordBoundary`
+events for ~20 sentences (~1k characters) before trusting `START_SHIFT_MS`, `MIN_WORD_PROB` or `MIN_LINE_PROB`
+(all UNVALIDATED). The back-fill (`record-voices.yml` → `align_only`) has not run: it needs the repo's Supabase secrets,
+and the first run is ~6,268 Lab sentences (est. several hours on CPU, resumable). Highlight lag on a real phone
+(MP3 priming, output latency → `HIGHLIGHT_LEAD_MS`, currently 0) is unmeasured; the unit tests prove the lookup is
+within one 16 ms frame of the timings, not of the sound.
+## 2026-11-29 — Verb Gym (built and tested locally; never seen on a real device)
+
+Spec `docs/systems/verb-gym.md`, ADR `0017-verb-data-is-written-in-house.md`. Engine `src/domain/conjugation/` (56
+models, 15 forms), verb list `src/data/verbs/` (546 verbs: A1 102, A2 122, B1 172, B2 150), game `src/features/verbGym/`,
+screen `src/screens/VerbGym.tsx`, flag `verbGym` `live`, route `/verb-gym`. No backend change.
+
+**Licences.** No outside conjugation data was imported or read. Checked from registry metadata on this date: `conjugation-fr`
+0.3.4 is GPL-2.0 ("based on the Verbiste database"); `mlconjug3` 4.0.1 is MIT code trained on Verbiste; `french-verbs` 5.4.0
+and `french-verbs-lefff` 3.4.0 are Apache-2.0 over the Lefff lexicon, whose own licence was **not** checked; Wiktionary's
+CC BY-SA was **not** checked. An attempt to run `conjugation-fr` locally as a cross-check oracle was blocked by the
+environment's permission classifier and was dropped (the downloaded copy was deleted); no output from it was used.
+
+**What the tests establish.** `golden.test.ts`: 234 hand-written rows (written from the grammar) across 80+ verbs and all 15
+forms — it caught a real bug on its first run (the *ouvrir* family built `ouvrert`). `invariants.test.ts`: 18 tests (the grammar
+rules, and the shape of the list) over all 546 verbs; mutation-checked by breaking *boire*'s imparfait stem (two rules failed). `judge.test.ts`: an exhaustive
+pass that types back every form of every verb (answer, whole phrase, alternatives, capitals, trailing full stop) and
+requires "correct" — it found that a reflexive answer for *nous*/*vous* (`nous levons`) was being stripped as a pronoun.
+`drill.test.ts`: 1,500 generated "which did you hear?" and 1,500 "which tense?" questions, every one with four (or at least
+three) choices that sound different and exactly one right. `sound.test.ts`: the strict sound key keeps é and è apart —
+this fixed a real defect found by a flaky screen test (*vous parlez* was accepted for *il parlait*). The screen test
+(`VerbGym.test.tsx`, 23 tests) passed 40 of 40 repeated runs after two test/marker fixes (it was failing about 1 in 8
+before). `verbGym.isolation.test.ts` and `verbGym.designRules.test.ts` pin no-XP, no-server, one-storage-key, one-mic-door,
+the engine's purity and the UI rules.
+
+**Not verified.** Say it and Hear it have only run against a mocked recogniser and a mocked voice: nothing has been tried
+with real Chrome speech recognition, on iOS Safari, or with a real device French voice. The sound keys have been checked
+against the engine's own forms, not against what a recogniser actually writes. Every verb's level, every English gloss and
+the tense-per-level plan are unvalidated choices; a teacher's read of the list is owed. No Playwright test was added.
+
+**Whole repo.** Full `npx vitest run` with the `backend/` symlink in place, started after the last code change: 702 files, 8,923 tests passed, 1 skipped, 0 failed (185 s). `npm run typecheck` and `npm run lint` report 0 errors (23 existing lint warnings, none in Verb Gym). `npm run typecheck:scripts` has 14 errors, all in files this change does not touch.
+
+## 2026-11-29 — "You, then and now": the learner's own earlier Lab takes kept on this device
+
+Built from `docs/plans/then-and-now-takes.md` (device-only, account-scoped, behind the speaking consent gate, feedback only —
+ADR 0010, ADR 0005). Frontend only; no backend, migration, request body or sync change. Verified: the pure retention rules
+(first ever pinned, one per day, spread, sentence/byte caps), account isolation, a guest writing/reading nothing and never
+opening the backend, sign-out mid-save, honest eviction (marker vs empty IndexedDB), `deleteMyAccount` erasing the audio
+and marker (with the storage-scope fallback), the guardian-pending stand-down, and the no-verdict wording — each by a test;
+`takeTimelinePrivacy.test.ts` pins that nothing syncs, requests, logs or tracks it. The real `indexedDbBackend` (two object
+stores, deletes, persistence across instances) was run once in Chromium via Playwright, since the unit tests use the memory
+backend. **Not verified:** playback of a stored recording on iOS/Safari (`decodeAudioData` of mp4/opus from IndexedDB) needs
+a real phone; Safari's ~7-day script-storage eviction is an accepted limit the copy states, not something tested.
+
+## 2026-11-30 — "Today's 5 minutes" offers an old sentence to say again
+
+`pickRevisit` (pure, `takeTimeline.ts`) + a `revisit` plan step (`todayPlan.ts`), wired in `LearnSounds`/`SoundsHome`. Tested: step order and absence for a guest/fresh account, the longest-overdue pick, opening the Lab on that sentence, and the tick afterwards. No new storage, request or event.
+
+## 2026-11-30 — Answer Builder: build an answer from five parts, then say it
+
+Frontend only (`src/features/answerBuilder`, `src/data/answerBuilder`, `src/screens/AnswerBuilder.tsx`, flag `answerBuilder`, route
+`/answer-builder`, Explore → Speak & Listen); no backend, migration, request or sync change. A game for its own sake: no XP, no
+Session, no server of ours, one local key. Spec: `docs/systems/answer-builder.md`. It counts structures and never gives a mark
+(`answerBuilder.isolation.test.ts` fails on any mark/band/grade/score/points/percentage wording in code or text, which reworded two
+of its own explanations during the build).
+
+**Verified.** `answerBuilder.bank.test.ts` (196 tests): the 24 hand-written prompts keep the writing rules the engine joins sentences
+by, every right card contains its signal words, every decoy is demonstrably the wrong sort, the time word and the verb agree on the
+right card and disagree on the decoy, relations are spread (no past consequence), linking words are findable when said — it caught
+nothing wrong in the data but two of its own regexes (JS `\b` cannot see the `à` of "à partir de"; a longer opinion marker was missing).
+`engine.test.ts` (123): every prompt × both time frames offers three cards a part with one right, one linking word of each relation,
+every kind of decoy has a message, every prompt × frame reads back as clean text (no doubled punctuation, capital after a full stop,
+lower case after the linking word), rounds are seeded and never repeat a prompt seen lately while an unseen one exists — that last
+test found a real defect (the first draft preferred a new topic over an unseen prompt). `heard.test.ts` (13): a part read aloud is
+found for every prompt tried, silence finds nothing, a part half-said is "not picked up", never wrong. `store.test.ts` (8) and the
+screen test `AnswerBuilder.test.tsx` (22) drive the real screens end to end (wrong card, linking word last, Hear/Slower through the
+browser voice without `recorded`, Say it through a mocked recogniser, five-answer round, practise-a-part, end early, nothing written
+outside its own key). A one-off Playwright run on a 390 px viewport (not committed) built an answer in the real app and read the
+screenshots: no page error, no request to `/api/` or Supabase. Whole repo, rebased on `origin/main` at 78fd123: `npx vitest run` with the `backend/`
+symlink — 722 files, 9,622 passed, 1 skipped, 0 failed (186 s); `npm run typecheck` 0 errors; `npm run lint` 0 errors (24 existing warnings, none in
+Answer Builder).
+
+**Not verified.** Say it and Hear it have only run against a mocked recogniser and a mocked voice (and a fake French voice in the
+Playwright run): nothing has been tried with real Chrome speech recognition, on iOS Safari or with a real device voice, and the
+captions matcher has been checked against the game's own sentences, not against what a recogniser actually writes. The five-part
+model, every prompt and the A2/B1 split are unvalidated product choices; a teacher's read of the bank is owed, especially that no
+plan-sentence reads as both *addition* and *consequence*. No committed Playwright spec was added.
+
 ## 2026-11-30 — Melody Mirror built (synthetic signals only; flag `coming-soon`)
 
-Plan `docs/plans/melody-mirror-and-vowel-pilot.md` Stages 0–2, ADR 0017. Verified on synthetic signals only — **no real phone
+Plan `docs/plans/melody-mirror-and-vowel-pilot.md` Stages 0–2, ADR 0018. Verified on synthetic signals only — **no real phone
 recording has been analysed**, so every `VOICE_DSP_CONFIG` number is UNVALIDATED. Pitch (`dsp/__tests__/pitch.test.ts`): sines
 60–500 Hz, glottal-pulse vowels 90–350 Hz clean and at 20/10 dB SNR, a missing fundamental, a strong-2nd-harmonic octave trap and
 a 120→240 Hz glide each keep ≥ 95 % of voiced frames within 3 % of the true f0; white noise and silence ≥ 95 % unvoiced.

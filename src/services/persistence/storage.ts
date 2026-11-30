@@ -14,6 +14,10 @@ export const STORAGE_KEYS = {
   // monthly-check results (no audio, no sentence text). Account-scoped, LOCAL ONLY: never synced, never in a request body or an analytics property
   // (see features/pronunciation/__tests__/labStorePrivacy.test.ts).
   pronunciationLab: 'frenchCoach_pronunciationLab',
+  // Pronunciation Lab "then and now" — only a count and a start day for the learner's own kept recordings (the audio itself is
+  // IndexedDB, services/takeTimeline/takeStore.ts), so the screen can say honestly when the browser cleared them. Account-scoped,
+  // LOCAL ONLY (see features/pronunciation/__tests__/takeTimelinePrivacy.test.ts).
+  takeTimeline: 'frenchCoach_takeTimeline',
   // Junior track (Batch 3A) — the learner's track and Junior progress. Account-scoped (not device-scoped), local only:
   // never synced, never part of a Session/XP/mastery write (see domain/junior/__tests__/juniorIsolation.test.ts).
   learnerTrack:   'frenchCoach_learnerTrack',
@@ -105,6 +109,10 @@ export const STORAGE_KEYS = {
   wordDropBests: 'frenchCoach_wordDropBests',
   // ── Dictée (listen and type) bests, last setup, lines to practise again (a game for its own sake: no XP, no Session) ────
   dictee: 'frenchCoach_dictee',
+  // ── Verb Gym (conjugation drills) bests, last setup, (verb, tense) pairs to practise again, per-tense tallies (a game for its own sake: no XP, no Session) ────
+  verbGym: 'frenchCoach_verbGym',
+  // ── Answer Builder (build a developed answer, then say it): setup used last, answers built, recent prompts, which parts tripped the learner (a game for its own sake: no XP, no Session, no mark) ────
+  answerBuilder: 'frenchCoach_answerBuilder',
   // ── Sentence Rebuilder bests, last setup and sentences mastered (a game for its own sake: no XP, no Session) ────
   sentenceRebuilder: 'frenchCoach_sentenceRebuilder',
   // ── Boss Battle personal records (versioned payload): stars and bests per boss. LOCAL ONLY — a fight writes no XP,

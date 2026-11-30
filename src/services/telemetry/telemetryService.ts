@@ -321,6 +321,12 @@ interface LabOpenedProps {
   entry: LabEntry;
 }
 
+/** A tap on a liaison arc (Lab sentence or "How it sounded"): the kind and where, never the words. */
+interface LiaisonArcTapProps {
+  kind: 'compulsory' | 'forbidden';
+  entry: LabEntry;
+}
+
 // Teacher dashboard (docs/systems/teacher-dashboard.md §7): enums and counts only —
 // never a class name, student name, code, transcript or mark comment.
 interface ClassJoinedProps {
@@ -343,6 +349,16 @@ interface TeacherMarkSavedProps {
 }
 interface HomeworkOpenedProps {
   kind: 'learn_topic' | 'role_play' | 'mock_exam';
+}
+
+// "You, then and now" (docs/plans/then-and-now-takes.md): the learner played two of their own kept takes of one sentence.
+// A gap in days, an enum and a count — never the sentence, its key or any audio.
+interface ThenNowPlayedProps {
+  /** Days between the two takes played. */
+  gap_days: number;
+  source: 'lab_home' | 'monthly_check';
+  /** Sentences with at least one kept take. */
+  sentences_kept: number;
 }
 
 interface LabTakeProps {
@@ -378,6 +394,23 @@ interface NewsSegmentCompletedProps {
   featured: boolean;
   /** Turns the learner answered (an empty or skipped turn is not counted). */
   answered: number;
+}
+
+interface ShadowAlongRoundProps {
+  /** One visit to Shadow-along (`docs/plans/shadow-along.md` §9). Counts and enums only — never the sentence, a word or a transcript. */
+  /** The line had word timings, so its words moved with the recording. */
+  timed: boolean;
+  /** Whether this browser has a speech recogniser (iOS Safari and Firefox do not). */
+  speech_supported: boolean;
+  /** Played the recording at least once. */
+  played: boolean;
+  /** Took at least one turn speaking along. */
+  spoke: boolean;
+  /** Words in the sentence that have letters. */
+  words_total: number;
+  /** Most words the recogniser caught in any one turn. */
+  words_caught: number;
+  exit: 'finished' | 'left';
 }
 
 interface EarTrainingRoundProps {
@@ -600,10 +633,13 @@ export type TelemetryEvent =
   | { name: 'share_card_action';       props: ShareCardActionProps }
   | { name: 'lab_opened';              props: LabOpenedProps }
   | { name: 'lab_take';                props: LabTakeProps }
+  | { name: 'liaison_arc_tap';         props: LiaisonArcTapProps }
+  | { name: 'then_now_played';         props: ThenNowPlayedProps }
   | { name: 'lab_focus_word_used';     props: LabFocusWordUsedProps }
   | { name: 'monthly_check_done';      props: MonthlyCheckDoneProps }
   | { name: 'ear_training_round';      props: EarTrainingRoundProps }
-  /** A Melody Mirror take was drawn (ADR 0017). No properties: nothing measured from the voice is ever sent. */
+  | { name: 'shadow_along_round';      props: ShadowAlongRoundProps }
+  /** A Melody Mirror take was drawn (ADR 0018). No properties: nothing measured from the voice is ever sent. */
   | { name: 'melody_mirror_take';      props: NoProps }
   | { name: 'news_segment_completed';  props: NewsSegmentCompletedProps }
   | { name: 'mystery_box_opened';      props: MysteryBoxOpenedProps }
@@ -703,9 +739,12 @@ const DECLARED_PROPS = {
   share_card_action: ['card', 'method', 'outcome'],
   lab_opened: ['entry'],
   lab_take: ['words_clear', 'words_total', 'take_index'],
+  liaison_arc_tap: ['kind', 'entry'],
+  then_now_played: ['gap_days', 'source', 'sentences_kept'],
   lab_focus_word_used: ['verdict'],
   monthly_check_done: ['words_clear', 'words_total', 'sentences_measured', 'first_check'],
   ear_training_round: ['correct', 'total'],
+  shadow_along_round: ['timed', 'speech_supported', 'played', 'spoke', 'words_total', 'words_caught', 'exit'],
   melody_mirror_take: [],
   news_segment_completed: ['segment', 'level', 'featured', 'answered'],
   mystery_box_opened: ['outcome', 'xp'],

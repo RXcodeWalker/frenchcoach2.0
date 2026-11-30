@@ -1,6 +1,6 @@
 /**
  * Every number the on-device voice DSP uses (Melody Mirror now, Vowel Pilot
- * later — docs/plans/melody-mirror-and-vowel-pilot.md, ADR 0017). One object,
+ * later — docs/plans/melody-mirror-and-vowel-pilot.md, ADR 0018). One object,
  * so a change to any number is one visible diff.
  *
  * Every value is UNVALIDATED app policy, tuned on synthetic signals only: no

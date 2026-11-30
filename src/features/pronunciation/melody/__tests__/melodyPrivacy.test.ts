@@ -1,5 +1,5 @@
 /**
- * ADR 0017 rule 2: Melody Mirror keeps nothing and sends nothing measured from
+ * ADR 0018 rule 2: Melody Mirror keeps nothing and sends nothing measured from
  * the voice. Its only network read is the public native recording.
  */
 import { readFileSync, readdirSync } from 'node:fs';

@@ -10,6 +10,7 @@ import { SOUND_FAMILIES } from '../../domain/pronunciation/lab/soundFamilies';
 import { pickPracticeSentences, seededRng } from '../../domain/pronunciation/lab/practiceSentences';
 import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import type { SoundFamilyId } from '../../domain/pronunciation/lab/types';
+import { SHADOW_PICK_INTRO, SHADOW_PICK_TITLE } from './shadowAlongCopy';
 import { NOTEBOOK_PRACTISE_NOTE, PRACTISE_EMPTY, PRACTISE_INTRO, PRACTISE_TITLE } from './soundsCopy';
 
 /**
@@ -29,17 +30,23 @@ interface Props {
   notebookAnswers: readonly string[];
   initialFamily?: SoundFamilyId | null;
   onPick: (sentence: string) => void;
-  /** Override the heading (Melody Mirror reuses the picker). */
+  /** Override the heading (Melody Mirror reuses the picker); defaults follow `mode`. */
   eyebrow?: string;
   title?: string;
   intro?: string;
+  /**
+   * `shadow` (Shadow-along): model answers only — they are the recorded
+   * sentences that have word timings, and nothing here may ask the backend to
+   * record anything. The learner's own notebook text is never offered.
+   */
+  mode?: 'say' | 'shadow';
 }
 
 const SHOWN = 8;
 const MODEL_ANSWERS = QUESTIONS.filter((q) => q.modelAnswer);
 const TOPIC_OPTIONS = TOPICS.filter(isTopicVisible);
 
-export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, eyebrow = 'Practise', title = PRACTISE_TITLE, intro = PRACTISE_INTRO }: Props) {
+export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, mode = 'say', eyebrow = 'Practise', title, intro }: Props) {
   const reduced = useReducedMotion() ?? false;
   const [source, setSource] = useState<'model' | 'notebook'>('model');
   const [topic, setTopic] = useState<string>('all');
@@ -55,7 +62,9 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, 
     return pickPracticeSentences(texts, { family, limit: SHOWN, rng: seededRng(seed) });
   }, [source, topic, family, notebookAnswers, seed]);
 
-  const hasNotebook = notebookAnswers.length > 0;
+  const shadow = mode === 'shadow';
+  const heading = title ?? (shadow ? SHADOW_PICK_TITLE : PRACTISE_TITLE);
+  const hasNotebook = !shadow && notebookAnswers.length > 0;
 
   return (
     <motion.section
@@ -63,15 +72,16 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, 
       initial="hidden"
       animate="show"
       className="flex flex-col gap-6"
-      aria-label={title}
+      aria-label={heading}
       data-testid="practice-picker"
     >
       <div className="flex flex-col gap-2">
         <p className="text-eyebrow uppercase text-action-text">{eyebrow}</p>
-        <h1 className="text-h1 text-ink">{title}</h1>
-        <p className="text-body-s text-ink-muted">{intro}</p>
+        <h1 className="text-h1 text-ink">{heading}</h1>
+        <p className="text-body-s text-ink-muted">{intro ?? (shadow ? SHADOW_PICK_INTRO : PRACTISE_INTRO)}</p>
       </div>
 
+      {!shadow && (
       <div className="flex flex-wrap gap-2" role="group" aria-label="Where from">
         {(['model', ...(hasNotebook ? (['notebook'] as const) : [])] as const).map((s) => (
           <button
@@ -86,6 +96,7 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, 
           </button>
         ))}
       </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         {source === 'model' && (

@@ -1,5 +1,5 @@
 /**
- * The one way into Melody Mirror's analysis code (ADR 0017; plan §1.5): a
+ * The one way into Melody Mirror's analysis code (ADR 0018; plan §1.5): a
  * dynamic import, so the DSP is downloaded only when Melody Mirror opens —
  * never with the Lab home or at startup. One retry, and a failure is not
  * cached (like `lazyScreen`), so going back online and trying again works.

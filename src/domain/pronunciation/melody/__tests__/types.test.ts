@@ -1,5 +1,5 @@
 /**
- * ADR 0017 rule 1: Melody Mirror's display shape is points and neutral flags
+ * ADR 0018 rule 1: Melody Mirror's display shape is points and neutral flags
  * only. Adding a field (a "match %", a distance, a score) fails here.
  */
 import { describe, expect, it } from 'vitest';

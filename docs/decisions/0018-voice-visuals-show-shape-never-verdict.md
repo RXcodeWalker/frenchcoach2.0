@@ -1,4 +1,4 @@
-# 0017 — On-device voice visuals show shape, never a verdict
+# 0018 — On-device voice visuals show shape, never a verdict
 
 Date: 2026-11-30
 Status: Accepted (scopes, does not amend, 0010)

@@ -25,6 +25,7 @@
  */
 
 import { normalizeWord } from '../../examPronunciation/fairness';
+import { LIAISON_TRIGGERS, startsWithVowelSound } from './liaisonRules';
 import type { SoundFamilyId } from './types';
 
 export interface PhonemeOption {
@@ -180,28 +181,9 @@ const ELISION_PREFIXES: Record<string, string> = {
 /** A following -ent is a silent verb ending. */
 const VERB_SUBJECTS = new Set(['ils', 'elles', "qu'ils", "qu'elles"]);
 
-/** Words after which liaison into a vowel sound is obligatory, with the linking consonant. */
-export const LIAISON_TRIGGERS: Readonly<Record<string, string>> = {
-  les: 'z', des: 'z', ces: 'z', mes: 'z', tes: 'z', ses: 'z', nos: 'z', vos: 'z', leurs: 'z', aux: 'z',
-  ils: 'z', elles: 'z', nous: 'z', vous: 'z', deux: 'z', trois: 'z', six: 'z', dix: 'z', très: 'z',
-  dans: 'z', chez: 'z', un: 'n', mon: 'n', ton: 'n', son: 'n', on: 'n', en: 'n',
-};
-
-/** h aspiré (no liaison, no elision) and vowel-initial words that block liaison anyway. */
-const NO_LIAISON_STEMS = [
-  'haricot', 'héros', 'hibou', 'hockey', 'honte', 'huit', 'hasard', 'haut', 'hall', 'hamburger', 'handicap',
-  'hanche', 'harpe', 'hache', 'haine', 'hamster', 'hareng', 'hérisson', 'hêtre', 'hollande', 'homard',
-  'hongrie', 'hors', 'housse', 'hurler', 'hutte', 'huitième',
-];
-const NO_LIAISON_WORDS = new Set(['oui', 'onze', 'onzième', 'yaourt', 'yoga']);
-
-/** True when `word` begins with a vowel sound that liaison/elision can link into. */
-export function startsWithVowelSound(raw: string): boolean {
-  const w = normalizeWord(raw);
-  if (!w || NO_LIAISON_WORDS.has(w)) return false;
-  if (NO_LIAISON_STEMS.some((stem) => w.startsWith(stem))) return false;
-  return isVowelLetter(w[0]) || w[0] === 'h';
-}
+// The liaison tables (with their sources) live in `liaisonRules.ts`; the aligner only needs to know
+// whether a link is POSSIBLE (it keeps both readings), so it asks the permissive `startsWithVowelSound`.
+export { LIAISON_TRIGGERS, startsWithVowelSound };
 
 function opt(ipaList: readonly string[], phonemeTags?: SoundFamilyId[], wordTags?: SoundFamilyId[]): PhonemeOption {
   const o: { ipa: readonly string[]; phonemeTags?: SoundFamilyId[]; wordTags?: SoundFamilyId[] } = { ipa: ipaList };

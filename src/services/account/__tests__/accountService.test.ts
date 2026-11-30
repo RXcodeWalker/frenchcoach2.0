@@ -7,8 +7,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const rpcMock = vi.fn();
 
+const getSessionMock = vi.fn();
 vi.mock('../../../lib/supabase', () => ({
-  supabase: { rpc: (...args: unknown[]) => rpcMock(...args) },
+  supabase: { rpc: (...args: unknown[]) => rpcMock(...args), auth: { getSession: (...args: unknown[]) => getSessionMock(...args) } },
   supabaseConfigured: true,
 }));
 
@@ -17,10 +18,16 @@ vi.mock('../../analytics/analyticsService', () => ({
 }));
 
 const storageRemoveMock = vi.fn();
+const scopeMock = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock('../../persistence/storage', () => ({
-  getStorageScope: () => null,
-  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior' },
+  getStorageScope: () => scopeMock.value,
+  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', takeTimeline: 'frenchCoach_takeTimeline', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior' },
   storageRemove: (...args: unknown[]) => storageRemoveMock(...args),
+}));
+
+const deleteTakesMock = vi.fn();
+vi.mock('../../takeTimeline/takeStore', () => ({
+  deleteTakesFor: (...args: unknown[]) => deleteTakesMock(...args),
 }));
 
 const cancelMock = vi.fn();
@@ -35,6 +42,11 @@ beforeEach(() => {
   storageRemoveMock.mockReset();
   cancelMock.mockReset();
   cancelMock.mockResolvedValue(undefined);
+  getSessionMock.mockReset();
+  getSessionMock.mockResolvedValue({ data: { session: null } });
+  deleteTakesMock.mockReset();
+  deleteTakesMock.mockResolvedValue(undefined);
+  scopeMock.value = null;
   // jsdom doesn't implement these — stub so exportMyData's download step doesn't throw.
   vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:mock'), revokeObjectURL: vi.fn() });
 });
@@ -94,6 +106,34 @@ describe('deleteMyAccount', () => {
     rpcMock.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
     await deleteMyAccount().catch(() => undefined);
     expect(storageRemoveMock).not.toHaveBeenCalled();
+  });
+
+  it("erases the account's kept 'then and now' recordings and their marker once the cloud erase succeeded", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: { user: { id: 'user-1' } } } });
+    rpcMock.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    await deleteMyAccount();
+    expect(deleteTakesMock).toHaveBeenCalledWith('user-1');
+    expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_takeTimeline');
+  });
+
+  it("falls back to the running storage scope when the session can't be read, so the audio still goes", async () => {
+    getSessionMock.mockRejectedValue(new Error('offline'));
+    scopeMock.value = 'user-2';
+    rpcMock.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    await deleteMyAccount();
+    expect(deleteTakesMock).toHaveBeenCalledWith('user-2');
+  });
+
+  it('keeps the recordings when the cloud erase failed, and never lets a failing audio delete block the rest', async () => {
+    getSessionMock.mockResolvedValue({ data: { session: { user: { id: 'user-1' } } } });
+    rpcMock.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
+    await deleteMyAccount().catch(() => undefined);
+    expect(deleteTakesMock).not.toHaveBeenCalled();
+
+    deleteTakesMock.mockRejectedValueOnce(new Error('idb gone'));
+    rpcMock.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    await expect(deleteMyAccount()).resolves.toBeUndefined();
+    expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_notebook');
   });
 
   it('maps an RPC error to a typed AccountError', async () => {

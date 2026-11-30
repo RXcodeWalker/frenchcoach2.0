@@ -1,6 +1,6 @@
 # Melody Mirror and Vowel Pilot — plan
 
-Status (2026-11-30): **Stages 0–2 built** (ADR 0017, DSP core, Melody Mirror behind flag `melodyMirror`, `coming-soon`).
+Status (2026-11-30): **Stages 0–2 built** (ADR 0018, DSP core, Melody Mirror behind flag `melodyMirror`, `coming-soon`).
 Owner took every recommendation in §9: Q3 static zones, Q4 no caption, Q7 existing recordings only (Q1, Q2, Q5 apply to the
 Vowel Pilot gate, not yet run; Q6 later). Stage 2b built the same day: "See the melody" on `LabPractice`'s Compare step draws the take just checked
 (`melody/TakeMelody.tsx`, shared `useNativeMelody`). Stages 3–5 (Vowel Pilot) are not built.
@@ -209,7 +209,7 @@ it are softer evidence than *u/ou*; teach è only in closed syllables (fête, m�
 
 ## 5. Files, in order
 
-**Stage 0 — docs (S).** 1 `docs/decisions/0017-voice-visuals-show-shape-never-verdict.md`: ADR 0010 rule 5 says vowel colour and
+**Stage 0 — docs (S).** 1 `docs/decisions/0018-voice-visuals-show-shape-never-verdict.md`: ADR 0010 rule 5 says vowel colour and
 intonation are never *reported* by exam pronunciation; this ADR scopes the Lab visuals (practice only, no score/flag/word, nothing
 stored or sent, never reaches Learn/exam marking, XP or the learner model) so a later session doesn't read them as contradicting
 0010. 2 This plan.

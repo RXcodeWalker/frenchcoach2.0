@@ -1,6 +1,6 @@
 /**
  * Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md §1.2, §1.4;
- * ADR 0017), pure. Both voices go through the same analysis, so the tracker's
+ * ADR 0018), pure. Both voices go through the same analysis, so the tracker's
  * own biases are shared rather than compared:
  *
  *  1. `analyseVoice`: where the speech is (`trimSilence`), the pitch line
