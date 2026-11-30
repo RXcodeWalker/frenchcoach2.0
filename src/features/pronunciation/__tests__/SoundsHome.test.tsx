@@ -83,4 +83,14 @@ describe('SoundsHome', () => {
     renderHome({ ...emptyLabHistory(), words: { tout: entry('2000-01-01'), vin: entry('2000-01-01'), bon: entry(today) } });
     expect(screen.getByTestId('sounds-tricky').textContent).toMatch(/2 words to practise/);
   });
+
+  it('shows the Melody Mirror tile only when it has a way in (its flag is live)', () => {
+    renderHome();
+    expect(screen.queryByTestId('sounds-melody')).toBeNull();
+    cleanup();
+    const onOpenMelody = vi.fn();
+    render(<SoundsHome history={emptyLabHistory()} onOpenToday={vi.fn()} onOpenGuide={vi.fn()} onOpenEar={vi.fn()} onOpenTricky={vi.fn()} onOpenPractise={vi.fn()} onOpenMelody={onOpenMelody} />);
+    fireEvent.click(screen.getByTestId('sounds-melody'));
+    expect(onOpenMelody).toHaveBeenCalled();
+  });
 });

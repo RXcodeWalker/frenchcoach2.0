@@ -29,13 +29,17 @@ interface Props {
   notebookAnswers: readonly string[];
   initialFamily?: SoundFamilyId | null;
   onPick: (sentence: string) => void;
+  /** Override the heading (Melody Mirror reuses the picker). */
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
 }
 
 const SHOWN = 8;
 const MODEL_ANSWERS = QUESTIONS.filter((q) => q.modelAnswer);
 const TOPIC_OPTIONS = TOPICS.filter(isTopicVisible);
 
-export function PracticePicker({ notebookAnswers, initialFamily = null, onPick }: Props) {
+export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, eyebrow = 'Practise', title = PRACTISE_TITLE, intro = PRACTISE_INTRO }: Props) {
   const reduced = useReducedMotion() ?? false;
   const [source, setSource] = useState<'model' | 'notebook'>('model');
   const [topic, setTopic] = useState<string>('all');
@@ -59,13 +63,13 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick }
       initial="hidden"
       animate="show"
       className="flex flex-col gap-6"
-      aria-label={PRACTISE_TITLE}
+      aria-label={title}
       data-testid="practice-picker"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-eyebrow uppercase text-action-text">Practise</p>
-        <h1 className="text-h1 text-ink">{PRACTISE_TITLE}</h1>
-        <p className="text-body-s text-ink-muted">{PRACTISE_INTRO}</p>
+        <p className="text-eyebrow uppercase text-action-text">{eyebrow}</p>
+        <h1 className="text-h1 text-ink">{title}</h1>
+        <p className="text-body-s text-ink-muted">{intro}</p>
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Where from">

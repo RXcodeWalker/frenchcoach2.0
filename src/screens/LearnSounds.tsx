@@ -20,6 +20,9 @@ import { SoundGuide } from '../features/pronunciation/SoundGuide';
 import { SoundsHome } from '../features/pronunciation/SoundsHome';
 import { TrickyWords } from '../features/pronunciation/TrickyWords';
 import { useLabHistory } from '../features/pronunciation/labStore';
+import { MelodyMirror } from '../features/pronunciation/melody/MelodyMirror';
+import { MELODY_PICK_INTRO, MELODY_TITLE } from '../features/pronunciation/melody/melodyCopy';
+import { resolveFeatureStatus } from '../config/featureFlags';
 
 /**
  * The Pronunciation Lab home, `/learn/sounds` (pronunciation-lab plan §3.3).
@@ -39,7 +42,9 @@ type View =
   | { kind: 'ear'; family: SoundFamilyId | 'all'; back?: View; planStep?: PlanStepKind }
   | { kind: 'tricky'; back?: View }
   | { kind: 'practise'; family: SoundFamilyId | null }
-  | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind };
+  | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind }
+  | { kind: 'melodyPick' }
+  | { kind: 'melody'; sentence: string; nonce: number };
 
 const HOME: View = { kind: 'home' };
 
@@ -52,6 +57,8 @@ function subtitleOf(view: View): string {
     case 'tricky': return 'Tricky words';
     case 'practise': return 'Practise a sentence';
     case 'lab': return 'Say it again';
+    case 'melodyPick':
+    case 'melody': return MELODY_TITLE;
   }
 }
 
@@ -59,6 +66,8 @@ export function LearnSounds() {
   const navigate = useNavigate();
   const { state } = useApp();
   const history = useLabHistory();
+  // Melody Mirror (ADR 0017): a tile only while its flag is live.
+  const melodyLive = resolveFeatureStatus('melodyMirror') === 'live';
   const [view, setView] = useState<View>(HOME);
   /** Remounts the practice flow when the same sentence is picked twice. */
   const nonce = useRef(0);
@@ -104,6 +113,7 @@ export function LearnSounds() {
     if (view.kind === 'home') navigate('/learn');
     else if (view.kind === 'lab') setView(view.back);
     else if (view.kind === 'tricky' || view.kind === 'ear') setView(view.back ?? HOME);
+    else if (view.kind === 'melody') setView({ kind: 'melodyPick' });
     else setView(HOME);
   };
 
@@ -125,6 +135,7 @@ export function LearnSounds() {
             onOpenEar={() => setView({ kind: 'ear', family: 'all' })}
             onOpenTricky={() => setView({ kind: 'tricky' })}
             onOpenPractise={() => setView({ kind: 'practise', family: null })}
+            onOpenMelody={melodyLive ? () => setView({ kind: 'melodyPick' }) : undefined}
           />
         )}
         {view.kind === 'today' && <TodayPlan steps={shownPlan} done={doneKinds} onStart={startStep} />}
@@ -153,6 +164,17 @@ export function LearnSounds() {
             onPick={(sentence) => openLab(sentence, 'lab_home', view)}
           />
         )}
+        {view.kind === 'melodyPick' && (
+          // Model answers only: they are recorded, and Melody Mirror never records a sentence on demand.
+          <PracticePicker
+            notebookAnswers={[]}
+            eyebrow="Melody"
+            title={MELODY_TITLE}
+            intro={MELODY_PICK_INTRO}
+            onPick={(sentence) => setView({ kind: 'melody', sentence, nonce: ++nonce.current })}
+          />
+        )}
+        {view.kind === 'melody' && <MelodyMirror key={view.nonce} sentence={view.sentence} />}
         {view.kind === 'lab' && (
           <ChunkedPractice
             key={view.nonce}

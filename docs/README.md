@@ -39,7 +39,7 @@ Depth 2. Four live categories, one archive.
 - `guides/learn-demands.md` — Learn demand-tagging rules
 - `guides/learn-marking-test-protocol.md` — the pre-registered 22-answer test set rules, stages, budget and pass gates G1–G14 for the Learn marking ladder
 - `guides/development.md` — commands, the three test suites, the Assessment-Engine change procedure
-- `decisions/0001-cambridge-0520-only.md` through `0015-teacher-access-by-class-membership.md` — ADRs (`0014` is Premium)
+- `decisions/0001-cambridge-0520-only.md` through `0017-voice-visuals-show-shape-never-verdict.md` — ADRs (`0014` is Premium, `0016` the learner model, `0017` on-device voice visuals)
 - `archive/` — historical documents; see `archive/README.md`
 
 ## Authority model
