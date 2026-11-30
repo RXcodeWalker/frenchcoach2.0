@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Ear, ChevronRight, ListChecks, PenLine, Sparkles } from 'lucide-react';
+import { Ear, ChevronRight, History, ListChecks, PenLine, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { fadeUp, stagger } from '../../components/motion/variants';
 import { SCORED_FAMILIES, SOUND_FAMILIES, type ScoredFamilyId } from '../../domain/pronunciation/lab/soundFamilies';
@@ -8,6 +8,7 @@ import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import type { SoundFamilyId } from '../../domain/pronunciation/lab/types';
 import { localDay, trickyDeck } from '../../domain/pronunciation/lab/trickyWords';
 import { buildTodayPlan, TODAY_TITLE } from '../../domain/pronunciation/lab/todayPlan';
+import { THEN_NOW_TITLE, homeCardNote } from './thenNowCopy';
 import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOUNDS_EMPTY, YOUR_SOUNDS_HELP, trickyCardNote } from './soundsCopy';
 
 /**
@@ -27,6 +28,8 @@ interface Props {
   onOpenEar: () => void;
   onOpenTricky: () => void;
   onOpenPractise: () => void;
+  /** "You, then and now": shown only for a signed-in account (a guest keeps nothing). */
+  thenNow?: { paired: number; kept: number; onOpen: () => void } | null;
 }
 
 const TEXT_ONLY = SOUND_FAMILIES.filter((f) => !(SCORED_FAMILIES as readonly SoundFamilyId[]).includes(f));
@@ -53,7 +56,7 @@ function ActionCard({ icon, title, note, onClick, testId }: { icon: ReactNode; t
   );
 }
 
-export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise }: Props) {
+export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, thenNow = null }: Props) {
   const statuses = historyStatuses(history);
   const today = localDay(new Date());
   const deck = trickyDeck(history.words, today);
@@ -90,6 +93,9 @@ export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpe
         <ActionCard icon={<PenLine size={20} />} title="Practise a sentence" note="Listen, say it, compare" onClick={onOpenPractise} testId="sounds-practise" />
         <ActionCard icon={<Ear size={20} />} title="Ear training" note="Which word did you hear? No recording" onClick={onOpenEar} testId="sounds-ear" />
         <ActionCard icon={<ListChecks size={20} />} title="Tricky words" note={trickyCardNote(deck)} onClick={onOpenTricky} testId="sounds-tricky" />
+        {thenNow && (
+          <ActionCard icon={<History size={20} />} title={THEN_NOW_TITLE} note={homeCardNote(thenNow.paired, thenNow.kept)} onClick={thenNow.onOpen} testId="sounds-then-now" />
+        )}
       </motion.div>
 
       <section aria-labelledby="your-sounds" className="flex flex-col gap-3">

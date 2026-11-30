@@ -23,6 +23,10 @@ const audio = vi.hoisted(() => ({
 vi.mock('../audio/clipPlayer', () => ({ playClip: audio.playClip, stopClip: audio.stopClip }));
 vi.mock('../audio/nativeVoice', () => ({ playNative: audio.playNative, stopNative: audio.stopNative }));
 
+// "You, then and now": the saver is its own unit (keepTimelineTake.test.tsx); here only WHEN the Lab calls it.
+const keepSpy = vi.hoisted(() => vi.fn());
+vi.mock('../keepTimelineTake', () => ({ useKeepTimelineTake: () => keepSpy }));
+
 const rec = vi.hoisted(() => ({ recording: false, startFails: false, stopReturnsNull: false, wav: null as Blob | null }));
 const BLOB = new Blob(['x'], { type: 'audio/wav' });
 vi.mock('../../recording/useAudioBlobRecorder', () => ({
@@ -65,6 +69,7 @@ beforeEach(() => {
   rec.startFails = false;
   rec.stopReturnsNull = false;
   rec.wav = null;
+  keepSpy.mockClear();
 });
 
 afterEach(() => {
@@ -106,6 +111,26 @@ describe('LabPractice', () => {
     expect(days.length).toBeGreaterThan(0);
     // One take, not two: no family is recorded twice from a single take.
     expect(new Set(days).size).toBe(days.length);
+  });
+
+  it('keeps an accepted whole-sentence take for "then and now" — never a refused one, never a word drill', async () => {
+    renderLab();
+    assessMock.mockResolvedValueOnce(scripted(WORDS.map((w) => azureWord(w, 90)), { couldNotAssess: true }));
+    await recordTake(/Tap and say the sentence/);
+    expect(keepSpy).not.toHaveBeenCalled();
+
+    assessMock.mockResolvedValueOnce(sentenceResult([95, 40, 95, 95, 95, 70]));
+    await click(screen.getByRole('button', { name: /Say the whole sentence again/ }));
+    await recordTake(/Tap and say the sentence/);
+    expect(keepSpy).toHaveBeenCalledTimes(1);
+    expect(keepSpy).toHaveBeenCalledWith(SENTENCE, expect.objectContaining({ blob: BLOB }));
+
+    await click(screen.getByRole('button', { name: 'Practise these words' }));
+    assessMock.mockResolvedValueOnce(scripted([azureWord('enfants', 92)]));
+    await recordTake(/Tap and say the word/);
+    expect(keepSpy).toHaveBeenCalledTimes(1);
+    // the take it keeps is announced to analytics as a count only, as before
+    expect(trackMock.mock.calls.some(([e]) => (e as { name: string }).name === 'then_now_played')).toBe(false);
   });
 
   it('Listen: the sentence, Listen, a speed slider, and a record button; lab_opened is tracked', () => {

@@ -19,12 +19,14 @@ import { isConsentRequiredError } from '../../lib/consentRequired';
 import { isLabAllowanceError } from '../../lib/labAllowance';
 import { assessPronunciation } from '../../services/pronunciation/pronunciationClient';
 import { loadLabHistory, recordLabTake, saveMonthlyCheck } from './labStore';
+import { useKeepTimelineTake } from './keepTimelineTake';
 import { track } from '../../services/telemetry/telemetryService';
 import { checkableAudio, useAudioBlobRecorder } from '../recording/useAudioBlobRecorder';
 import { playClip, stopClip } from './audio/clipPlayer';
 import { ListenSpeedControl, useListenSpeed } from './ListenSpeed';
 import { playNative, stopNative } from './audio/nativeVoice';
 import { CompareSentence, Legend } from './LabPractice';
+import { EarlierTakeLine } from './EarlierTakeLine';
 import { RecordControl } from './RecordControl';
 import { useLabAllowance } from './useLabAllowance';
 import {
@@ -100,6 +102,7 @@ export function MonthlyCheck({ onDone }: Props) {
   const [state, dispatch] = useReducer(monthlyCheckReducer, initialMonthlyCheckState);
   // captureWav: a webm take sometimes can't be decoded; the WAV from the live samples always can.
   const recorder = useAudioBlobRecorder({ captureWav: true });
+  const keepForThenAndNow = useKeepTimelineTake();
   const allowance = useLabAllowance();
   /** Today's checks are gone: the sentence can still be heard and skipped, but not recorded. */
   const outOfChecks = allowance.remaining === 0;
@@ -209,6 +212,8 @@ export function MonthlyCheck({ onDone }: Props) {
         takeBlob.current = audio;
         setSelected(null);
         recordLabTake(take);
+        // "You then and now": the check's fixed sentences are the best pairs, so this take is kept on this device.
+        keepForThenAndNow(sentence, captured);
       }
       dispatch({ type: 'checked', take });
     } catch (err) {
@@ -347,6 +352,7 @@ export function MonthlyCheck({ onDone }: Props) {
           <CompareSentence take={state.take} newlyClear={new Set()} selected={selected} reduced={reduced} onWord={(item) => void playWord(item)} />
           <Legend hasExtra={state.take.counts.extra > 0} />
           <p className="text-caption text-ink-muted">Tap a word to hear you, then the native speaker.</p>
+          <EarlierTakeLine sentence={sentence} nowBlob={takeBlob.current} />
           <div className="flex flex-wrap gap-2">
             <PlayButton label="Play both" play={playBoth} />
             <Button size="sm" onClick={() => { stopAudio(); dispatch({ type: 'next' }); }}>
