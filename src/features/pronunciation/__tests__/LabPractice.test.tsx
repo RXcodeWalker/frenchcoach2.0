@@ -537,6 +537,7 @@ describe('LabPractice — slower listening, sound cues and longer answers', () =
     afterEach(() => window.history.replaceState({}, '', '/'));
 
     it('offers no melody while the flag is off', async () => {
+      window.history.replaceState({}, '', '/?ff_melodyMirror=coming-soon');
       assessMock.mockResolvedValue(sentenceResult([95, 95, 95, 95, 95, 95]));
       renderLab();
       await recordTake(/Tap and say the sentence/);

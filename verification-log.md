@@ -5027,3 +5027,10 @@ Same flag (`melodyMirror`, `coming-soon`). `TakeMelody` draws the take `LabPract
 no check (`LabPractice.test.ts`: one assess call before and after opening it). Tests: `TakeMelody.test.tsx` (drawn take, missing
 native recording, unclear and too-short takes), the flag-off/flag-on Compare cases, and the privacy pin now allows only the one
 property-free event in both places. Synthetic signals only, as before; no real phone run yet.
+
+## 2026-11-30 — Melody Mirror switched live (owner decision; no real-phone run)
+
+`melodyMirror` default changed from `coming-soon` to `live` on the owner's instruction. Nothing new was verified for this: the
+evidence is still the synthetic-signal tests logged above. No real phone recording has been analysed, so the pitch, alignment
+and "rough alignment" cut-offs (`VOICE_DSP_CONFIG`, all UNVALIDATED) meet real voices for the first time in production.
+Rollback: set it back to `coming-soon`.

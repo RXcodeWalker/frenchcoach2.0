@@ -1,6 +1,6 @@
 # Melody Mirror and Vowel Pilot — plan
 
-Status (2026-11-30): **Stages 0–2 built** (ADR 0018, DSP core, Melody Mirror behind flag `melodyMirror`, `coming-soon`).
+Status (2026-11-30): **Stages 0–2 built** (ADR 0018, DSP core, Melody Mirror behind flag `melodyMirror`, `live` since 2026-11-30 by the owner's decision, before any real-phone run).
 Owner took every recommendation in §9: Q3 static zones, Q4 no caption, Q7 existing recordings only (Q1, Q2, Q5 apply to the
 Vowel Pilot gate, not yet run; Q6 later). Stage 2b built the same day: "See the melody" on `LabPractice`'s Compare step draws the take just checked
 (`melody/TakeMelody.tsx`, shared `useNativeMelody`). Stages 3–5 (Vowel Pilot) are not built.
