@@ -77,6 +77,18 @@ describe('SoundsHome', () => {
     expect(h.onOpenPractise).toHaveBeenCalled();
   });
 
+  it('shows the Shadow along card only when the screen can open it', () => {
+    renderHome();
+    expect(screen.queryByTestId('sounds-shadow')).toBeNull();
+    cleanup();
+    const onOpenShadow = vi.fn();
+    render(
+      <SoundsHome history={emptyLabHistory()} onOpenToday={vi.fn()} onOpenGuide={vi.fn()} onOpenEar={vi.fn()} onOpenTricky={vi.fn()} onOpenPractise={vi.fn()} onOpenShadow={onOpenShadow} />,
+    );
+    fireEvent.click(screen.getByTestId('sounds-shadow'));
+    expect(onOpenShadow).toHaveBeenCalled();
+  });
+
   it('the tricky card says how many words are waiting', () => {
     const today = localDay(new Date());
     const entry = (lastDay: string) => ({ status: 'tricky' as const, practiseCount: 2, clearRun: 0, lastDay, lastClearDay: null });

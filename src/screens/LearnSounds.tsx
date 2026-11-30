@@ -16,6 +16,7 @@ import { ChunkedPractice } from '../features/pronunciation/ChunkedPractice';
 import { TodayPlan } from '../features/pronunciation/TodayPlan';
 import { pickTodaySentence } from '../features/pronunciation/todaySentence';
 import { PracticePicker } from '../features/pronunciation/PracticePicker';
+import { ShadowAlong } from '../features/pronunciation/ShadowAlong';
 import { SoundGuide } from '../features/pronunciation/SoundGuide';
 import { SoundsHome } from '../features/pronunciation/SoundsHome';
 import { TrickyWords } from '../features/pronunciation/TrickyWords';
@@ -44,7 +45,8 @@ type View =
   | { kind: 'ear'; family: SoundFamilyId | 'all'; back?: View; planStep?: PlanStepKind }
   | { kind: 'tricky'; back?: View }
   | { kind: 'thenNow' }
-  | { kind: 'practise'; family: SoundFamilyId | null }
+  | { kind: 'practise'; family: SoundFamilyId | null; mode?: 'say' | 'shadow' }
+  | { kind: 'shadow'; sentence: string; back: View; nonce: number }
   | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind };
 
 const HOME: View = { kind: 'home' };
@@ -57,7 +59,8 @@ function subtitleOf(view: View): string {
     case 'ear': return 'Ear training';
     case 'tricky': return 'Tricky words';
     case 'thenNow': return THEN_NOW_SUBTITLE;
-    case 'practise': return 'Practise a sentence';
+    case 'practise': return view.mode === 'shadow' ? 'Shadow a sentence' : 'Practise a sentence';
+    case 'shadow': return 'Shadow along';
     case 'lab': return 'Say it again';
   }
 }
@@ -113,7 +116,7 @@ export function LearnSounds() {
 
   const handleBack = () => {
     if (view.kind === 'home') navigate('/learn');
-    else if (view.kind === 'lab') setView(view.back);
+    else if (view.kind === 'lab' || view.kind === 'shadow') setView(view.back);
     else if (view.kind === 'tricky' || view.kind === 'ear') setView(view.back ?? HOME);
     else setView(HOME);
   };
@@ -137,6 +140,7 @@ export function LearnSounds() {
             onOpenEar={() => setView({ kind: 'ear', family: 'all' })}
             onOpenTricky={() => setView({ kind: 'tricky' })}
             onOpenPractise={() => setView({ kind: 'practise', family: null })}
+            onOpenShadow={() => setView({ kind: 'practise', family: null, mode: 'shadow' })}
             thenNow={
               takeTimelineAvailable()
                 ? { paired: pairedCount(timeline.takes), kept: groupBySentence(timeline.takes).length, onOpen: () => setView({ kind: 'thenNow' }) }
@@ -165,12 +169,18 @@ export function LearnSounds() {
         {view.kind === 'tricky' && <TrickyWords history={history} onPractiseSentence={() => setView({ kind: 'practise', family: null })} />}
         {view.kind === 'practise' && (
           <PracticePicker
-            key={view.family ?? 'any'}
+            key={`${view.mode ?? 'say'}-${view.family ?? 'any'}`}
             notebookAnswers={notebookAnswers}
             initialFamily={view.family}
-            onPick={(sentence) => openLab(sentence, 'lab_home', view)}
+            mode={view.mode}
+            onPick={(sentence) =>
+              view.mode === 'shadow'
+                ? setView({ kind: 'shadow', sentence, back: view, nonce: ++nonce.current })
+                : openLab(sentence, 'lab_home', view)
+            }
           />
         )}
+        {view.kind === 'shadow' && <ShadowAlong key={view.nonce} sentence={view.sentence} onDone={() => setView(view.back)} />}
         {view.kind === 'lab' && (
           <ChunkedPractice
             key={view.nonce}

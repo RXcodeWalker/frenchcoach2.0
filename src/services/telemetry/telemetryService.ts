@@ -390,6 +390,23 @@ interface NewsSegmentCompletedProps {
   answered: number;
 }
 
+interface ShadowAlongRoundProps {
+  /** One visit to Shadow-along (`docs/plans/shadow-along.md` §9). Counts and enums only — never the sentence, a word or a transcript. */
+  /** The line had word timings, so its words moved with the recording. */
+  timed: boolean;
+  /** Whether this browser has a speech recogniser (iOS Safari and Firefox do not). */
+  speech_supported: boolean;
+  /** Played the recording at least once. */
+  played: boolean;
+  /** Took at least one turn speaking along. */
+  spoke: boolean;
+  /** Words in the sentence that have letters. */
+  words_total: number;
+  /** Most words the recogniser caught in any one turn. */
+  words_caught: number;
+  exit: 'finished' | 'left';
+}
+
 interface EarTrainingRoundProps {
   /** One finished round of the listen-only minimal-pair game (Stage 5). Counts only — never the words. */
   correct: number;
@@ -614,6 +631,7 @@ export type TelemetryEvent =
   | { name: 'lab_focus_word_used';     props: LabFocusWordUsedProps }
   | { name: 'monthly_check_done';      props: MonthlyCheckDoneProps }
   | { name: 'ear_training_round';      props: EarTrainingRoundProps }
+  | { name: 'shadow_along_round';      props: ShadowAlongRoundProps }
   | { name: 'news_segment_completed';  props: NewsSegmentCompletedProps }
   | { name: 'mystery_box_opened';      props: MysteryBoxOpenedProps }
   | { name: 'daily_challenge_started'; props: DailyChallengeStartedProps }
@@ -716,6 +734,7 @@ const DECLARED_PROPS = {
   lab_focus_word_used: ['verdict'],
   monthly_check_done: ['words_clear', 'words_total', 'sentences_measured', 'first_check'],
   ear_training_round: ['correct', 'total'],
+  shadow_along_round: ['timed', 'speech_supported', 'played', 'spoke', 'words_total', 'words_caught', 'exit'],
   news_segment_completed: ['segment', 'level', 'featured', 'answered'],
   mystery_box_opened: ['outcome', 'xp'],
   daily_challenge_started: ['streak'],

@@ -79,6 +79,7 @@ import {
   RoleplaySession,
   WordDrop,
   Dictee,
+  VerbGym,
   QuestionDetective,
   BossBattle,
   EmojiMaster,
@@ -430,6 +431,11 @@ function AppShell() {
           <Route path="/dictee" element={
             <ComingSoonGate status={resolveFeatureStatus('dictee')} featureId="dictee" name="Dictée" description="Listen to French and type what you hear." fallbackRoute="/explore" fallbackLabel="Back to Explore">
               <Dictee />
+            </ComingSoonGate>
+          } />
+          <Route path="/verb-gym" element={
+            <ComingSoonGate status={resolveFeatureStatus('verbGym')} featureId="verbGym" name="Verb Gym" description="Endless conjugation drills: type it, say it, or hear it and pick it." fallbackRoute="/explore" fallbackLabel="Back to Explore">
+              <VerbGym />
             </ComingSoonGate>
           } />
           <Route path="/question-detective" element={
