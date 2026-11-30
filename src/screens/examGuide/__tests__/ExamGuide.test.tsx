@@ -49,6 +49,7 @@ function renderGuide(state?: unknown) {
         <Route path="/exam/guide" element={<ExamGuide />} />
         <Route path="/exam" element={<ExamStub />} />
         <Route path="/learn" element={<p>Learn screen</p>} />
+        <Route path="/answer-builder" element={<p>Answer Builder screen</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -185,5 +186,21 @@ describe('ExamGuide', () => {
     fireEvent.click(screen.getByTestId('guide-tab-app'));
     fireEvent.click(screen.getByText('Open Learn'));
     expect(screen.getByText('Learn screen')).toBeTruthy();
+  });
+
+  describe('Answer Builder link', () => {
+    it('sits under the answer ladder and opens the game', () => {
+      renderGuide();
+      fireEvent.click(screen.getByTestId('guide-tab-conversations'));
+      fireEvent.click(screen.getByTestId('guide-answer-builder-link'));
+      expect(screen.getByText('Answer Builder screen')).toBeTruthy();
+    });
+
+    it('is not shown while the game is switched off', () => {
+      localStorage.setItem('frenchCoach_featureFlagOverrides', JSON.stringify({ answerBuilder: 'coming-soon' }));
+      renderGuide();
+      fireEvent.click(screen.getByTestId('guide-tab-conversations'));
+      expect(screen.queryByTestId('guide-answer-builder')).toBeNull();
+    });
   });
 });

@@ -81,4 +81,4 @@ The setup offers a practice for a part that has tripped the learner lately (at l
 - Say it and Hear it have not been exercised on a real device; the tests mock the recogniser and the voice. The captions matcher has been tested against the game's own sentences, not against what a real recogniser writes.
 - Choosing is guided (three cards per part, wrong ones explained); the learner never writes or says anything *of their own* that the game reads. A free-speech mode that counted structures in the learner's own words would need a real parser and a validated rule set, and is not attempted.
 - No recorded voices, and an assembled answer is never a model answer: it is the learner's own build.
-- Not wired to the coach, My Plan, the learner model or the weekly plan, and not linked from the Exam Guide. Either would be a flagged, owner-decided step.
+- Not wired to the coach, My Plan, the learner model or the weekly plan — a flagged, owner-decided step. The only inbound link is the Exam Guide's "Open Answer Builder" button under the answer ladder (chapter 4, `ExamGuide.tsx`), shown only while the `answerBuilder` flag is `live`.
