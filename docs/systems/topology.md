@@ -474,10 +474,10 @@ The backend repo has its own CI (`pytest tests/ -q`). The four workflows below a
 jobs, none of which run tests.
 
 `record-voices.yml` ("Record voices"; not one of the scheduled jobs below: manual `workflow_dispatch`
-only, inputs `dry_run`, `limit`) runs `npm run voices:record`: it records every line in `scripts/tts/collectLines.ts`'s catalogue
+only, inputs `dry_run`, `limit`, `align_only`) runs `npm run voices:record`: it records every line in `scripts/tts/collectLines.ts`'s catalogue
 not already in the `tts-audio` bucket with Azure text-to-speech (F0, throttled) and uploads it.
 Secrets: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`
-(a dry run needs none). Re-run it after editing any catalogued French text; until then the new
+(a dry run needs none). A second job, `align` (after `record`, or alone with `align_only`), runs `npm run voices:timings`: it force-aligns the stored MP3s and writes each sentence's word-timing JSON beside it for Shadow-along — Supabase secrets only, 0 Azure characters (docs/plans/shadow-along.md). Re-run it after editing any catalogued French text; until then the new
 line plays in the browser voice. With the Pronunciation Lab's words and model-answer sentences
 (Stage 4) the catalogue is ≈ 11k lines / 393k characters: the first full recording is ≈ 9 h at
 Azure F0's 20 requests a minute, so it takes two runs (the job's limit is 350 min) and the second

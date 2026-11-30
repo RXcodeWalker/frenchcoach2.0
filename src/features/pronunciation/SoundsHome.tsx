@@ -24,6 +24,8 @@ import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOU
 
 interface Props {
   history: LabHistory;
+  /** A sentence due to be said again (account only); adds a step to today's plan. */
+  revisit?: { text: string } | null;
   onOpenToday: () => void;
   onOpenGuide: (family: SoundFamilyId) => void;
   onOpenEar: () => void;
@@ -59,11 +61,11 @@ function ActionCard({ icon, title, note, onClick, testId }: { icon: ReactNode; t
   );
 }
 
-export function SoundsHome({ history, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow, thenNow = null }: Props) {
+export function SoundsHome({ history, revisit = null, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow, thenNow = null }: Props) {
   const statuses = historyStatuses(history);
   const today = localDay(new Date());
   const deck = trickyDeck(history.words, today);
-  const plan = buildTodayPlan(history, today);
+  const plan = buildTodayPlan(history, today, revisit);
   // Until at least one sound has enough practice behind it, ten grey "Not enough data" chips say nothing.
   const anyStatus = SCORED_FAMILIES.some((f) => statuses[f] !== 'notEnoughData');
 

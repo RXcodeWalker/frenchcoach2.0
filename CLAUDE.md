@@ -106,7 +106,7 @@ Repo-wide traps are below. **Area-specific traps live in `.claude/rules/`** and 
 | Sign-in, onboarding, guest AI access, under-13 consent | `onboarding-auth-consent.md` |
 | Sentry + PostHog (`captureError`, `track()`) | `telemetry.md` |
 | Usage limits, owner exemption, Premium, `ai_quota_limits` | `quotas-and-billing.md` |
-| No-XP games (Rapid Fire, Rebuilder, Dictée, Verb Gym, Word Drop, Boss Battles, Emoji Master) | `games.md` |
+| No-XP games (Rapid Fire, Rebuilder, Dictée, Verb Gym, Answer Builder, Word Drop, Boss Battles, Emoji Master) | `games.md` |
 | Sound effects, recorded voices/TTS, playback, `useRecording` | `sound-voice-recording.md` |
 | Learn engine, review pool, prompt tiers, demands, transcription, marking levels | `learn.md` |
 | Learn feedback screens, coach-voice filter, Second take, notebook | `learn-feedback.md` |

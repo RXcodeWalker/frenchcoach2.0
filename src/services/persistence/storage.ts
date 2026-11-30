@@ -111,6 +111,8 @@ export const STORAGE_KEYS = {
   dictee: 'frenchCoach_dictee',
   // ── Verb Gym (conjugation drills) bests, last setup, (verb, tense) pairs to practise again, per-tense tallies (a game for its own sake: no XP, no Session) ────
   verbGym: 'frenchCoach_verbGym',
+  // ── Answer Builder (build a developed answer, then say it): setup used last, answers built, recent prompts, which parts tripped the learner (a game for its own sake: no XP, no Session, no mark) ────
+  answerBuilder: 'frenchCoach_answerBuilder',
   // ── Sentence Rebuilder bests, last setup and sentences mastered (a game for its own sake: no XP, no Session) ────
   sentenceRebuilder: 'frenchCoach_sentenceRebuilder',
   // ── Boss Battle personal records (versioned payload): stars and bests per boss. LOCAL ONLY — a fight writes no XP,

@@ -196,6 +196,24 @@ describe('LearnSounds (Lab home screen)', () => {
       expect(screen.getByTestId('sounds-home')).toBeTruthy();
     });
 
+    it("Today's 5 minutes offers an old sentence to say again, and it opens the Lab on that sentence", async () => {
+      setStorageScope('user-a');
+      await keepTake({ text: 'Merci beaucoup.', audio: rec(3), now: new Date(2026, 7, 14, 12) });
+      renderScreen();
+      await waitFor(() => expect(screen.getByTestId('sounds-today').textContent).toContain('say an old sentence again'));
+      await click(screen.getByTestId('sounds-today'));
+      await click(screen.getByTestId('plan-revisit'));
+      expect(labProps).toHaveBeenLastCalledWith(expect.objectContaining({ targetSentence: 'Merci beaucoup.', entry: 'lab_home' }));
+      await click(screen.getByRole('button', { name: 'Done' }));
+      expect(screen.getByTestId('plan-revisit').getAttribute('aria-label')).toContain('done');
+    });
+
+    it('a guest or a fresh account gets no revisit step', async () => {
+      renderScreen();
+      await click(screen.getByTestId('sounds-today'));
+      expect(screen.queryByTestId('plan-revisit')).toBeNull();
+    });
+
     it('an account with nothing kept still gets the card, with an invitation', async () => {
       setStorageScope('user-a');
       renderScreen();

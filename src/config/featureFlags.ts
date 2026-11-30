@@ -30,6 +30,8 @@ export const FEATURE_FLAGS = {
   dictee:            'live',
   // Verb Gym (conjugation drills: type, say, hear): a rule-based engine written for this app, deterministic marker, no AI. Rollback: 'coming-soon'.
   verbGym:           'live',
+  // Answer Builder (assemble an answer from parts, then say it): hand-written prompts, rule-based engine, counts structures and never a mark, no AI. Rollback: 'coming-soon'.
+  answerBuilder:     'live',
   bossBattle:        'live',
   emojiMaster:       'live',
   survivalMode:      'coming-soon',

@@ -247,3 +247,17 @@ export function nextMarker(previous: TimelineMarker | null, kept: readonly TakeM
 export function evictionSuspected(marker: TimelineMarker | null, stored: readonly TakeMeta[]): boolean {
   return marker !== null && marker.count > 0 && stored.length === 0;
 }
+
+/**
+ * The sentence "Today's 5 minutes" offers to say again: among the sentences whose
+ * latest kept take is at least `revisitAfterDays` old, the one gone longest. Null
+ * when none is due (or nothing is kept — a guest).
+ */
+export function pickRevisit(takes: readonly TakeMeta[], today: string): { text: string; daysSince: number } | null {
+  let best: { text: string; daysSince: number } | null = null;
+  for (const line of groupBySentence(takes)) {
+    const { daysSince, due } = revisitState(line, today);
+    if (due && (!best || daysSince > best.daysSince)) best = { text: line.text, daysSince };
+  }
+  return best;
+}

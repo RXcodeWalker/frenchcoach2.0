@@ -7,6 +7,7 @@ import { TopContextBar } from '../../components/TopContextBar';
 import { Button } from '../../components/ui/Button';
 import { useShowNavRail } from '../../components/layout/shellChrome';
 import { enter, enterReduced, fill } from '../../components/motion/variants';
+import { resolveFeatureStatus } from '../../config/featureFlags';
 import { track } from '../../services/telemetry/telemetryService';
 import { markExamGuideSeen, type ExamGuideLocationState, type StartSimLocationState } from '../../features/examGuide/guideSeen';
 import {
@@ -372,6 +373,8 @@ function RolePlayChapter() {
 }
 
 function ConversationsChapter() {
+  const navigate = useNavigate();
+  const builderLive = resolveFeatureStatus('answerBuilder') === 'live';
   return (
     <>
       <p className="text-body-l text-ink-muted">
@@ -380,6 +383,15 @@ function ConversationsChapter() {
       </p>
       <Block title="Build a better answer" intro="Start with a simple answer and level it up one step at a time. Watch what each step adds.">
         <AnswerLadder />
+        {builderLive && (
+          <div className="flex flex-col items-start gap-2 rounded-card border border-hairline bg-surface-recessed p-4" data-testid="guide-answer-builder">
+            <p className="text-body-s text-ink-muted">Now build one yourself: choose each part, then say the answer aloud.</p>
+            <Button variant="secondary" onClick={() => navigate('/answer-builder')} data-testid="guide-answer-builder-link">
+              Open Answer Builder
+              <ArrowRight size={16} aria-hidden="true" />
+            </Button>
+          </div>
+        )}
       </Block>
       <Practice title="Spot the time frame" intro="Using several time frames shows range. First, make sure you can recognise them instantly.">
         <SpotTheTimeFrame />

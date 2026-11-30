@@ -24,7 +24,7 @@ import { useLabHistory } from '../features/pronunciation/labStore';
 import { ThenAndNow } from '../features/pronunciation/ThenAndNow';
 import { THEN_NOW_SUBTITLE } from '../features/pronunciation/thenNowCopy';
 import { useTakeTimeline } from '../features/pronunciation/useTakeTimeline';
-import { pairedCount, groupBySentence } from '../domain/pronunciation/lab/takeTimeline';
+import { pairedCount, groupBySentence, pickRevisit } from '../domain/pronunciation/lab/takeTimeline';
 import { takeTimelineAvailable } from '../services/takeTimeline/takeStore';
 
 /**
@@ -84,7 +84,8 @@ export function LearnSounds() {
   const [planSteps, setPlanSteps] = useState<PlanStep[] | null>(null);
   const [planDone, setPlanDone] = useState<ReadonlySet<PlanStepKind>>(() => new Set());
   const markDone = (kind: PlanStepKind) => setPlanDone((prev) => new Set(prev).add(kind));
-  const livePlan = buildTodayPlan(history, localDay(new Date()));
+  const revisit = pickRevisit(timeline.takes, localDay(new Date()));
+  const livePlan = buildTodayPlan(history, localDay(new Date()), revisit);
   const shownPlan = planSteps ?? livePlan;
   /** A tricky step whose words are all practised now counts as done, even though it has left the live plan. */
   const doneKinds: ReadonlySet<PlanStepKind> =
@@ -93,7 +94,7 @@ export function LearnSounds() {
       : planDone;
 
   const openToday = () => {
-    setPlanSteps(buildTodayPlan(history, localDay(new Date())));
+    setPlanSteps(buildTodayPlan(history, localDay(new Date()), revisit));
     setPlanDone(new Set());
     setView({ kind: 'today' });
   };
@@ -101,6 +102,8 @@ export function LearnSounds() {
     const today: View = { kind: 'today' };
     if (step.kind === 'tricky') {
       setView({ kind: 'tricky', back: today });
+    } else if (step.kind === 'revisit' && step.sentence) {
+      openLab(step.sentence, 'lab_home', today, 'revisit');
     } else if (step.kind === 'ear') {
       const family = step.family && pairsFor(step.family).length > 0 ? step.family : 'all';
       setView({ kind: 'ear', family, back: today, planStep: 'ear' });
@@ -131,6 +134,7 @@ export function LearnSounds() {
         {view.kind === 'home' && (
           <SoundsHome
             history={history}
+            revisit={revisit}
             onOpenToday={openToday}
             onOpenGuide={(family) => setView({ kind: 'guide', family })}
             onOpenEar={() => setView({ kind: 'ear', family: 'all' })}
