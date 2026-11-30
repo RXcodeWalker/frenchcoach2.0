@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   AudioLines, Bot, Headphones, Building2, CalendarCheck, CalendarDays, Dices, Ear, Flame, Gift,
   Handshake, Map, Medal, Mountain, Newspaper, Palmtree, Puzzle, 
-  Gauge, ScanSearch, ShoppingBag, Smile, Sparkles, Swords, Target, Timer, Users, Wrench, Zap,
+  Gauge, Dumbbell, ScanSearch, ShoppingBag, Smile, Sparkles, Swords, Target, Timer, Users, Wrench, Zap,
   Briefcase, CloudRain, Plane, Shield, ShoppingBasket, Stethoscope, Ticket,
 } from 'lucide-react';
 
@@ -16,6 +16,7 @@ const ICONS: Record<string, LucideIcon> = {
   ai_chat: Bot,
   listening: Ear,
   dictee: Headphones,
+  verb_gym: Dumbbell,
   speaking: AudioLines,
   daily_news: Newspaper,
   grammar_repair: Wrench,
