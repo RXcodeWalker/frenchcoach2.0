@@ -2,7 +2,8 @@
 
 Status (2026-11-30): **Stages 0–2 built** (ADR 0017, DSP core, Melody Mirror behind flag `melodyMirror`, `coming-soon`).
 Owner took every recommendation in §9: Q3 static zones, Q4 no caption, Q7 existing recordings only (Q1, Q2, Q5 apply to the
-Vowel Pilot gate, not yet run; Q6 later). Stage 2b (entry from `LabPractice`) and Stages 3–5 (Vowel Pilot) are not built.
+Vowel Pilot gate, not yet run; Q6 later). Stage 2b built the same day: "See the melody" on `LabPractice`'s Compare step draws the take just checked
+(`melody/TakeMelody.tsx`, shared `useNativeMelody`). Stages 3–5 (Vowel Pilot) are not built.
 Built differently from the text below: the alignment trust test is `relativeCost` (path cost over chance), because the absolute
 mean step cost could not tell a matching take from a different one on synthetic data; the native and learner audio both go
 through `normalizeToWav16kMono` (no separate resampler); `dsp/formants.ts` and `vowelNorm.ts` wait for Stage 3.

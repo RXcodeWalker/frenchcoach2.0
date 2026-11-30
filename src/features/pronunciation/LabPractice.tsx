@@ -25,6 +25,9 @@ import { playClip, stopClip } from './audio/clipPlayer';
 import { ListenSpeedControl, useListenSpeed } from './ListenSpeed';
 import { playNative, stopNative } from './audio/nativeVoice';
 import { useLabAllowance } from './useLabAllowance';
+import { TakeMelody } from './melody/TakeMelody';
+import { HIDE_MELODY, SEE_MELODY } from './melody/melodyCopy';
+import { resolveFeatureStatus } from '../../config/featureFlags';
 import {
   ALLOWANCE_RECORD_LABEL,
   DRILL_VERDICT_DISPLAY,
@@ -268,6 +271,9 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
   const abortRef = useRef<AbortController | null>(null);
   const focusTracked = useRef(new Set<number>());
   const [selected, setSelected] = useState<number | null>(null);
+  /** Melody Mirror on this take (Stage 2b): open or not. A new take keeps it open and redraws. */
+  const [melodyOpen, setMelodyOpen] = useState(false);
+  const melodyLive = useMemo(() => resolveFeatureStatus('melodyMirror') === 'live', []);
   const [nativeUnavailable, setNativeUnavailable] = useState(false);
   const [nativePreparing, setNativePreparing] = useState(false);
   /** Only the latest Native play may clear the "preparing" line (an older one resolves 'stopped' later). */
@@ -605,12 +611,18 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
           )}
           <div className="flex flex-wrap gap-2">
             <PlayButton label="Play both" play={playBoth} />
+            {melodyLive && latestBlob && (
+              <Button variant="secondary" size="sm" aria-expanded={melodyOpen} onClick={() => setMelodyOpen((o) => !o)} data-testid="lab-see-melody">
+                {melodyOpen ? HIDE_MELODY : SEE_MELODY}
+              </Button>
+            )}
             {canRecordSentence(state) && (
               <Button variant="secondary" size="sm" onClick={() => dispatch({ type: 'sayAgain' })}>
                 <Mic size={16} aria-hidden="true" /> Say {position && position.total > 1 ? 'this sentence' : 'the whole sentence'} again
               </Button>
             )}
           </div>
+          {melodyLive && melodyOpen && latestBlob && <TakeMelody key={state.takes.length} sentence={targetSentence} take={latestBlob} />}
           <ListenSpeedControl speed={listenSpeed} onChange={setListenSpeed} id="listen-speed-compare" />
           {lead && (
             <div className="space-y-2 rounded-control bg-surface-recessed p-3">

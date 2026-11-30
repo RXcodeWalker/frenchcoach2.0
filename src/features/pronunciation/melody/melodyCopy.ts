@@ -36,3 +36,8 @@ export function chartLabel(hasLearner: boolean): string {
     ? 'Two pitch lines over time: the native reading and your take, each around its own usual pitch.'
     : 'The pitch line of the native reading over time.';
 }
+
+/** The Lab's Compare step (Stage 2b): the take just checked, drawn over the native reading. */
+export const SEE_MELODY = 'See the melody';
+export const HIDE_MELODY = 'Hide the melody';
+export const TAKE_MELODY_NOTE = 'Your take from above, drawn over the native reading. Up is higher, down is lower.';

@@ -4929,3 +4929,10 @@ cost (matching ≈ 0.60–0.70, held vowel > 0.8). Engine chunk 10.3 KB (4.5 KB 
 `npm run typecheck`, `npm run lint` (0 errors) and the full `npm test` (700 files, 8462 passed) pass. **Not done:** a run on real
 phones (owner: preview with `?ff_melodyMirror=live` before switching the flag), the Vowel Pilot gate (formant tolerance is
 Stage 3's done-when), Stage 2b.
+
+## 2026-11-30 — Melody Mirror Stage 2b: "See the melody" on the Lab's Compare step
+
+Same flag (`melodyMirror`, `coming-soon`). `TakeMelody` draws the take `LabPractice` already holds; it records nothing and spends
+no check (`LabPractice.test.ts`: one assess call before and after opening it). Tests: `TakeMelody.test.tsx` (drawn take, missing
+native recording, unclear and too-short takes), the flag-off/flag-on Compare cases, and the privacy pin now allows only the one
+property-free event in both places. Synthetic signals only, as before; no real phone run yet.

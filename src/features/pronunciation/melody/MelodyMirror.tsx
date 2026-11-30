@@ -9,14 +9,13 @@ import { useSpaceToRecord } from '../../../lib/useSpaceToRecord';
 import { AudioTooShortError } from '../../../domain/pronunciation/audioNormalizer';
 import { VOICE_DSP_CONFIG } from '../../../domain/pronunciation/dsp/config';
 import type { MelodyView } from '../../../domain/pronunciation/melody/types';
-import type { VoiceAnalysis } from '../../../domain/pronunciation/melody/buildMelody';
 import { track } from '../../../services/telemetry/telemetryService';
 import { checkableAudio, useAudioBlobRecorder } from '../../recording/useAudioBlobRecorder';
 import { RecordControl } from '../RecordControl';
 import { playClip, stopClip } from '../audio/clipPlayer';
 import { playNative, stopNative } from '../audio/nativeVoice';
-import { loadMelodyEngine, type MelodyEngine } from './loadMelody';
-import { loadNativeSamples, takeSamples } from './melodyAudio';
+import { takeSamples } from './melodyAudio';
+import { useNativeMelody } from './useNativeMelody';
 import { MelodyChart } from './MelodyChart';
 import {
   DRAWING,
@@ -50,12 +49,6 @@ import {
  *    wake lock. A take stops itself after `maxTakeSeconds`.
  */
 
-type NativeState =
-  | { kind: 'loading' }
-  | { kind: 'missing' }
-  | { kind: 'failed' }
-  | { kind: 'ready'; engine: MelodyEngine; analysis: VoiceAnalysis };
-
 type TakeNotice = 'unclear' | 'short' | 'failed' | 'mic';
 
 const NOTICE_TEXT: Record<TakeNotice, string> = { unclear: TAKE_UNCLEAR, short: TAKE_TOO_SHORT, failed: TAKE_FAILED, mic: MIC_UNAVAILABLE };
@@ -63,15 +56,16 @@ const NOTICE_TEXT: Record<TakeNotice, string> = { unclear: TAKE_UNCLEAR, short: 
 export function MelodyMirror({ sentence }: { sentence: string }) {
   const reduced = useReducedMotion() ?? false;
   const recorder = useAudioBlobRecorder({ captureWav: true });
-  const [native, setNative] = useState<NativeState>({ kind: 'loading' });
-  const [view, setView] = useState<MelodyView | null>(null);
+  const { native, retry } = useNativeMelody(sentence);
+  /** The learner's drawn view; until a take, the native view alone. */
+  const [takeView, setTakeView] = useState<MelodyView | null>(null);
+  const view = takeView ?? (native.kind === 'ready' ? native.view : null);
   const [drawing, setDrawing] = useState(false);
   const [notice, setNotice] = useState<TakeNotice | null>(null);
   const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
   const alive = useRef(true);
   const starting = useRef(false);
   const autoStop = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     alive.current = true;
@@ -82,33 +76,6 @@ export function MelodyMirror({ sentence }: { sentence: string }) {
       stopNative();
     };
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    setNative({ kind: 'loading' });
-    Promise.all([loadMelodyEngine(), loadNativeSamples(sentence)])
-      .then(([engine, samples]) => {
-        if (cancelled) return;
-        if (!samples) {
-          setNative({ kind: 'missing' });
-          return;
-        }
-        const analysis = engine.analyseVoice(samples);
-        const base = engine.nativeMelody(analysis);
-        if (!base) {
-          setNative({ kind: 'missing' });
-          return;
-        }
-        setView(base);
-        setNative({ kind: 'ready', engine, analysis });
-      })
-      .catch(() => {
-        if (!cancelled) setNative({ kind: 'failed' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [sentence, attempt]);
 
   const ready = native.kind === 'ready';
   const recording = recorder.isRecording;
@@ -138,7 +105,7 @@ export function MelodyMirror({ sentence }: { sentence: string }) {
       const next = native.engine.buildMelody(learner, native.analysis);
       if (!alive.current || !next) return;
       setTakeBlob(blob);
-      setView(next);
+      setTakeView(next);
       if (next.learnerVoice === 'clear') {
         setNotice(null);
         track({ name: 'melody_mirror_take', props: {} });
@@ -202,7 +169,7 @@ export function MelodyMirror({ sentence }: { sentence: string }) {
       {native.kind === 'failed' && (
         <div className="flex flex-col items-start gap-3 rounded-card border border-hairline bg-surface p-4" data-testid="melody-failed">
           <p className="text-body-s text-ink">{ENGINE_FAILED}</p>
-          <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+          <Button variant="secondary" size="sm" onClick={retry}>Try again</Button>
         </div>
       )}
 
