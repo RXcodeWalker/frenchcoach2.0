@@ -20,6 +20,7 @@ import { track, type LabEntry } from '../../services/telemetry/telemetryService'
 import { checkableAudio, useAudioBlobRecorder } from '../recording/useAudioBlobRecorder';
 import { failureOf } from './checkFailure';
 import { recordLabDrill, recordLabTake } from './labStore';
+import { useKeepTimelineTake } from './keepTimelineTake';
 import { RecordControl } from './RecordControl';
 import { playClip, stopClip } from './audio/clipPlayer';
 import { ListenSpeedControl, useListenSpeed } from './ListenSpeed';
@@ -248,6 +249,7 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
   // captureWav: MediaRecorder's webm sometimes can't be decoded back ("Unable to decode audio data"),
   // which failed every take with "I couldn't check that take"; the WAV from the live samples always decodes.
   const recorder = useAudioBlobRecorder({ captureWav: true });
+  const keepForThenAndNow = useKeepTimelineTake();
   const allowance = useLabAllowance();
   /** Today's checks are gone (the server said so, or the counter reads 0): record controls wait for tomorrow. */
   const outOfChecks = state.allowanceUsed || allowance.remaining === 0;
@@ -389,6 +391,8 @@ export function LabPractice({ targetSentence, entry, onDone, position, onNextSen
         recordLabTake(next);
         setSelected(null);
         if (next.refused === null) {
+          // "You then and now": this accepted sentence take is kept on this device (account only, never a guest).
+          keepForThenAndNow(targetSentence, captured);
           track({
             name: 'lab_take',
             props: { words_clear: next.counts.clear, words_total: next.counts.total, take_index: state.takes.length + 1 },
