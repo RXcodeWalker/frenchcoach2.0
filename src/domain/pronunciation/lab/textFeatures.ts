@@ -8,37 +8,14 @@
  * ambiguous spelling (the -ent of "souvent" vs "ils parlent") claims nothing.
  */
 
-import { normalizeWord } from '../../examPronunciation/fairness';
 import { segmentWord, type GraphemeUnit } from './graphemes';
+import { liaisonSpans } from './liaison';
 import { familiesForPhoneme } from './soundFamilies';
 import { LAB_THRESHOLDS } from './thresholds';
+import { tokenizeSentence } from './tokens';
 import type { SoundFamilyId } from './types';
 
-export interface SentenceToken {
-  /** As written in the sentence, punctuation included. */
-  text: string;
-  /** Offsets in the (NFC) sentence. */
-  start: number;
-  end: number;
-  /** `normalizeWord(text)`. */
-  norm: string;
-  /** Where `norm` begins inside `text` (leading punctuation skipped). */
-  normOffset: number;
-}
-
-/** The sentence's words in order; tokens that are only punctuation (« — ?) are left out. */
-export function tokenizeSentence(sentence: string): SentenceToken[] {
-  const text = sentence.normalize('NFC');
-  const tokens: SentenceToken[] = [];
-  for (const match of text.matchAll(/\S+/g)) {
-    const raw = match[0];
-    const norm = normalizeWord(raw);
-    if (!norm) continue;
-    const lead = raw.search(/[\p{L}\p{N}]/u);
-    tokens.push({ text: raw, start: match.index, end: match.index + raw.length, norm, normOffset: Math.max(0, lead) });
-  }
-  return tokens;
-}
+export { tokenizeSentence, type SentenceToken } from './tokens';
 
 /** A character range inside one token's `text`, to underline. */
 export interface FeatureHighlight {
@@ -90,20 +67,8 @@ export function soundFeatures(sentence: string): SoundFeature[] {
     for (const unit of segmented.units) {
       for (const family of stableUnitFamilies(unit)) {
         if (!visible(family, unit, segmented.word)) continue;
-        if (family === 'liaison') {
-          const nextToken = tokens[tokenIndex + 1];
-          features.push({
-            family,
-            tokenIndex,
-            endTokenIndex: tokenIndex + 1,
-            highlights: [
-              { tokenIndex, start: token.normOffset + token.norm.length - 1, end: token.normOffset + token.norm.length },
-              { tokenIndex: tokenIndex + 1, start: nextToken.normOffset, end: nextToken.normOffset + 1 },
-            ],
-            playText: `${token.norm} ${nextToken.norm}`,
-          });
-          continue;
-        }
+        // Liaison comes from `liaisonSpans` (sourced rules, strict), not from the aligner's permissive unit.
+        if (family === 'liaison') continue;
         const highlight = { tokenIndex, start: token.normOffset + unit.start, end: token.normOffset + unit.end };
         const same = features.find((f) => f.family === family && f.tokenIndex === tokenIndex && f.endTokenIndex === tokenIndex);
         if (same) {
@@ -114,7 +79,23 @@ export function soundFeatures(sentence: string): SoundFeature[] {
       }
     }
   });
-  return features;
+  for (const span of liaisonSpans(sentence)) {
+    if (span.kind !== 'compulsory') continue;
+    const token = tokens[span.fromToken];
+    const nextToken = tokens[span.toToken];
+    features.push({
+      family: 'liaison',
+      tokenIndex: span.fromToken,
+      endTokenIndex: span.toToken,
+      highlights: [
+        { tokenIndex: span.fromToken, start: token.normOffset + token.norm.length - 1, end: token.normOffset + token.norm.length },
+        { tokenIndex: span.toToken, start: nextToken.normOffset, end: nextToken.normOffset + 1 },
+      ],
+      playText: span.playText,
+    });
+  }
+  // Reading order (stable: a token's other features stay before its liaison).
+  return features.sort((x, y) => x.tokenIndex - y.tokenIndex);
 }
 
 /**
