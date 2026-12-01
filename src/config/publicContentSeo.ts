@@ -1,4 +1,5 @@
 import { PAGE_SEO, type PageSeo } from './seo';
+import { getPublicToolsSeo } from './publicToolsSeo';
 import { TOPIC_PAGES } from '../data/seo/topics';
 import { ROLE_PLAY_EXAMPLES } from '../data/seo/rolePlays';
 import { MARKING_SEO, MISTAKES_SEO } from './publicGuideSeo';
@@ -121,5 +122,5 @@ export function getPublicContentSeo(path: string): PageSeo | undefined {
 
 /** The SEO entry for any path: a hand-written page, else a public content page. */
 export function getPageSeo(path: string): PageSeo | undefined {
-  return PAGE_SEO[path] ?? getPublicContentSeo(path);
+  return PAGE_SEO[path] ?? getPublicContentSeo(path) ?? getPublicToolsSeo(path);
 }

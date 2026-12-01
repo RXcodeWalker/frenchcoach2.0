@@ -1,4 +1,5 @@
 import { PUBLIC_CONTENT_HUB_PATHS, PUBLIC_CONTENT_PAGE_PATHS } from '../data/seo/paths';
+import { PUBLIC_TOOLS_ALL_PATHS } from '../data/publicTools/paths';
 
 export type RouteKind = 'public' | 'app' | 'dynamic' | 'unregistered' | 'dev-only' | 'generated';
 
@@ -34,6 +35,7 @@ export const ROUTES: RouteEntry[] = [
   ...PUBLIC_CONTENT_HUB_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
   ...PUBLIC_CONTENT_PAGE_PATHS.map((path): RouteEntry => ({ path, kind: 'generated', indexable: true })),
   { path: '/story', kind: 'public', indexable: true },
+  ...PUBLIC_TOOLS_ALL_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
   { path: '/privacy', kind: 'public', indexable: false },
   { path: '/terms', kind: 'public', indexable: false },
   { path: '/unsubscribe', kind: 'public', indexable: false },

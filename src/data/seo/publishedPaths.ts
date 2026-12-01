@@ -38,4 +38,9 @@ export const PUBLISHED_PATHS: readonly string[] = [
   '/igcse-french-speaking/role-play/campsite',
   '/igcse-french-speaking/role-play/lost-property',
   '/story',
+  '/tools',
+  '/tools/numbers',
+  '/tools/liaison',
+  '/tools/gender',
+  '/tools/dates',
 ];

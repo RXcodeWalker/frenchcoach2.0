@@ -105,6 +105,11 @@ import {
   Story,
   MarkingGuide,
   CommonMistakes,
+  ToolsHub,
+  ToolNumbers,
+  ToolLiaison,
+  ToolGender,
+  ToolDates,
   PrivacyPolicy,
   TermsOfService,
   AdminLayout,
@@ -529,6 +534,11 @@ function AppShell() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
         <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+        <Route path="/tools" element={<ToolsHub />} />
+        <Route path="/tools/numbers" element={<ToolNumbers />} />
+        <Route path="/tools/liaison" element={<ToolLiaison />} />
+        <Route path="/tools/gender" element={<ToolGender />} />
+        <Route path="/tools/dates" element={<ToolDates />} />
         <Route path="/terms" element={<TermsOfService />} />
         {/* The weekly email's unsubscribe link; also in PublicRoutes (a parent is never signed in). */}
         <Route path="/unsubscribe" element={<Unsubscribe />} />

@@ -167,7 +167,12 @@ export type LandingCta =
   | 'roleplay_examples_hub_start'
   | 'marking_page_start'
   | 'mistakes_page_start'
-  | 'about_page_start';
+  | 'about_page_start'
+  | 'tools_hub_start'
+  | 'tools_numbers_start'
+  | 'tools_liaison_start'
+  | 'tools_gender_start'
+  | 'tools_dates_start';
 export type FeedbackStyle = 'coach' | 'examiner';
 export type FailureReason = 'timeout' | '5xx' | 'network' | 'quota' | 'auth' | 'consent' | 'unknown';
 export type ExamPartReached = 'roleplay' | 'topic1' | 'topic2';
