@@ -1,4 +1,4 @@
-import { PUBLIC_CONTENT_HUB_PATHS, PUBLIC_CONTENT_PAGE_PATHS } from '../data/seo/paths';
+import { ALL_PUBLIC_SEO_HUB_PATHS, ALL_PUBLIC_SEO_LEAF_PATHS } from '../data/seo/paths';
 
 export type RouteKind = 'public' | 'app' | 'dynamic' | 'unregistered' | 'dev-only' | 'generated';
 
@@ -31,8 +31,8 @@ export const ROUTES: RouteEntry[] = [
   { path: '/about', kind: 'app', indexable: false },
   { path: '/igcse-french-speaking', kind: 'public', indexable: true },
   { path: '/french-roleplay-practice', kind: 'public', indexable: true },
-  ...PUBLIC_CONTENT_HUB_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
-  ...PUBLIC_CONTENT_PAGE_PATHS.map((path): RouteEntry => ({ path, kind: 'generated', indexable: true })),
+  ...ALL_PUBLIC_SEO_HUB_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
+  ...ALL_PUBLIC_SEO_LEAF_PATHS.map((path): RouteEntry => ({ path, kind: 'generated', indexable: true })),
   { path: '/story', kind: 'public', indexable: true },
   { path: '/privacy', kind: 'public', indexable: false },
   { path: '/terms', kind: 'public', indexable: false },

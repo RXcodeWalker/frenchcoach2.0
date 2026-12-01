@@ -107,6 +107,10 @@ import {
   Story,
   MarkingGuide,
   CommonMistakes,
+  IdiomsHub,
+  IdiomRoute,
+  CultureHub,
+  CultureRoute,
   PrivacyPolicy,
   TermsOfService,
   AdminLayout,
@@ -537,6 +541,10 @@ function AppShell() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
         <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+        <Route path="/idioms" element={<IdiomsHub />} />
+        <Route path="/idioms/:slug" element={<IdiomRoute />} />
+        <Route path="/culture" element={<CultureHub />} />
+        <Route path="/culture/:slug" element={<CultureRoute />} />
         <Route path="/terms" element={<TermsOfService />} />
         {/* The weekly email's unsubscribe link; also in PublicRoutes (a parent is never signed in). */}
         <Route path="/unsubscribe" element={<Unsubscribe />} />

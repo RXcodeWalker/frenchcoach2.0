@@ -1,10 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { TopicPageView } from './TopicPageView';
 import { RolePlayExampleView } from './RolePlayExampleView';
+import { IdiomPageView } from './IdiomPageView';
+import { CulturePageView } from './CulturePageView';
 
-// The two parameterised routes for the public SEO content. They only read the
-// URL: the pages themselves (TopicPageView, RolePlayExampleView) take a slug,
-// so the build-time prerender can render them without a router.
+// Parameterised public SEO routes. Views take a slug so prerender can render without a router.
 
 export function TopicRoute() {
   const { slug = '' } = useParams();
@@ -14,4 +14,14 @@ export function TopicRoute() {
 export function RolePlayRoute() {
   const { slug = '' } = useParams();
   return <RolePlayExampleView slug={slug} />;
+}
+
+export function IdiomRoute() {
+  const { slug = '' } = useParams();
+  return <IdiomPageView slug={slug} />;
+}
+
+export function CultureRoute() {
+  const { slug = '' } = useParams();
+  return <CulturePageView slug={slug} />;
 }

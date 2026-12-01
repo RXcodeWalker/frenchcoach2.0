@@ -90,9 +90,13 @@ describe('route parity: src/config/routes.ts vs src/App.tsx', () => {
   });
 
   it("'generated' routes are public pages: indexable, never dynamic or app", () => {
+    const generatedPrefixes = ['/igcse-french-speaking/', '/idioms/', '/culture/'];
     for (const route of ROUTES.filter((r) => r.kind === 'generated')) {
       expect(route.indexable, route.path).toBe(true);
-      expect(route.path.startsWith('/igcse-french-speaking/'), route.path).toBe(true);
+      expect(
+        generatedPrefixes.some((p) => route.path.startsWith(p)),
+        `${route.path} is not under a known generated prefix`,
+      ).toBe(true);
     }
   });
 

@@ -143,6 +143,7 @@ export function buildLearningResourceSchema(opts: {
   path: string;
   teaches: string;
   learningResourceType: string;
+  educationalLevel?: string;
 }): LearningResourceSchema {
   return {
     '@context': 'https://schema.org',
@@ -152,7 +153,7 @@ export function buildLearningResourceSchema(opts: {
     url: `${SITE_URL}${opts.path}`,
     inLanguage: 'en',
     teaches: opts.teaches,
-    educationalLevel: 'IGCSE',
+    educationalLevel: opts.educationalLevel ?? 'IGCSE',
     learningResourceType: opts.learningResourceType,
     isAccessibleForFree: true,
   };

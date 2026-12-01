@@ -120,6 +120,10 @@ export const RolePlayRoute = lazyScreen(() => import('../screens/publicContent/r
 export const PrivacyPolicy = lazyScreen(() => import('../screens/PrivacyPolicy'), 'PrivacyPolicy');
 export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
 export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
+export const IdiomsHub = lazyScreen(() => import('../screens/publicContent/IdiomsHub'), 'IdiomsHub');
+export const CultureHub = lazyScreen(() => import('../screens/publicContent/CultureHub'), 'CultureHub');
+export const IdiomRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'IdiomRoute');
+export const CultureRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'CultureRoute');
 export const TermsOfService = lazyScreen(() => import('../screens/TermsOfService'), 'TermsOfService');
 
 type AnyScreen = Pick<LazyScreen<never>, 'preload'>;
@@ -193,6 +197,10 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/terms', [TermsOfService]],
   ['/igcse-french-speaking/marking', [MarkingGuide]],
   ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
+  ['/idioms', [IdiomsHub]],
+  ['/idioms/:slug', [IdiomRoute]],
+  ['/culture', [CultureHub]],
+  ['/culture/:slug', [CultureRoute]],
   ['/login', [Auth]],
   ['/auth/callback', [AuthCallback]],
   ['/reset-password', [ResetPassword]],
