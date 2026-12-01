@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ROUTES } from '../../../config/routes';
 import { getPageSeo } from '../../../config/publicContentSeo';
-import { PUBLIC_CONTENT_HUB_PATHS, PUBLIC_CONTENT_PAGE_PATHS, ROLEPLAY_HUB_PATH, TOPICS_HUB_PATH } from '../../../data/seo/paths';
+import {
+  ALL_PUBLIC_SEO_HUB_PATHS,
+  ALL_PUBLIC_SEO_LEAF_PATHS,
+  PUBLIC_CONTENT_HUB_PATHS,
+  PUBLIC_CONTENT_PAGE_PATHS,
+  ROLEPLAY_HUB_PATH,
+  TOPICS_HUB_PATH,
+} from '../../../data/seo/paths';
 import { TOPIC_PAGES } from '../../../data/seo/topics';
 import { ROLE_PLAY_EXAMPLES } from '../../../data/seo/rolePlays';
 import { publicContentElement } from '../registry';
@@ -13,7 +20,7 @@ import { COMMUNICATION, QUALITY_OF_LANGUAGE, ROLE_PLAY, TOTAL_MARKS } from '../.
 
 // The pages the prerender step writes to disk, rendered the same way it does.
 
-const ALL_PATHS = [...PUBLIC_CONTENT_HUB_PATHS, ...PUBLIC_CONTENT_PAGE_PATHS];
+const ALL_PATHS = [...ALL_PUBLIC_SEO_HUB_PATHS, ...ALL_PUBLIC_SEO_LEAF_PATHS];
 
 const render = (path: string): string => {
   const element = publicContentElement(path);
@@ -32,7 +39,7 @@ describe('public content pages (static prerender output)', () => {
     expect(publicContentElement('/igcse-french-speaking/topics/no-such-topic')).toBeUndefined();
     expect(publicContentElement('/igcse-french-speaking')).toBeUndefined();
     const generated = ROUTES.filter((r) => r.kind === 'generated').map((r) => r.path);
-    expect(generated.sort()).toEqual([...PUBLIC_CONTENT_PAGE_PATHS].sort());
+    expect(generated.sort()).toEqual([...ALL_PUBLIC_SEO_LEAF_PATHS].sort());
   });
 
   describe.each(ALL_PATHS.map((p) => [p] as const))('%s', (path) => {
