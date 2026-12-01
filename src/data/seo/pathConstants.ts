@@ -13,3 +13,9 @@ export const MISTAKES_PATH = `${IGCSE_PATH}/common-mistakes`;
 
 export const topicPath = (slug: string): string => `${TOPICS_HUB_PATH}/${slug}`;
 export const rolePlayPath = (slug: string): string => `${ROLEPLAY_HUB_PATH}/${slug}`;
+
+export const IDIOMS_HUB_PATH = '/idioms';
+export const CULTURE_HUB_PATH = '/culture';
+
+export const idiomPath = (slug: string): string => `${IDIOMS_HUB_PATH}/${slug}`;
+export const culturePath = (slug: string): string => `${CULTURE_HUB_PATH}/${slug}`;

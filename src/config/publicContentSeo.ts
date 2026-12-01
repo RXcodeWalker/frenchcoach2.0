@@ -18,6 +18,7 @@ import {
   buildItemListSchema,
   buildLearningResourceSchema,
 } from '../utils/structuredData';
+import { getPublicLibrarySeo } from './publicLibrarySeo';
 
 // Head data for the public SEO pages (docs/systems/public-seo-pages.md). Kept
 // apart from seo.ts so the marketing pages that only need PAGE_SEO do not
@@ -119,7 +120,7 @@ export function getPublicContentSeo(path: string): PageSeo | undefined {
   return publicContentSeo().get(path);
 }
 
-/** The SEO entry for any path: a hand-written page, else a public content page. */
+/** The SEO entry for any path: a hand-written page, else a public content or library page. */
 export function getPageSeo(path: string): PageSeo | undefined {
-  return PAGE_SEO[path] ?? getPublicContentSeo(path);
+  return PAGE_SEO[path] ?? getPublicContentSeo(path) ?? getPublicLibrarySeo(path);
 }
