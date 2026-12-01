@@ -8,6 +8,7 @@ import { SOUND_TIPS } from '../../domain/pronunciation/lab/tips';
 import type { SoundFamilyId } from '../../domain/pronunciation/lab/types';
 import { localDay, trickyDeck } from '../../domain/pronunciation/lab/trickyWords';
 import { buildTodayPlan, TODAY_TITLE } from '../../domain/pronunciation/lab/todayPlan';
+import { MELODY_HOME_NOTE, MELODY_TITLE } from './melody/melodyCopy';
 import { SHADOW_HOME_NOTE, SHADOW_PICK_TITLE } from './shadowAlongCopy';
 import { THEN_NOW_TITLE, homeCardNote } from './thenNowCopy';
 import { FAMILY_STATUS_DISPLAY, HOME_INTRO, HOME_TITLE, TEXT_ONLY_NOTE, YOUR_SOUNDS_EMPTY, YOUR_SOUNDS_HELP, trickyCardNote } from './soundsCopy';
@@ -31,6 +32,8 @@ interface Props {
   onOpenEar: () => void;
   onOpenTricky: () => void;
   onOpenPractise: () => void;
+  /** Melody Mirror's way in; omitted (no tile) while its flag is off. */
+  onOpenMelody?: () => void;
   /** Shadow-along (docs/plans/shadow-along.md); the card is shown only when given. */
   onOpenShadow?: () => void;
   /** "You, then and now": shown only for a signed-in account (a guest keeps nothing). */
@@ -61,7 +64,7 @@ function ActionCard({ icon, title, note, onClick, testId }: { icon: ReactNode; t
   );
 }
 
-export function SoundsHome({ history, revisit = null, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow, thenNow = null }: Props) {
+export function SoundsHome({ history, revisit = null, onOpenToday, onOpenGuide, onOpenEar, onOpenTricky, onOpenPractise, onOpenShadow, thenNow = null, onOpenMelody }: Props) {
   const statuses = historyStatuses(history);
   const today = localDay(new Date());
   const deck = trickyDeck(history.words, today);
@@ -104,6 +107,7 @@ export function SoundsHome({ history, revisit = null, onOpenToday, onOpenGuide, 
         {thenNow && (
           <ActionCard icon={<History size={20} />} title={THEN_NOW_TITLE} note={homeCardNote(thenNow.paired, thenNow.kept)} onClick={thenNow.onOpen} testId="sounds-then-now" />
         )}
+        {onOpenMelody && <ActionCard icon={<AudioLines size={20} />} title={MELODY_TITLE} note={MELODY_HOME_NOTE} onClick={onOpenMelody} testId="sounds-melody" />}
       </motion.div>
 
       <section aria-labelledby="your-sounds" className="flex flex-col gap-3">

@@ -639,6 +639,8 @@ export type TelemetryEvent =
   | { name: 'monthly_check_done';      props: MonthlyCheckDoneProps }
   | { name: 'ear_training_round';      props: EarTrainingRoundProps }
   | { name: 'shadow_along_round';      props: ShadowAlongRoundProps }
+  /** A Melody Mirror take was drawn (ADR 0018). No properties: nothing measured from the voice is ever sent. */
+  | { name: 'melody_mirror_take';      props: NoProps }
   | { name: 'news_segment_completed';  props: NewsSegmentCompletedProps }
   | { name: 'mystery_box_opened';      props: MysteryBoxOpenedProps }
   | { name: 'daily_challenge_started'; props: DailyChallengeStartedProps }
@@ -743,6 +745,7 @@ const DECLARED_PROPS = {
   monthly_check_done: ['words_clear', 'words_total', 'sentences_measured', 'first_check'],
   ear_training_round: ['correct', 'total'],
   shadow_along_round: ['timed', 'speech_supported', 'played', 'spoke', 'words_total', 'words_caught', 'exit'],
+  melody_mirror_take: [],
   news_segment_completed: ['segment', 'level', 'featured', 'answered'],
   mystery_box_opened: ['outcome', 'xp'],
   daily_challenge_started: ['streak'],

@@ -30,6 +30,10 @@ interface Props {
   notebookAnswers: readonly string[];
   initialFamily?: SoundFamilyId | null;
   onPick: (sentence: string) => void;
+  /** Override the heading (Melody Mirror reuses the picker); defaults follow `mode`. */
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
   /**
    * `shadow` (Shadow-along): model answers only — they are the recorded
    * sentences that have word timings, and nothing here may ask the backend to
@@ -42,7 +46,7 @@ const SHOWN = 8;
 const MODEL_ANSWERS = QUESTIONS.filter((q) => q.modelAnswer);
 const TOPIC_OPTIONS = TOPICS.filter(isTopicVisible);
 
-export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, mode = 'say' }: Props) {
+export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, mode = 'say', eyebrow = 'Practise', title, intro }: Props) {
   const reduced = useReducedMotion() ?? false;
   const [source, setSource] = useState<'model' | 'notebook'>('model');
   const [topic, setTopic] = useState<string>('all');
@@ -59,6 +63,7 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, 
   }, [source, topic, family, notebookAnswers, seed]);
 
   const shadow = mode === 'shadow';
+  const heading = title ?? (shadow ? SHADOW_PICK_TITLE : PRACTISE_TITLE);
   const hasNotebook = !shadow && notebookAnswers.length > 0;
 
   return (
@@ -67,13 +72,13 @@ export function PracticePicker({ notebookAnswers, initialFamily = null, onPick, 
       initial="hidden"
       animate="show"
       className="flex flex-col gap-6"
-      aria-label={shadow ? SHADOW_PICK_TITLE : PRACTISE_TITLE}
+      aria-label={heading}
       data-testid="practice-picker"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-eyebrow uppercase text-action-text">Practise</p>
-        <h1 className="text-h1 text-ink">{shadow ? SHADOW_PICK_TITLE : PRACTISE_TITLE}</h1>
-        <p className="text-body-s text-ink-muted">{shadow ? SHADOW_PICK_INTRO : PRACTISE_INTRO}</p>
+        <p className="text-eyebrow uppercase text-action-text">{eyebrow}</p>
+        <h1 className="text-h1 text-ink">{heading}</h1>
+        <p className="text-body-s text-ink-muted">{intro ?? (shadow ? SHADOW_PICK_INTRO : PRACTISE_INTRO)}</p>
       </div>
 
       {!shadow && (

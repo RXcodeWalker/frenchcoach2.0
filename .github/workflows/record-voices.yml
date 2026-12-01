@@ -128,7 +128,12 @@ jobs:
           cache-dependency-path: scripts/tts/align/requirements.txt
       - name: Install the aligner
         if: ${{ !inputs.dry_run }}
-        run: python -m pip install -r scripts/tts/align/requirements.txt
+        # ffmpeg is NOT on the runner image by default (the first run failed on it); it decodes the MP3s.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+          python -m pip install -r scripts/tts/align/requirements.txt
       - name: Cache the aligner model
         if: ${{ !inputs.dry_run }}
         uses: actions/cache@v4

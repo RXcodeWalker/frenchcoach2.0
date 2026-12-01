@@ -46,6 +46,10 @@ vi.mock('../../recording/useAudioBlobRecorder', () => ({
   }),
 }));
 
+vi.mock('../melody/TakeMelody', () => ({
+  TakeMelody: ({ sentence, take }: { sentence: string; take: Blob }) => <p data-testid="take-melody-stub">{`${sentence}|${take === BLOB}`}</p>,
+}));
+
 import { LabPractice } from '../LabPractice';
 import { loadLabHistory, resetLabStoreForTests } from '../labStore';
 import { ConsentRequiredError } from '../../../lib/consentRequired';
@@ -529,6 +533,34 @@ describe('LabPractice — slower listening, sound cues and longer answers', () =
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
+  describe('Melody Mirror on the take (Stage 2b)', () => {
+    afterEach(() => window.history.replaceState({}, '', '/'));
+
+    it('offers no melody while the flag is off', async () => {
+      window.history.replaceState({}, '', '/?ff_melodyMirror=coming-soon');
+      assessMock.mockResolvedValue(sentenceResult([95, 95, 95, 95, 95, 95]));
+      renderLab();
+      await recordTake(/Tap and say the sentence/);
+      expect(screen.getByRole('button', { name: /Play both/ })).toBeTruthy();
+      expect(screen.queryByTestId('lab-see-melody')).toBeNull();
+    });
+
+    it('with the flag live, "See the melody" draws the take just checked, and hides again', async () => {
+      window.history.replaceState({}, '', '/?ff_melodyMirror=live');
+      assessMock.mockResolvedValue(sentenceResult([95, 95, 95, 95, 95, 95]));
+      renderLab();
+      await recordTake(/Tap and say the sentence/);
+      const toggle = screen.getByTestId('lab-see-melody');
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      await click(toggle);
+      expect(screen.getByTestId('take-melody-stub').textContent).toBe(`${SENTENCE}|true`);
+      // Drawing it is local: no extra check is spent.
+      expect(assessMock).toHaveBeenCalledTimes(1);
+      await click(screen.getByRole('button', { name: 'Hide the melody' }));
+      expect(screen.queryByTestId('take-melody-stub')).toBeNull();
+    });
+  });
+
   it('liaison arc: a compulsory arc plays the pair and is counted without any text; the legend says what it means', async () => {
     renderLab();
     const arc = screen.getByRole('button', { name: 'Link « les » to « enfants » with a z sound. Tap to hear it.' });
@@ -560,3 +592,4 @@ describe('LabPractice — slower listening, sound cues and longer answers', () =
     expect(document.querySelector('[data-liaison]')).toBeNull();
   });
 });
+

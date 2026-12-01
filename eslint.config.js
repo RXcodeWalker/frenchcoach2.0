@@ -200,6 +200,34 @@ export default tseslint.config(
     },
   },
   {
+    // The on-device voice DSP and Melody Mirror's domain are pure and never reach marking (ADR 0018;
+    // docs/plans/melody-mirror-and-vowel-pilot.md §1.5): no app layers, no Cambridge engine or exam feedback,
+    // and from exam pronunciation only the silence trim. Also pinned by voiceVisualsIsolation.test.ts.
+    files: ['src/domain/pronunciation/dsp/**/*.ts', 'src/domain/pronunciation/melody/**/*.ts'],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/services/**', '**/screens/**', '**/features/**', '**/components/**', '**/lib/**', '**/context/**'],
+              message: 'domain/pronunciation/dsp and melody are pure: no app-layer imports (ADR 0018).',
+            },
+            {
+              group: ['**/igcse/**', '**/examFeedback/**'],
+              message: 'Voice visuals never touch marking: no Cambridge engine or exam-feedback imports (ADR 0018).',
+            },
+            {
+              group: ['**/examPronunciation/*', '!**/examPronunciation/trim'],
+              message: 'From exam pronunciation, the voice DSP may import only trim (silence spans).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The shared helpers are pure: they import only the text normalizer,
     // isQuoteGrounded and the sound-alike tables / the marker's text projection
     // (igcse/stt/homophones, igcse/stt/project/spokenText — stage 7) from the

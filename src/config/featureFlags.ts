@@ -59,6 +59,11 @@ export const FEATURE_FLAGS = {
   // word marks may be unreliable); see verification-log.md and the waiver in
   // scripts/labCalibration/__tests__/gate.test.ts. Rollback: 'coming-soon'.
   pronunciationLab: 'live',
+  // Melody Mirror (docs/plans/melody-mirror-and-vowel-pilot.md, ADR 0018): the learner's pitch line over a
+  // native reading, analysed on the device — no score, no request with the voice, no allowance. A tile on the
+  // Lab home, so it also needs pronunciationLab live. Switched 'live' by the owner on 2026-11-30, verified on
+  // synthetic signals only (no real phone run yet). Rollback: 'coming-soon' (preview that with ?ff_melodyMirror=coming-soon).
+  melodyMirror:     'live',
   // docs/systems/teacher-dashboard.md — classes, the teacher area (/teach), joining
   // (/join), homework and teacher marks. Needs backend migration 20261103091000 applied;
   // every learner surface hides itself if the class service can't be read.

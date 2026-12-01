@@ -21,6 +21,9 @@ import { SoundGuide } from '../features/pronunciation/SoundGuide';
 import { SoundsHome } from '../features/pronunciation/SoundsHome';
 import { TrickyWords } from '../features/pronunciation/TrickyWords';
 import { useLabHistory } from '../features/pronunciation/labStore';
+import { MelodyMirror } from '../features/pronunciation/melody/MelodyMirror';
+import { MELODY_PICK_INTRO, MELODY_TITLE } from '../features/pronunciation/melody/melodyCopy';
+import { resolveFeatureStatus } from '../config/featureFlags';
 import { ThenAndNow } from '../features/pronunciation/ThenAndNow';
 import { THEN_NOW_SUBTITLE } from '../features/pronunciation/thenNowCopy';
 import { useTakeTimeline } from '../features/pronunciation/useTakeTimeline';
@@ -47,7 +50,9 @@ type View =
   | { kind: 'thenNow' }
   | { kind: 'practise'; family: SoundFamilyId | null; mode?: 'say' | 'shadow' }
   | { kind: 'shadow'; sentence: string; back: View; nonce: number }
-  | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind };
+  | { kind: 'lab'; sentence: string; entry: LabEntry; back: View; nonce: number; planStep?: PlanStepKind }
+  | { kind: 'melodyPick' }
+  | { kind: 'melody'; sentence: string; nonce: number };
 
 const HOME: View = { kind: 'home' };
 
@@ -62,6 +67,8 @@ function subtitleOf(view: View): string {
     case 'practise': return view.mode === 'shadow' ? 'Shadow a sentence' : 'Practise a sentence';
     case 'shadow': return 'Shadow along';
     case 'lab': return 'Say it again';
+    case 'melodyPick':
+    case 'melody': return MELODY_TITLE;
   }
 }
 
@@ -69,6 +76,8 @@ export function LearnSounds() {
   const navigate = useNavigate();
   const { state } = useApp();
   const history = useLabHistory();
+  // Melody Mirror (ADR 0018): a tile only while its flag is live.
+  const melodyLive = resolveFeatureStatus('melodyMirror') === 'live';
   const timeline = useTakeTimeline();
   const [view, setView] = useState<View>(HOME);
   /** Remounts the practice flow when the same sentence is picked twice. */
@@ -118,6 +127,7 @@ export function LearnSounds() {
     if (view.kind === 'home') navigate('/learn');
     else if (view.kind === 'lab' || view.kind === 'shadow') setView(view.back);
     else if (view.kind === 'tricky' || view.kind === 'ear') setView(view.back ?? HOME);
+    else if (view.kind === 'melody') setView({ kind: 'melodyPick' });
     else setView(HOME);
   };
 
@@ -146,6 +156,7 @@ export function LearnSounds() {
                 ? { paired: pairedCount(timeline.takes), kept: groupBySentence(timeline.takes).length, onOpen: () => setView({ kind: 'thenNow' }) }
                 : null
             }
+            onOpenMelody={melodyLive ? () => setView({ kind: 'melodyPick' }) : undefined}
           />
         )}
         {view.kind === 'thenNow' && <ThenAndNow onSayAgain={(sentence) => openLab(sentence, 'lab_home', view)} />}
@@ -181,6 +192,17 @@ export function LearnSounds() {
           />
         )}
         {view.kind === 'shadow' && <ShadowAlong key={view.nonce} sentence={view.sentence} onDone={() => setView(view.back)} />}
+        {view.kind === 'melodyPick' && (
+          // Model answers only: they are recorded, and Melody Mirror never records a sentence on demand.
+          <PracticePicker
+            notebookAnswers={[]}
+            eyebrow="Melody"
+            title={MELODY_TITLE}
+            intro={MELODY_PICK_INTRO}
+            onPick={(sentence) => setView({ kind: 'melody', sentence, nonce: ++nonce.current })}
+          />
+        )}
+        {view.kind === 'melody' && <MelodyMirror key={view.nonce} sentence={view.sentence} />}
         {view.kind === 'lab' && (
           <ChunkedPractice
             key={view.nonce}

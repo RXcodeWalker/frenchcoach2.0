@@ -5005,3 +5005,32 @@ Playwright run): nothing has been tried with real Chrome speech recognition, on 
 captions matcher has been checked against the game's own sentences, not against what a recogniser actually writes. The five-part
 model, every prompt and the A2/B1 split are unvalidated product choices; a teacher's read of the bank is owed, especially that no
 plan-sentence reads as both *addition* and *consequence*. No committed Playwright spec was added.
+
+## 2026-11-30 — Melody Mirror built (synthetic signals only; flag `coming-soon`)
+
+Plan `docs/plans/melody-mirror-and-vowel-pilot.md` Stages 0–2, ADR 0018. Verified on synthetic signals only — **no real phone
+recording has been analysed**, so every `VOICE_DSP_CONFIG` number is UNVALIDATED. Pitch (`dsp/__tests__/pitch.test.ts`): sines
+60–500 Hz, glottal-pulse vowels 90–350 Hz clean and at 20/10 dB SNR, a missing fundamental, a strong-2nd-harmonic octave trap and
+a 120→240 Hz glide each keep ≥ 95 % of voiced frames within 3 % of the true f0; white noise and silence ≥ 95 % unvoiced.
+Alignment (`melody/__tests__/buildMelody.test.ts`): a learner saying the same vowels at other speeds with a 400 ms pause,
++7 semitones and a 15 % longer-formant voice lands ≥ 90 % of points within 1 semitone of the native line (after each voice's own
+median), also at 20 dB SNR; a rising end stays rising; a single held vowel is flagged "rough"; an unclear take draws nothing.
+First calibration finding: the absolute DTW cost was ~29 for both a matching and a non-matching take, so trust uses the relative
+cost (matching ≈ 0.60–0.70, held vowel > 0.8). Engine chunk 10.3 KB (4.5 KB gzip), loaded only when Melody Mirror opens.
+`npm run typecheck`, `npm run lint` (0 errors) and the full `npm test` (700 files, 8462 passed) pass. **Not done:** a run on real
+phones (owner: preview with `?ff_melodyMirror=live` before switching the flag), the Vowel Pilot gate (formant tolerance is
+Stage 3's done-when), Stage 2b.
+
+## 2026-11-30 — Melody Mirror Stage 2b: "See the melody" on the Lab's Compare step
+
+Same flag (`melodyMirror`, `coming-soon`). `TakeMelody` draws the take `LabPractice` already holds; it records nothing and spends
+no check (`LabPractice.test.ts`: one assess call before and after opening it). Tests: `TakeMelody.test.tsx` (drawn take, missing
+native recording, unclear and too-short takes), the flag-off/flag-on Compare cases, and the privacy pin now allows only the one
+property-free event in both places. Synthetic signals only, as before; no real phone run yet.
+
+## 2026-11-30 — Melody Mirror switched live (owner decision; no real-phone run)
+
+`melodyMirror` default changed from `coming-soon` to `live` on the owner's instruction. Nothing new was verified for this: the
+evidence is still the synthetic-signal tests logged above. No real phone recording has been analysed, so the pitch, alignment
+and "rough alignment" cut-offs (`VOICE_DSP_CONFIG`, all UNVALIDATED) meet real voices for the first time in production.
+Rollback: set it back to `coming-soon`.
