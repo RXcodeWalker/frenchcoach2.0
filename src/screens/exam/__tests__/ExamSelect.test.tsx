@@ -53,6 +53,17 @@ describe('ExamSelect — Exam Sim hides topics and the role-play card (Batch 3)'
     expect(screen.getByText('Start Exam Sim')).toBeTruthy();
   });
 
+  it('offers the Exam Hub only when it can open it, in either mode', () => {
+    const { rerender } = render(<ExamSelect onSelect={vi.fn()} onAutoFallback={vi.fn()} />);
+    expect(screen.queryByTestId('exam-hub-entry')).toBeNull();
+    const onHub = vi.fn();
+    rerender(<ExamSelect onSelect={vi.fn()} onAutoFallback={vi.fn()} onHub={onHub} />);
+    fireEvent.click(screen.getByTestId('exam-hub-entry'));
+    expect(onHub).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Coached Practice'));
+    expect(screen.getByTestId('exam-hub-entry')).toBeTruthy();
+  });
+
   it('Coached Practice still shows the full catalog (topics, sub-topics, role-play titles)', () => {
     render(<ExamSelect onSelect={vi.fn()} onAutoFallback={vi.fn()} />);
     fireEvent.click(screen.getByText('Coached Practice'));

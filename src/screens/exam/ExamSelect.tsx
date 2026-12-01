@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, CalendarCheck, ChevronRight, GraduationCap, Lock, MessagesSquare, Shuffle, Timer, X } from 'lucide-react';
+import { BookOpen, CalendarCheck, ChevronRight, ClipboardList, GraduationCap, Lock, MessagesSquare, Shuffle, Timer, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { enter, enterReduced, stagger } from '../../components/motion/variants';
 import { STORY_CARDS } from '../../data/storyCards';
@@ -51,6 +51,8 @@ interface Props {
   onRolePlayDrill?: () => void;
   /** Opens the exam guide (`/exam/guide`); the entry is hidden without it. */
   onGuide?: () => void;
+  /** Opens the Exam Hub (`/exam/hub`); the entry is hidden without it. */
+  onHub?: () => void;
   /**
    * A mock exam a teacher set (features/homework). Locks the mode to Exam Sim and uses the
    * homework's own allowance, so it is never blocked by the learner's weekly exam.
@@ -90,7 +92,7 @@ type RemoteState =
   | { phase: 'ready'; sets: AuthoredQuestionSet[] }
   | { phase: 'offline-only' };
 
-export function ExamSelect({ onSelect, onAutoFallback, notice, onDismissNotice, onRolePlayDrill, onGuide, homework, examLocked = null, initialMode = 'sim', lastExam = null }: Props) {
+export function ExamSelect({ onSelect, onAutoFallback, notice, onDismissNotice, onRolePlayDrill, onGuide, onHub, homework, examLocked = null, initialMode = 'sim', lastExam = null }: Props) {
   const reduced = useReducedMotion() ?? false;
   const v = reduced ? enterReduced : enter;
   const lastExamDate = lastExam ? shortDate(lastExam.date) : '';
@@ -192,6 +194,7 @@ export function ExamSelect({ onSelect, onAutoFallback, notice, onDismissNotice, 
         </motion.div>
 
         {onGuide && <ExamGuideEntry onOpen={onGuide} />}
+        {onHub && <ExamHubEntry onOpen={onHub} />}
 
         {examLocked && !homework ? (
           <div className="space-y-2 rounded-card border border-hairline bg-surface p-6 text-center" role="status" data-testid="exam-locked">
@@ -378,6 +381,33 @@ function ExamGuideEntry({ onOpen }: { onOpen: () => void }) {
         <span className="text-section text-ink">New to the speaking exam? Start here</span>
         <span className="text-body-s text-ink-muted">
           How the exam works, how it’s marked and how to answer each part, in six short chapters with a quick check at the end.
+        </span>
+      </span>
+      <ChevronRight size={18} className="shrink-0 text-ink-subtle" aria-hidden="true" />
+    </button>
+  );
+}
+
+/**
+ * The way into the Exam Hub (`/exam/hub`): the syllabus, a countdown to the
+ * exam date, what happens on the day, the rules and a checklist. Shown in both modes.
+ */
+function ExamHubEntry({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      data-testid="exam-hub-entry"
+      className="flex w-full items-center gap-4 rounded-card surface p-4 text-left
+        transition-[border-color,transform] duration-state ease-smooth hover:border-hairline-strong active:scale-[.97]"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-action-soft text-action-text" aria-hidden="true">
+        <ClipboardList size={20} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-section text-ink">Exam Hub</span>
+        <span className="text-body-s text-ink-muted">
+          Your countdown, the Cambridge syllabus, what happens on the day, the rules and a checklist.
         </span>
       </span>
       <ChevronRight size={18} className="shrink-0 text-ink-subtle" aria-hidden="true" />

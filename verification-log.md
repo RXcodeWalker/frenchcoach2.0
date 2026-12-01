@@ -5034,3 +5034,11 @@ property-free event in both places. Synthetic signals only, as before; no real p
 evidence is still the synthetic-signal tests logged above. No real phone recording has been analysed, so the pitch, alignment
 and "rough alignment" cut-offs (`VOICE_DSP_CONFIG`, all UNVALIDATED) meet real voices for the first time in production.
 Rollback: set it back to `coming-soon`.
+
+## 2026-12-01 — Exam Hub page (`/exam/hub`)
+
+Content in `src/features/examHub/hubContent.ts` was checked against the Cambridge IGCSE French 0520 syllabi (2025–2027 v2 and
+2028–2030) and the Paper 3 Teacher/Examiner Notes; each item carries its page citation. Not verified: no Cambridge-published
+exam dates or candidate-ID rules are included. Tests: `hubContent.test.ts` (cycle logic, paper marks sum, Paper 3 numbers equal
+`rubric.ts`, sourced items, stable checklist ids) and `ExamHub.test.tsx` (countdown, cycle, explorer, rules, checklist).
+The full suite passes except `feedbackContractFixtures`, which needs the `backend/` clone (absent in this environment).

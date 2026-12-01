@@ -151,6 +151,8 @@ export const STORAGE_KEYS = {
   fluencyDrills:                 'frenchCoach_fluencyDrills',
   // ── Exam guide: opened once (auto-opens before the first Exam Sim until then) ───
   examGuideSeen:                 'frenchCoach_examGuideSeen',
+  // ── Exam Hub (/exam/hub): the learner's own ticks on its checklist (ids only, local only, per account) ──
+  examHubChecklist:              'frenchCoach_examHubChecklist',
   // ── Learner model (docs/systems/learner-model.md): per-skill decayed Beta stats.
   //    Account-scoped slice of AppState; synced only as learner_state `skill_model`.
   learnerModel:                  'frenchCoach_learnerModel',

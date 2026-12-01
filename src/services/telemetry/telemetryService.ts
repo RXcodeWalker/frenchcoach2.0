@@ -425,6 +425,12 @@ interface ExamGuideQuizDoneProps {
   total: number;
 }
 
+interface ExamHubOpenedProps {
+  /** The Exam Hub (`/exam/hub`). Whether the learner has an exam date, and which syllabus cycle the page showed. */
+  has_date: boolean;
+  cycle: '2025-2027' | '2028-2030';
+}
+
 interface LabFocusWordUsedProps {
   /** The first drill result for this focus word. */
   verdict: 'clear' | 'almost' | 'tryAgain' | 'unknown';
@@ -660,6 +666,7 @@ export type TelemetryEvent =
   | { name: 'role_play_drill_started'; props: RolePlayDrillStartedProps }
   | { name: 'exam_guide_opened';       props: NoProps }
   | { name: 'exam_guide_quiz_done';    props: ExamGuideQuizDoneProps }
+  | { name: 'exam_hub_opened';         props: ExamHubOpenedProps }
   | { name: 'guest_limit_hit';         props: NoProps }
   | { name: 'quota_hit';               props: QuotaHitProps }
   | { name: 'auth_required_shown';     props: SurfaceProps }
@@ -765,6 +772,7 @@ const DECLARED_PROPS = {
   role_play_drill_started: ['guided', 'entry', 'entry_area'],
   exam_guide_opened: [],
   exam_guide_quiz_done: ['correct', 'total'],
+  exam_hub_opened: ['has_date', 'cycle'],
   guest_limit_hit: [],
   quota_hit: ['feature', 'code'],
   auth_required_shown: ['surface'],

@@ -27,6 +27,7 @@ export const MonthlyCheckScreen = lazyScreen(() => import('../screens/MonthlyChe
 export const ExamMode = lazyScreen(() => import('../screens/ExamMode'), 'ExamMode');
 export const RolePlayDrill = lazyScreen(() => import('../screens/rolePlayDrill/RolePlayDrill'), 'RolePlayDrill');
 export const ExamGuide = lazyScreen(() => import('../screens/examGuide/ExamGuide'), 'ExamGuide');
+export const ExamHub = lazyScreen(() => import('../screens/examHub/ExamHub'), 'ExamHub');
 export const Explore = lazyScreen(() => import('../screens/Explore'), 'Explore');
 export const Progress = lazyScreen(() => import('../screens/Progress'), 'Progress');
 export const Profile = lazyScreen(() => import('../screens/Profile'), 'Profile');
@@ -140,6 +141,7 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/exam', [ExamMode]],
   ['/exam/role-play', [RolePlayDrill]],
   ['/exam/guide', [ExamGuide]],
+  ['/exam/hub', [ExamHub]],
   ['/explore', [Explore]],
   ['/progress', [Progress]],
   ['/profile', [Profile]],

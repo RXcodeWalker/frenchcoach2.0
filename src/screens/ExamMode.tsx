@@ -1116,6 +1116,7 @@ export function ExamMode() {
         onDismissNotice={() => setResumeDiscardedMessage(null)}
         onRolePlayDrill={() => navigate('/exam/role-play')}
         onGuide={() => navigate('/exam/guide')}
+        onHub={() => navigate('/exam/hub')}
         initialMode={examModeFromSearch(location.search)}
         lastExam={examSummary(getSessionHistory()).counted[0] ?? null}
         homework={homework ? { assignmentId: homework.id, title: homework.title, teacherName: homework.teacherName } : null}

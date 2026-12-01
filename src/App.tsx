@@ -74,6 +74,7 @@ import {
   FluencyDrill,
   RolePlayDrill,
   ExamGuide,
+  ExamHub,
   ScenarioArchitect,
   ScenarioArchitectSession,
   RoleplaySession,
@@ -508,6 +509,7 @@ function AppShell() {
           <Route path="/exam" element={<ExamMode />} />
           <Route path="/exam/role-play" element={<RolePlayDrill />} />
           <Route path="/exam/guide" element={<ExamGuide />} />
+          <Route path="/exam/hub" element={<ExamHub />} />
         </Route>
 
         {/* The goal survey is Design System v2 (light, violet), as is the placement check — not inside ExamLayout,
