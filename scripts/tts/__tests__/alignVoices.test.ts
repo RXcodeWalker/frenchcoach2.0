@@ -131,6 +131,16 @@ describe('alignVoices', () => {
     expect(formatSummary(summary).join('\n')).toMatch(/REJECTED/);
   });
 
+  it('an aligner exception (e.g. ffmpeg missing) is a FAILURE, not a quiet rejection', async () => {
+    const [pa] = await paths(A);
+    const net = fakeNetwork({ existing: [pa] });
+    const broken = async (jobs: AlignJob[]): Promise<AlignResult[]> => jobs.map((j) => ({ id: j.id, error: "exception: [Errno 2] No such file or directory: 'ffmpeg'" }));
+    const summary = await alignVoices([A], OPTIONS, ENV, deps(net.fetchFn as unknown as typeof fetch, broken));
+    expect(summary.failed).toHaveLength(1);
+    expect(summary.rejected).toHaveLength(0);
+    expect(net.uploads()).toHaveLength(0);
+  });
+
   it('refuses aligner output that fails validation (out of order, wrong count)', async () => {
     const [pa, pb] = await paths(A, B);
     const net = fakeNetwork({ existing: [pa, pb] });

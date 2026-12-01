@@ -1,5 +1,5 @@
 # The word aligner (align_words.py) — Shadow-along, docs/plans/shadow-along.md §4.
-# CPU-only torch: the runner has no GPU. ffmpeg (pre-installed on ubuntu-latest) decodes the MP3s.
+# CPU-only torch: the runner has no GPU. ffmpeg decodes the MP3s; the workflow apt-installs it (it is not on the runner image).
 # Pins are the versions the aligner was validated with; the model itself is pinned to a
 # commit in align_words.py. Bumping any of these means bumping ALIGNER_VERSION in alignVoices.ts.
 --extra-index-url https://download.pytorch.org/whl/cpu

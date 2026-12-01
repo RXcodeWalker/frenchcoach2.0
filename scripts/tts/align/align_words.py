@@ -218,6 +218,10 @@ def align_job(job, torch, processor, model):
 def main():
     with open(sys.argv[1], encoding="utf-8") as f:
         jobs = json.load(f)
+    try:
+        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        sys.exit("ffmpeg is required to decode the MP3s: %s" % exc)
     torch, processor, model = load_model()
     torch.set_num_threads(max(1, torch.get_num_threads()))
     for job in jobs:

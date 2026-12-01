@@ -296,6 +296,11 @@ export async function alignVoices(
         if (!item) continue;
         answered.add(result.id);
         if ('error' in result) {
+          // `exception: …` is the aligner breaking (missing tool, bad file), not a verdict on the audio.
+          if (result.error.startsWith('exception:')) {
+            summary.failed.push({ text: item.line.text, reason: result.error });
+            continue;
+          }
           summary.rejected.push({ text: item.line.text, reason: result.error });
           continue;
         }
@@ -384,6 +389,11 @@ async function main(): Promise<void> {
   if (options.dryRun) return;
   for (const line of formatSummary(summary)) console.log(line);
   if (summary.failed.length > 0 || summary.aborted) process.exit(1);
+  // Everything rejected means the aligner is not working at all, not that every line is bad.
+  if (summary.aligned === 0 && summary.rejected.length >= 20) {
+    console.error('Nothing was timed and every attempted line was rejected: the aligner is broken, not the audio.');
+    process.exit(1);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
