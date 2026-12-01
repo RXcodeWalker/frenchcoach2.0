@@ -90,6 +90,7 @@ export const ROUTES: RouteEntry[] = [
   { path: '/word-drop', kind: 'app', indexable: false },
   { path: '/dictee', kind: 'app', indexable: false },
   { path: '/verb-gym', kind: 'app', indexable: false },
+  { path: '/gender-detective', kind: 'app', indexable: false },
   { path: '/answer-builder', kind: 'app', indexable: false },
   { path: '/mastery', kind: 'app', indexable: false },
   { path: '/boss-battle', kind: 'app', indexable: false },

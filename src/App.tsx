@@ -80,6 +80,7 @@ import {
   RoleplaySession,
   WordDrop,
   Dictee,
+  GenderDetective,
   VerbGym,
   AnswerBuilder,
   QuestionDetective,
@@ -433,6 +434,11 @@ function AppShell() {
           <Route path="/dictee" element={
             <ComingSoonGate status={resolveFeatureStatus('dictee')} featureId="dictee" name="Dictée" description="Listen to French and type what you hear." fallbackRoute="/explore" fallbackLabel="Back to Explore">
               <Dictee />
+            </ComingSoonGate>
+          } />
+          <Route path="/gender-detective" element={
+            <ComingSoonGate status={resolveFeatureStatus('genderDetective')} featureId="genderDetective" name="Gender Detective" description="Learn the noun-ending clues to un or une, and the words that break them." fallbackRoute="/explore" fallbackLabel="Back to Explore">
+              <GenderDetective />
             </ComingSoonGate>
           } />
           <Route path="/verb-gym" element={

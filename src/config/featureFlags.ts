@@ -28,6 +28,8 @@ export const FEATURE_FLAGS = {
   wordDrop:          'live',
   // Dictée (listen and type): hand-written lines, recorded voice, deterministic marker, no AI. Rollback: 'coming-soon'.
   dictee:            'live',
+  // Gender Detective (noun-ending rules: call it, spot the rule-breaker, twin words): hand-written noun bank, rule-based engine, deterministic marking, no AI. Rollback: 'coming-soon'.
+  genderDetective:   'live',
   // Verb Gym (conjugation drills: type, say, hear): a rule-based engine written for this app, deterministic marker, no AI. Rollback: 'coming-soon'.
   verbGym:           'live',
   // Answer Builder (assemble an answer from parts, then say it): hand-written prompts, rule-based engine, counts structures and never a mark, no AI. Rollback: 'coming-soon'.

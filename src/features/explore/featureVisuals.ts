@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  AudioLines, Bot, Headphones, Building2, CalendarCheck, CalendarDays, Dices, Ear, Flame, Gift,
+  AudioLines, Bot, Fingerprint, Headphones, Building2, CalendarCheck, CalendarDays, Dices, Ear, Flame, Gift,
   Handshake, Map, Medal, Mountain, Newspaper, Palmtree, Puzzle, 
   Gauge, Dumbbell, Blocks, ScanSearch, ShoppingBag, Smile, Sparkles, Swords, Target, Timer, Users, Wrench, Zap,
   Briefcase, CloudRain, Plane, Shield, ShoppingBasket, Stethoscope, Ticket,
@@ -17,6 +17,7 @@ const ICONS: Record<string, LucideIcon> = {
   listening: Ear,
   dictee: Headphones,
   verb_gym: Dumbbell,
+  gender_detective: Fingerprint,
   answer_builder: Blocks,
   speaking: AudioLines,
   daily_news: Newspaper,

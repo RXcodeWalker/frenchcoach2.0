@@ -29,6 +29,8 @@ export const FEATURES: FeatureCard[] = [
   // no `needsConnection`: Type it and Hear it work offline once the app has loaded; Say it checks the connection itself
   { id: 'verb_gym', title: 'Verb Gym', description: 'Endless conjugation drills: type it, say it, or hear it and pick it', icon: '🏋️', category: 'Words & Grammar', color: '#10B981', locked: false, screen: 'verb-gym', badge: 'New' },
   // no `needsConnection`: building and Hear it work offline once the app has loaded; Say it checks the connection itself
+  // no `needsConnection`: every word is in the app and the marking is local
+  { id: 'gender_detective', title: 'Gender Detective', description: 'Noun-ending clues to un or une, and the words that break them', icon: '🔍', category: 'Words & Grammar', color: '#10B981', locked: false, screen: 'gender-detective', badge: 'New' },
   { id: 'answer_builder', title: 'Answer Builder', description: 'Build a developed answer from parts, then say it', icon: '🧱', category: 'Speak & Listen', color: '#F59E0B', locked: false, screen: 'answer-builder', badge: 'New' },
   { id: 'listening', title: 'Listening Mode', description: 'Train your ear with native audio', icon: '🎧', category: 'Speak & Listen', color: '#EC4899', locked: true, screen: 'listening-mode' },
   { id: 'accent', title: 'Accent Analyzer', description: 'AI-powered accent scoring', icon: '🎯', category: 'Speak & Listen', color: '#06B6D4', locked: false, screen: 'accent-analyzer', needsConnection: true },
