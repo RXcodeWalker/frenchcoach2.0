@@ -119,6 +119,11 @@ export const RolePlayRoute = lazyScreen(() => import('../screens/publicContent/r
 export const PrivacyPolicy = lazyScreen(() => import('../screens/PrivacyPolicy'), 'PrivacyPolicy');
 export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
 export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
+export const ToolsHub = lazyScreen(() => import('../screens/publicTools/ToolsHub'), 'ToolsHub');
+export const ToolNumbers = lazyScreen(() => import('../screens/publicTools/NumberTool'), 'NumberTool');
+export const ToolLiaison = lazyScreen(() => import('../screens/publicTools/LiaisonTool'), 'LiaisonTool');
+export const ToolGender = lazyScreen(() => import('../screens/publicTools/GenderTool'), 'GenderTool');
+export const ToolDates = lazyScreen(() => import('../screens/publicTools/DatesTool'), 'DatesTool');
 export const TermsOfService = lazyScreen(() => import('../screens/TermsOfService'), 'TermsOfService');
 
 type AnyScreen = Pick<LazyScreen<never>, 'preload'>;
@@ -191,6 +196,11 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/terms', [TermsOfService]],
   ['/igcse-french-speaking/marking', [MarkingGuide]],
   ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
+  ['/tools', [ToolsHub]],
+  ['/tools/numbers', [ToolNumbers]],
+  ['/tools/liaison', [ToolLiaison]],
+  ['/tools/gender', [ToolGender]],
+  ['/tools/dates', [ToolDates]],
   ['/login', [Auth]],
   ['/auth/callback', [AuthCallback]],
   ['/reset-password', [ResetPassword]],

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ROUTES, type RouteEntry } from '../../src/config/routes';
 import { getPageSeo } from '../../src/config/publicContentSeo';
 import { publicContentElement } from '../../src/screens/publicContent/registry';
+import { publicToolsElement } from '../../src/screens/publicTools/registry';
 import { SITE_URL } from '../../src/config/site';
 import { Landing } from '../../src/screens/Landing';
 import { IgcseFrenchSpeaking } from '../../src/screens/IgcseFrenchSpeaking';
@@ -99,7 +100,8 @@ function buildHead(route: RouteEntry, template: string): string {
 function buildBody(route: RouteEntry, html: string): string {
   // The public SEO content (topic and role-play pages) is enumerated from
   // src/data/seo; every other public page is in the table above.
-  const element = PUBLIC_PAGE_COMPONENTS[route.path]?.() ?? publicContentElement(route.path);
+  const element =
+    PUBLIC_PAGE_COMPONENTS[route.path]?.() ?? publicContentElement(route.path) ?? publicToolsElement(route.path);
   if (!element) {
     // App route: keep the empty #root shell, client hydrates and decides
     // (auth gate / dashboard / onboarding) — nothing to prerender.

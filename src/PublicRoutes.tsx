@@ -10,6 +10,11 @@ import {
   RolePlayRoute,
   MarkingGuide,
   CommonMistakes,
+  ToolsHub,
+  ToolNumbers,
+  ToolLiaison,
+  ToolGender,
+  ToolDates,
   Story,
   PrivacyPolicy,
   TermsOfService,
@@ -40,6 +45,11 @@ export function PublicRoutes() {
       <Route path="/igcse-french-speaking/role-play/:slug" element={<RolePlayRoute />} />
       <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
       <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+      <Route path="/tools" element={<ToolsHub />} />
+      <Route path="/tools/numbers" element={<ToolNumbers />} />
+      <Route path="/tools/liaison" element={<ToolLiaison />} />
+      <Route path="/tools/gender" element={<ToolGender />} />
+      <Route path="/tools/dates" element={<ToolDates />} />
       <Route path="/story" element={<Story />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
