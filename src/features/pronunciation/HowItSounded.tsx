@@ -154,6 +154,8 @@ function MarkedSentence({
   const tokens = tokenizeSentence(text);
   const marks = new Map<number, { start: number; end: number; feature: number }[]>();
   features.forEach((f, fi) => {
+    // A liaison is drawn as an arc between its two words, not as underlined letters.
+    if (f.family === 'liaison') return;
     for (const h of f.highlights) {
       const list = marks.get(h.tokenIndex) ?? [];
       list.push({ start: h.start, end: h.end, feature: fi });
