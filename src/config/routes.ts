@@ -1,4 +1,5 @@
 import { PUBLIC_CONTENT_HUB_PATHS, PUBLIC_CONTENT_PAGE_PATHS } from '../data/seo/paths';
+import { REFERENCE_GENERATED_PATHS, REFERENCE_PUBLIC_PATHS } from '../data/seo/referencePaths';
 
 export type RouteKind = 'public' | 'app' | 'dynamic' | 'unregistered' | 'dev-only' | 'generated';
 
@@ -33,6 +34,8 @@ export const ROUTES: RouteEntry[] = [
   { path: '/french-roleplay-practice', kind: 'public', indexable: true },
   ...PUBLIC_CONTENT_HUB_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
   ...PUBLIC_CONTENT_PAGE_PATHS.map((path): RouteEntry => ({ path, kind: 'generated', indexable: true })),
+  ...REFERENCE_PUBLIC_PATHS.map((path): RouteEntry => ({ path, kind: 'public', indexable: true })),
+  ...REFERENCE_GENERATED_PATHS.map((path): RouteEntry => ({ path, kind: 'generated', indexable: true })),
   { path: '/story', kind: 'public', indexable: true },
   { path: '/privacy', kind: 'public', indexable: false },
   { path: '/terms', kind: 'public', indexable: false },
@@ -111,6 +114,7 @@ export const ROUTES: RouteEntry[] = [
   { path: '/debug/junior-playtest', kind: 'dev-only', indexable: false },
   { path: '/debug/feedback', kind: 'dev-only', indexable: false },
   { path: '/debug/exam-report', kind: 'dev-only', indexable: false },
+  { path: '/debug/live-examiner', kind: 'dev-only', indexable: false },
   { path: '/admin', kind: 'app', indexable: false },
   { path: '/admin/questions', kind: 'app', indexable: false },
   { path: '/admin/questions/new', kind: 'app', indexable: false },

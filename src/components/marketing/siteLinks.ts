@@ -1,9 +1,18 @@
 import {
+  CONJUGATE_HUB_PATH,
+  CULTURE_HUB_PATH,
+  GRAMMAR_HUB_PATH,
+  IDIOMS_HUB_PATH,
   IGCSE_PATH,
+  LISTENING_HUB_PATH,
   MARKING_PATH,
   MISTAKES_PATH,
+  PRONUNCIATION_HUB_PATH,
+  READING_HUB_PATH,
   ROLEPLAY_HUB_PATH,
+  TOOLS_HUB_PATH,
   TOPICS_HUB_PATH,
+  WORDS_HUB_PATH,
 } from '../../data/seo/pathConstants';
 
 /**
@@ -47,6 +56,19 @@ export const SITE_LINK_GROUPS: readonly SiteLinkGroup[] = [
       { label: 'French roleplay practice', href: '/french-roleplay-practice', hint: 'Everyday situations to talk your way through.' },
     ],
   },
+];
+
+/** Reference & Library hubs, shown on the landing page and in the shared public footer. */
+export const SITE_REFERENCE_LINKS: readonly SiteLink[] = [
+  { label: 'Grammar Academy', href: GRAMMAR_HUB_PATH, hint: '60 French grammar points with audio and drills.' },
+  { label: 'Vocabulary Atlas', href: WORDS_HUB_PATH, hint: '16 everyday topics with gender, IPA, and audio.' },
+  { label: 'Verb Conjugator', href: CONJUGATE_HUB_PATH, hint: 'Essential verbs across key tenses with audio.' },
+  { label: 'Idioms & Slang', href: IDIOMS_HUB_PATH, hint: 'Classic idioms, slang, and verlan with origin notes.' },
+  { label: 'French Culture Hub', href: CULTURE_HUB_PATH, hint: 'Food, festivals, regions, school life, and Francophonie.' },
+  { label: 'Listening Library', href: LISTENING_HUB_PATH, hint: 'Graded A1–B1 French dialogues and audio stories.' },
+  { label: 'Reading Room', href: READING_HUB_PATH, hint: 'Graded passages with tap-a-word dictionary lookup.' },
+  { label: 'Pronunciation Guide', href: PRONUNCIATION_HUB_PATH, hint: 'IPA sounds, articulation diagrams, and minimal pairs.' },
+  { label: 'Free French Tools', href: TOOLS_HUB_PATH, hint: 'Number, date/time, liaison, and gender tools.' },
 ];
 
 /** The footer's last column: the project itself and the account. */

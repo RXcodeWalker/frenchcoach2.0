@@ -10,6 +10,27 @@ import {
   RolePlayRoute,
   MarkingGuide,
   CommonMistakes,
+  GrammarHub,
+  GrammarPointRoute,
+  WordsHub,
+  WordTopicRoute,
+  ConjugateHub,
+  ConjugateRoute,
+  IdiomsHub,
+  IdiomRoute,
+  CultureHub,
+  CultureRoute,
+  ListeningHub,
+  ListeningRoute,
+  ReadingHub,
+  ReadingRoute,
+  PronunciationHub,
+  PronunciationRoute,
+  ToolsHub,
+  NumberConverterScreen,
+  LiaisonCheckerScreen,
+  GenderGuesserScreen,
+  DateTimeSpeakerScreen,
   Story,
   PrivacyPolicy,
   TermsOfService,
@@ -40,6 +61,27 @@ export function PublicRoutes() {
       <Route path="/igcse-french-speaking/role-play/:slug" element={<RolePlayRoute />} />
       <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
       <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+      <Route path="/grammar" element={<GrammarHub />} />
+      <Route path="/grammar/:point" element={<GrammarPointRoute />} />
+      <Route path="/words" element={<WordsHub />} />
+      <Route path="/words/:topic" element={<WordTopicRoute />} />
+      <Route path="/conjugate" element={<ConjugateHub />} />
+      <Route path="/conjugate/:verb" element={<ConjugateRoute />} />
+      <Route path="/idioms" element={<IdiomsHub />} />
+      <Route path="/idioms/:slug" element={<IdiomRoute />} />
+      <Route path="/culture" element={<CultureHub />} />
+      <Route path="/culture/:slug" element={<CultureRoute />} />
+      <Route path="/listening" element={<ListeningHub />} />
+      <Route path="/listening/:slug" element={<ListeningRoute />} />
+      <Route path="/reading" element={<ReadingHub />} />
+      <Route path="/reading/:slug" element={<ReadingRoute />} />
+      <Route path="/pronunciation" element={<PronunciationHub />} />
+      <Route path="/pronunciation/:sound" element={<PronunciationRoute />} />
+      <Route path="/tools" element={<ToolsHub />} />
+      <Route path="/tools/number-converter" element={<NumberConverterScreen />} />
+      <Route path="/tools/liaison-checker" element={<LiaisonCheckerScreen />} />
+      <Route path="/tools/gender-guesser" element={<GenderGuesserScreen />} />
+      <Route path="/tools/date-time-speaker" element={<DateTimeSpeakerScreen />} />
       <Route path="/story" element={<Story />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />

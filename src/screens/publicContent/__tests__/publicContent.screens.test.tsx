@@ -31,7 +31,7 @@ describe('public content pages (static prerender output)', () => {
     for (const p of ALL_PATHS) expect(publicContentElement(p), p).toBeDefined();
     expect(publicContentElement('/igcse-french-speaking/topics/no-such-topic')).toBeUndefined();
     expect(publicContentElement('/igcse-french-speaking')).toBeUndefined();
-    const generated = ROUTES.filter((r) => r.kind === 'generated').map((r) => r.path);
+    const generated = ROUTES.filter((r) => r.kind === 'generated' && r.path.startsWith('/igcse-french-speaking/')).map((r) => r.path);
     expect(generated.sort()).toEqual([...PUBLIC_CONTENT_PAGE_PATHS].sort());
   });
 

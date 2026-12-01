@@ -15,6 +15,7 @@ import {
  * from the content, so import from here only where those are needed.
  */
 export * from './pathConstants';
+export * from './referencePaths';
 
 /** The hub pages and the two guide pages: real `<Route>`s with literal paths. */
 export const PUBLIC_CONTENT_HUB_PATHS: readonly string[] = [

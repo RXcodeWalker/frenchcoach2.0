@@ -55,8 +55,8 @@ describe('indexable routes vs their SEO heads (static pages and public content)'
     }
   });
 
-  it('every public-content page declares a BreadcrumbList whose last item is the page itself', () => {
-    for (const route of indexable.filter((r) => r.path.startsWith('/igcse-french-speaking/'))) {
+  it('every public-content and reference page declares a BreadcrumbList whose last item is the page itself', () => {
+    for (const route of indexable.filter((r) => r.path !== '/')) {
       const crumbs = getPageSeo(route.path)!.jsonLd?.find((b) => b['@type'] === 'BreadcrumbList') as
         | { itemListElement: { item: string }[] }
         | undefined;

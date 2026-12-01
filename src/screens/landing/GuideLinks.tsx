@@ -1,4 +1,4 @@
-import { SITE_LINK_GROUPS } from '../../components/marketing/siteLinks';
+import { SITE_LINK_GROUPS, SITE_REFERENCE_LINKS } from '../../components/marketing/siteLinks';
 
 // The landing page's index of everything else on the site, grouped by what the
 // visitor wants to do. Rendered inside the "The exam" section; reads the same
@@ -28,6 +28,21 @@ export function GuideLinks() {
             </ul>
           </div>
         ))}
+      </div>
+      <div className="mt-10 pt-8 border-t mk-hairline">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-4" style={{ color: 'var(--mk-accent)' }}>
+          Reference &amp; Library
+        </p>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {SITE_REFERENCE_LINKS.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="mk-focus block rounded-xl border mk-hairline p-4" style={{ background: 'var(--mk-surface)' }}>
+                <span className="block text-base font-semibold mk-link">{link.label}</span>
+                <span className="block text-sm mt-1" style={{ color: 'var(--mk-ink-muted)' }}>{link.hint}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

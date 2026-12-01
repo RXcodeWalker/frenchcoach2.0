@@ -91,6 +91,10 @@ export const FeedbackPreview = import.meta.env.DEV
   : () => null;
 export const ExamReportPreview = import.meta.env.DEV
   ? lazyScreen(() => import('../screens/ExamReportPreview'), 'ExamReportPreview')
+
+  : () => null;
+export const LiveExaminerLab = import.meta.env.DEV
+  ? lazyScreen(() => import('../screens/LiveExaminerLab'), 'LiveExaminerLab')
   : () => null;
 
 // ── Admin (admin accounts only — never preloaded for anyone else) ───────────
@@ -115,12 +119,35 @@ export const Story = lazyScreen(() => import('../screens/Story'), 'Story');
 // Public SEO content (docs/systems/public-seo-pages.md): the two hubs and the parameterised topic / role-play pages.
 export const TopicsHub = lazyScreen(() => import('../screens/publicContent/TopicsHub'), 'TopicsHub');
 export const RolePlayHub = lazyScreen(() => import('../screens/publicContent/RolePlayHub'), 'RolePlayHub');
+export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
+export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
 export const TopicRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'TopicRoute');
 export const RolePlayRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'RolePlayRoute');
 export const PrivacyPolicy = lazyScreen(() => import('../screens/PrivacyPolicy'), 'PrivacyPolicy');
-export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
-export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
 export const TermsOfService = lazyScreen(() => import('../screens/TermsOfService'), 'TermsOfService');
+
+// Reference & Library public SEO pages
+export const GrammarHub = lazyScreen(() => import('../screens/reference/grammar'), 'HubScreen');
+export const GrammarPointRoute = lazyScreen(() => import('../screens/reference/grammar'), 'LeafRouteScreen');
+export const WordsHub = lazyScreen(() => import('../screens/reference/words'), 'HubScreen');
+export const WordTopicRoute = lazyScreen(() => import('../screens/reference/words'), 'LeafRouteScreen');
+export const ConjugateHub = lazyScreen(() => import('../screens/reference/conjugate'), 'HubScreen');
+export const ConjugateRoute = lazyScreen(() => import('../screens/reference/conjugate'), 'LeafRouteScreen');
+export const IdiomsHub = lazyScreen(() => import('../screens/reference/idioms'), 'HubScreen');
+export const IdiomRoute = lazyScreen(() => import('../screens/reference/idioms'), 'LeafRouteScreen');
+export const CultureHub = lazyScreen(() => import('../screens/reference/culture'), 'HubScreen');
+export const CultureRoute = lazyScreen(() => import('../screens/reference/culture'), 'LeafRouteScreen');
+export const ListeningHub = lazyScreen(() => import('../screens/reference/listening'), 'HubScreen');
+export const ListeningRoute = lazyScreen(() => import('../screens/reference/listening'), 'LeafRouteScreen');
+export const ReadingHub = lazyScreen(() => import('../screens/reference/reading'), 'HubScreen');
+export const ReadingRoute = lazyScreen(() => import('../screens/reference/reading'), 'LeafRouteScreen');
+export const PronunciationHub = lazyScreen(() => import('../screens/reference/pronunciation'), 'HubScreen');
+export const PronunciationRoute = lazyScreen(() => import('../screens/reference/pronunciation'), 'LeafRouteScreen');
+export const ToolsHub = lazyScreen(() => import('../screens/reference/tools'), 'HubScreen');
+export const NumberConverterScreen = lazyScreen(() => import('../screens/reference/tools'), 'NumberConverterScreen');
+export const LiaisonCheckerScreen = lazyScreen(() => import('../screens/reference/tools'), 'LiaisonCheckerScreen');
+export const GenderGuesserScreen = lazyScreen(() => import('../screens/reference/tools'), 'GenderGuesserScreen');
+export const DateTimeSpeakerScreen = lazyScreen(() => import('../screens/reference/tools'), 'DateTimeSpeakerScreen');
 
 type AnyScreen = Pick<LazyScreen<never>, 'preload'>;
 
@@ -188,11 +215,32 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/igcse-french-speaking/topics/:slug', [TopicRoute]],
   ['/igcse-french-speaking/role-play', [RolePlayHub]],
   ['/igcse-french-speaking/role-play/:slug', [RolePlayRoute]],
+  ['/igcse-french-speaking/marking', [MarkingGuide]],
+  ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
+  ['/grammar', [GrammarHub]],
+  ['/grammar/:point', [GrammarPointRoute]],
+  ['/words', [WordsHub]],
+  ['/words/:topic', [WordTopicRoute]],
+  ['/conjugate', [ConjugateHub]],
+  ['/conjugate/:verb', [ConjugateRoute]],
+  ['/idioms', [IdiomsHub]],
+  ['/idioms/:slug', [IdiomRoute]],
+  ['/culture', [CultureHub]],
+  ['/culture/:slug', [CultureRoute]],
+  ['/listening', [ListeningHub]],
+  ['/listening/:slug', [ListeningRoute]],
+  ['/reading', [ReadingHub]],
+  ['/reading/:slug', [ReadingRoute]],
+  ['/pronunciation', [PronunciationHub]],
+  ['/pronunciation/:sound', [PronunciationRoute]],
+  ['/tools', [ToolsHub]],
+  ['/tools/number-converter', [NumberConverterScreen]],
+  ['/tools/liaison-checker', [LiaisonCheckerScreen]],
+  ['/tools/gender-guesser', [GenderGuesserScreen]],
+  ['/tools/date-time-speaker', [DateTimeSpeakerScreen]],
   ['/story', [Story]],
   ['/privacy', [PrivacyPolicy]],
   ['/terms', [TermsOfService]],
-  ['/igcse-french-speaking/marking', [MarkingGuide]],
-  ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
   ['/login', [Auth]],
   ['/auth/callback', [AuthCallback]],
   ['/reset-password', [ResetPassword]],

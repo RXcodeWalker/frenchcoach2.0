@@ -13,6 +13,7 @@
 import { ConsentRequiredError } from '../../lib/consentRequired';
 import { suspectTranscription } from '../../domain/transcription/suspectTranscription';
 import { spellOutNumbers } from '../../domain/transcription/spokenNumbers';
+import { repairFixedPhrases } from '../../domain/transcription/fixedPhrases';
 import { tidyAnswer } from '../../domain/transcription/tidyAnswer';
 import { ApiHttpError, transcribeAudio, type TranscribeAudioResult } from '../../services/api/apiClient';
 
@@ -62,7 +63,7 @@ export function buildTranscriptionPrompt(questionText: string, earlierAnswers: r
 }
 
 function liveCaptionsOnly(liveText: string, fallbackReason: TranscriptionFallbackReason): AnswerTranscription {
-  return { primaryText: tidyAnswer(spellOutNumbers(liveText)), secondaryText: '', source: 'live-captions', fallbackReason };
+  return { primaryText: tidyAnswer(repairFixedPhrases(spellOutNumbers(liveText))), secondaryText: '', source: 'live-captions', fallbackReason };
 }
 
 function reasonFor(err: unknown): TranscriptionFallbackReason {
@@ -104,7 +105,7 @@ export async function transcribeLearnAnswer({
   const text = result.text.trim();
   if (!text || suspectTranscription(text, result.segments, prompt, { screenSilencePhrases: true })) return liveCaptionsOnly(liveText, 'asr-rejected');
   // Numbers as words in both readings, so « 1er » / « premier » is never a question to confirm.
-  return { primaryText: tidyAnswer(spellOutNumbers(text)), secondaryText: tidyAnswer(spellOutNumbers(liveText)), source: 'whisper', fallbackReason: null };
+  return { primaryText: tidyAnswer(repairFixedPhrases(spellOutNumbers(text))), secondaryText: tidyAnswer(repairFixedPhrases(spellOutNumbers(liveText))), source: 'whisper', fallbackReason: null };
 }
 
 export type WordRetakeResult = { ok: true; text: string } | { ok: false; reason: TranscriptionFallbackReason };
@@ -132,5 +133,5 @@ export async function transcribeLearnWord({
   if (result.source === 'transcription-unavailable') return { ok: false, reason: 'asr-failed' };
   const text = result.text.trim().replace(/[.!?…]+$/u, '').trim();
   if (!text || suspectTranscription(text, result.segments, prompt, { screenSilencePhrases: true })) return { ok: false, reason: 'asr-rejected' };
-  return { ok: true, text: spellOutNumbers(text) };
+  return { ok: true, text: repairFixedPhrases(spellOutNumbers(text)) };
 }

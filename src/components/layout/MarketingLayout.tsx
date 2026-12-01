@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Seo } from '../SEO';
 import type { PageSeo } from '../../config/seo';
 import { SiteHeader } from '../marketing/SiteHeader';
-import { SITE_ABOUT_LINKS, SITE_LINK_GROUPS } from '../marketing/siteLinks';
+import { SITE_ABOUT_LINKS, SITE_LINK_GROUPS, SITE_REFERENCE_LINKS } from '../marketing/siteLinks';
 
 const FOOTER_LINK = 'mk-link mk-focus text-sm min-h-[44px] inline-flex items-center rounded';
 
@@ -64,6 +64,18 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
               French Coach
             </p>
             {SITE_ABOUT_LINKS.map((link) => (
+              <a key={link.href} href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pb-10 pt-6 border-t mk-hairline">
+          <nav aria-label="Reference and Library" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wide mr-2" style={{ color: 'var(--mk-ink-faint)' }}>
+              Reference &amp; Library
+            </p>
+            {SITE_REFERENCE_LINKS.map((link) => (
               <a key={link.href} href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
                 {link.label}
               </a>

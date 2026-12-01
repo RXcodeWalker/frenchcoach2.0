@@ -13,3 +13,14 @@ export const MISTAKES_PATH = `${IGCSE_PATH}/common-mistakes`;
 
 export const topicPath = (slug: string): string => `${TOPICS_HUB_PATH}/${slug}`;
 export const rolePlayPath = (slug: string): string => `${ROLEPLAY_HUB_PATH}/${slug}`;
+
+/** Reference & Library public SEO hubs (kept free of data imports). */
+export const GRAMMAR_HUB_PATH = '/grammar';
+export const WORDS_HUB_PATH = '/words';
+export const CONJUGATE_HUB_PATH = '/conjugate';
+export const IDIOMS_HUB_PATH = '/idioms';
+export const CULTURE_HUB_PATH = '/culture';
+export const LISTENING_HUB_PATH = '/listening';
+export const READING_HUB_PATH = '/reading';
+export const PRONUNCIATION_HUB_PATH = '/pronunciation';
+export const TOOLS_HUB_PATH = '/tools';

@@ -90,9 +90,23 @@ describe('route parity: src/config/routes.ts vs src/App.tsx', () => {
   });
 
   it("'generated' routes are public pages: indexable, never dynamic or app", () => {
+    const allowedPrefixes = [
+      '/igcse-french-speaking/',
+      '/grammar/',
+      '/words/',
+      '/conjugate/',
+      '/idioms/',
+      '/culture/',
+      '/listening/',
+      '/reading/',
+      '/pronunciation/',
+    ];
     for (const route of ROUTES.filter((r) => r.kind === 'generated')) {
       expect(route.indexable, route.path).toBe(true);
-      expect(route.path.startsWith('/igcse-french-speaking/'), route.path).toBe(true);
+      expect(
+        allowedPrefixes.some((prefix) => route.path.startsWith(prefix)),
+        route.path,
+      ).toBe(true);
     }
   });
 
