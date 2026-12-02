@@ -26,44 +26,51 @@ export const UNSOURCED = [
   {
     id: 'lb2020-last-session',
     statement: 'The LB2020 guide governs every session up to and including November 2028.',
-    classification: 'inferred',
+    classification: 'secondary',
     evidence: [
-      'The IB "Language B updates" page (last updated 02 April 2026) gives the new course\'s first assessment as May 2029. It does not say whether November 2028 is the last LB2020 session or how resits across the change are handled.',
+      'The IB "Language B updates" page (02 April 2026) gives the new course\'s first assessment as May 2029 but names no last session for the old one.',
+      'Gemini Deep Research report (2026-12-02): third-party trackers (myibsource.com, revisiondojo.com) name November 2028 as the last sitting; the IB "Retaking examinations" page (ibo.org, 19 February 2026) is reported to say a candidate retaking after a curriculum change follows the new curriculum. Neither IB page was readable from this environment.',
     ],
-    resolvedBy: 'The IB "Language B updates" page or the revised guide\'s transition note.',
+    resolvedBy: 'The IB "Retaking examinations" page or DP Assessment procedures, read directly.',
   },
   {
     id: 'paper2-reading-format',
-    statement: 'The reading section\'s item formats, and whether HL reading includes a literary text, are not known.',
-    classification: 'unsupported',
+    statement:
+      'French B reading item formats and whether HL reading always includes a literary text are not confirmed for French B.',
+    classification: 'secondary',
     evidence: [
-      'Guide pp.29–32 give only the reading section\'s time (1 h), marks (40) and three written texts, marked with markschemes. The owner-supplied May 2025 papers are listening only.',
+      'Guide pp.29–32 give only the reading section\'s time (1 h), marks (40) and three written texts, marked with markschemes.',
+      'Gemini Deep Research report (2026-12-02), citing the IB Instructions for examiners 2026 (Language B, all languages; not readable here): reading items include short answers, true/false with a justification quoted from the text, word/phrase referencing, sentence completion, choosing true statements and multiple choice. A May 2024 English B HL subject report (third-party mirror) mentions a literary Text C.',
     ],
-    resolvedBy: 'A French B Paper 2 reading comprehension paper and its markscheme (SL and HL).',
-  },
-
-  {
-    id: 'paper1-word-range-enforcement',
-    statement:
-      'What happens to a Paper 1 response shorter or longer than the word range is not known (the guide states the range only).',
-    classification: 'unsupported',
-    evidence: ['Guide pp.29–31 and 36 state the ranges (250–400 SL, 450–600 HL) and nothing about penalties.'],
-    resolvedBy: 'A Paper 1 markscheme or a French B subject report.',
+    resolvedBy: 'A French B Paper 2 reading paper and markscheme (SL and HL), or the Instructions for examiners read directly.',
   },
   {
-    id: 'grade-boundaries',
+    id: 'examiner-instructions-2026',
     statement:
-      'How component marks become an IB grade (1–7). Boundaries are set for each examination session and are not in the guide.',
-    classification: 'unsupported',
-    evidence: ['The guide gives component weights (pp.29–30) but no grade boundaries.'],
-    resolvedBy: 'The IB grade boundaries document for the specific session (programme resource centre).',
+      'Rules the IB gives Language B examiners beyond the guide (word limits, oral notes, Paper 2 marking), as quoted by a secondary report.',
+    classification: 'secondary',
+    evidence: [
+      'Gemini Deep Research report (2026-12-02) quoting the IB Instructions for examiners 2026, Language B section (ibpublishing.ibo.org, EX_instructions_2026_e part 9; returned 403 here). Not verified.',
+    ],
+    resolvedBy: 'The owner saves that ibpublishing.ibo.org page as PDF; quotes then move to doc(...) citations.',
+  },
+  {
+    id: 'final-mark-formula',
+    statement:
+      'The 0–100 "FINAL" scale in the grade-boundary tables is each component\'s mark as a share of its maximum, times its weight (25/25/25/25), summed and rounded.',
+    classification: 'inferred',
+    evidence: [
+      'The coordinator tables give FINAL boundaries out of 100 and the guide gives weights of 25% per component (pp.29–30); the exact rounding is not stated anywhere read.',
+    ],
+    resolvedBy: 'DP Assessment procedures (how the final mark is calculated).',
   },
   {
     id: 'lb2020-latest-update',
-    statement: 'The May 2019 update is the latest version of the LB2020 guide.',
-    classification: 'inferred',
+    statement: 'The August 2021 update is the latest version of the LB2020 guide.',
+    classification: 'secondary',
     evidence: [
-      'The copy transcribed here reads "Published February 2018 / Updated May 2019"; no later update was found by search (2026-12-02).',
+      'A school-hosted copy of the guide (miinaharma.ee, PDF created July 2021) reads "Published February 2018 / Updated May 2019, August 2021"; it is the copy transcribed here.',
+      'Gemini Deep Research report (2026-12-02): the IB Instructions for examiners 2026 cite "published February 2018, updated August 2021". Not verified (403).',
     ],
     resolvedBy: 'The Language B subject page on the IB programme resource centre (resources.ibo.org).',
   },

@@ -8,7 +8,7 @@
  */
 
 import type { Level } from './course';
-import { guide, type SourceRef } from './sources';
+import { guide, unsourced, type SourceRef } from './sources';
 
 export type CriterionId = 'A' | 'B' | 'C' | 'B1' | 'B2';
 
@@ -599,3 +599,32 @@ export function bandForMark(criterion: Criterion, mark: number): Markband | null
   if (!Number.isInteger(mark)) return null;
   return criterion.bands.find((band) => mark >= band.min && mark <= band.max) ?? null;
 }
+
+/**
+ * Notes the IB gives Language B examiners beyond the guide, as REPORTED by a secondary source
+ * (Gemini Deep Research quoting the IB Instructions for examiners 2026, which could not be opened
+ * here). Unverified: an AI marker may use them as hints, never as a rule that moves a mark, until
+ * they are confirmed and re-cited (`examiner-instructions-2026`). Spec `ibdp §8`.
+ */
+export const REPORTED_EXAMINER_NOTES = {
+  paper1WordLimit:
+    'No mark penalty for writing outside the word range; a response well below the minimum is unlikely to fulfil the task and so likely to score low (reported quote: "There are no mark penalties for work falling outside the word limit").',
+  paper1TextType:
+    'A response that does not use an appropriate text type from those listed, or its conventions, cannot earn the marks for text type and conventions (paper-specific marking notes).',
+  paper1NotPerfection: 'Criterion A does not expect linguistic perfection.',
+  oralBookReview:
+    'HL: a presentation that treats the work generically or as a "book review" instead of engaging with the extract is capped at 2 out of 6 for criterion B1.',
+  oralIdiomatic: '"Idiomatic expressions" is read broadly as natural flow of language, not memorised idioms.',
+  oralNoPenalty: [
+    'Departing from the suggested order of the SL presentation is not penalised.',
+    'Regional or national varieties of the language are not penalised.',
+    'No literary criticism (Group 1 style analysis) is expected.',
+  ],
+  paper2: [
+    'Answers taken from outside the lines or paragraph a question points to earn no mark.',
+    'True/false items need both the judgement and a justification quoted from the text; a paraphrase is not accepted.',
+    'Sentence completions must connect grammatically with the stem.',
+    'Two answers in one option box earn nothing unless both are correct; two ticks in one matching row earn nothing.',
+  ],
+  source: unsourced('examiner-instructions-2026'),
+} as const;

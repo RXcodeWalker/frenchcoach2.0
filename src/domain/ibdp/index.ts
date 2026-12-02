@@ -14,3 +14,4 @@ export * from './assessment';
 export * from './criteria';
 export * from './oralConduct';
 export * from './glossary';
+export * from './gradeBoundaries';

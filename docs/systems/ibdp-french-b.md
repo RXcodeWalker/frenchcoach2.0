@@ -8,7 +8,7 @@ and live — never renumber a section** (cite as `ibdp §N`).
 **Status (2026-12-02): foundation only.** The sourced data module `src/domain/ibdp/` is built and
 tested; no screen, route, prompt, backend endpoint or content bank exists yet. Every IB fact below
 comes from the IB *Language B guide* (first assessment 2020, published February 2018, updated May
-2019) by printed page, from another IB document listed in `IB_DOCUMENTS` (`sources.ts`) by PDF page,
+2019 and August 2021) by printed page, from another IB document listed in `IB_DOCUMENTS` (`sources.ts`) by PDF page,
 or is listed in `src/domain/ibdp/unsourced.ts` with what would resolve it.
 The code is authoritative for values; this page explains them and sets the rules.
 
@@ -165,7 +165,9 @@ Total 12–15 minutes; moderators stop listening after 15. Rules a simulator mus
 1. **Preparation:** up to **10 bullet-point notes**, reference only, never read aloud; no other
    resources (pp.40, 44, 52 — `PREPARATION_RULES`). The presentation is the learner's own and
    spontaneous; pre-learned generic talks "will not score high marks" (p.44 —
-   `PRESENTATION_EXPECTATIONS`).
+   `PRESENTATION_EXPECTATIONS`). **SL must make clear links to francophone culture(s):** since the
+   August 2021 update, students who don't "will not score full marks for Criterion B1" (p.44). An SL
+   simulator should prompt for, and its feedback check, a concrete cultural link.
 2. **Examiner conduct** (`EXAMINER_CONDUCT`, `DISCUSSION_QUESTION_PURPOSES`): signal each change of
    part with a phrase; don't interrupt the presentation unless guidance is needed; **interrupt at
    four minutes**; ask open-ended questions that clarify, extend, invite interpretation and evaluation,
@@ -186,8 +188,20 @@ Total 12–15 minutes; moderators stop listening after 15. Rules a simulator mus
   whole marks only; upper/lower mark in a band by closeness to the band above/below; top bands "do
   not imply a faultless performance" (`MARKING_METHOD`, `BEST_FIT_RULES`, pp.27–28, 41–42). Any AI
   marker must follow these rules, per criterion, per level.
-- **No IB grade (1–7) is ever shown.** Grade boundaries are set per session and are not in the guide
-  (`grade-boundaries`). Show criterion marks against their maximum and the band descriptor they match.
+- **Grades only as a past-session range** (ADR 0019 amendment, 2026-12-02). Boundaries move every
+  session and timezone. `gradeBoundaries.ts` holds the IB coordinator tables for 11 French B sittings
+  (May 2024 SL; May 2025 SL and HL with all four components; November 2025 totals), read from
+  third-party mirrors. The only permitted display is `pastGradeRange`: "in past sessions (May 2024–Nov
+  2025, N sittings) this mark was a grade 5–6" — never "your grade" or "predicted grade", and only
+  for a mark that itself may be shown (next point). The 0–100 total is `finalMark` (each component a
+  quarter; formula inferred, `final-mark-formula`). Worth knowing: the oral's grade 7 began at 27/30
+  in every sitting with component tables; the papers' boundaries are what move.
+- **Examiner notes beyond the guide** (`REPORTED_EXAMINER_NOTES`): a secondary report quotes the IB
+  Instructions for examiners 2026 — no penalty for writing outside the word range (but too short
+  scores low), an HL "book review" presentation capped at 2/6 for B1, "idiomatic" read broadly,
+  regional varieties not penalised, and Paper 2 rules (quoted justification for true/false, answers
+  within the cited lines). Unverified (`examiner-instructions-2026`): hints for an AI marker, never a
+  rule that moves a mark, until re-cited from the IB page.
 - **Emitting an AI criterion mark is its own decision** (ADR 0019 rule 6): a new ADR naming the
   pipeline (ADR 0002's three layers are the default starting point) and calibration evidence against
   IB-marked samples. Until then, IB practice feedback quotes and explains descriptors without numbers.
@@ -198,8 +212,8 @@ Total 12–15 minutes; moderators stop listening after 15. Rules a simulator mus
    content — their licence names app developers explicitly.
 1. Not affiliated with or endorsed by the IB; never "official IB" practice, "IB-approved", or the IB
    logo.
-2. Never call a topic required (§3.2), a text-type list "the Paper 1 list" (§3.4), or an estimate an
-   IB grade (§8).
+2. Never call a topic required (§3.2), a text-type list "the Paper 1 list" (§3.4), or a past-session
+   grade range "your grade" or a prediction (§8).
 3. A 2029+ learner is told their guide is new and not yet covered, not served 2020 rubrics (§2).
 4. Learner-facing descriptor text is the guide's English wording; the IB's French edition is not
    transcribed here. Coaching voice may explain a descriptor in either language.
@@ -251,11 +265,14 @@ From `src/domain/ibdp/unsourced.ts`, plus product decisions. Each needs the owne
 1. **Access to the IB programme resource centre** (through a school or teacher)? It holds specimen
    papers, markschemes, subject reports, grade boundaries and teacher-support IO samples with marks —
    the calibration set any AI marker needs (§8).
-2. **Paper 2 reading** (`paper2-reading-format`): a French B reading paper and markscheme (SL, HL).
-3. **Last LB2020 session** (`lb2020-last-session`): whether November 2028 is last, and resit rules.
-4. **Marks policy** (§8): practice feedback with or without criterion marks, and the calibration gate.
-5. **Who first:** SL or HL, May 2027 or May 2028 candidates (both on `LB2020`).
-6. **February 2027:** transcribe the revised guide (`LB2029`, §13) before August 2027 first teaching.
+2. **IB Instructions for examiners 2026** (`examiner-instructions-2026`): open
+   `ibpublishing.ibo.org/exinst/apps/exinst/index.html?doc=EX_instructions_2026_e&part=9&chapter=1`
+   in a browser, save as PDF; it turns the reported examiner notes into cited rules.
+3. **Paper 2 reading** (`paper2-reading-format`): a French B reading paper and markscheme (SL, HL).
+4. **Last LB2020 session** (`lb2020-last-session`): the IB "Retaking examinations" page, saved as PDF.
+5. **Marks policy** (§8): practice feedback with or without criterion marks, and the calibration gate.
+6. **Who first:** SL or HL, May 2027 or May 2028 candidates (both on `LB2020`).
+7. **February 2027:** transcribe the revised guide (`LB2029`, §13) before August 2027 first teaching.
 
 ## §13 Extending and verifying
 
