@@ -1,6 +1,9 @@
 import type { ReactElement } from 'react';
+import { renderPath as renderAbbreviationsPath } from './abbreviations';
 import { renderPath as renderConjugatePath } from './conjugate';
 import { renderPath as renderCulturePath } from './culture';
+import { renderPath as renderEtiquettePath } from './etiquette';
+import { renderPath as renderFrancophonePath } from './francophone';
 import { renderPath as renderGrammarPath } from './grammar';
 import { renderPath as renderIdiomsPath } from './idioms';
 import { renderPath as renderListeningPath } from './listening';
@@ -19,6 +22,9 @@ const RENDERERS: readonly ((path: string) => ReactElement | undefined)[] = [
   renderReadingPath,
   renderPronunciationPath,
   renderToolsPath,
+  renderEtiquettePath,
+  renderFrancophonePath,
+  renderAbbreviationsPath,
 ];
 
 /**

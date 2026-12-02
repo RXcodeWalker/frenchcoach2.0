@@ -100,6 +100,9 @@ describe('route parity: src/config/routes.ts vs src/App.tsx', () => {
       '/listening/',
       '/reading/',
       '/pronunciation/',
+      '/etiquette/',
+      '/francophone/',
+      '/abbreviations/',
     ];
     for (const route of ROUTES.filter((r) => r.kind === 'generated')) {
       expect(route.indexable, route.path).toBe(true);

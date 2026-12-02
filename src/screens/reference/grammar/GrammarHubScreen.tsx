@@ -13,9 +13,9 @@ import {
 import { Eyebrow, Fr, PracticePanel } from '../../publicContent/parts';
 import { FAINT, MUTED } from '../../publicContent/styles';
 
-const LEVEL_FILTERS: readonly ('ALL' | GrammarLevel)[] = ['ALL', 'A1', 'A2', 'B1'];
+const LEVEL_FILTERS: readonly ('ALL' | GrammarLevel)[] = ['ALL', 'A1', 'A2', 'B1', 'B2'];
 
-/** /grammar: searchable, filterable directory of all 60 A1–B1 French grammar guides. */
+/** /grammar: searchable, filterable directory of all 120 A1–B2 French grammar guides. */
 export function GrammarHubScreen() {
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'ALL' | GrammarLevel>('ALL');
@@ -60,7 +60,7 @@ export function GrammarHubScreen() {
             French Grammar Academy
           </h1>
           <p className="text-lg leading-relaxed max-w-3xl" style={MUTED}>
-            {GRAMMAR_POINTS.length} concise, learner-friendly French grammar guides from A1 to B1. Every page gives you
+            {GRAMMAR_POINTS.length} concise, learner-friendly French grammar guides from A1 to B2. Every page gives you
             the core formula, French audio examples, a speaking drill, and a quick-check quiz.
           </p>
 

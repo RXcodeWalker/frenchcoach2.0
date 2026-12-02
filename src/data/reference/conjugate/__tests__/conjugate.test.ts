@@ -51,11 +51,23 @@ const REQUIRED_INFINITIVES = [
   'croire',
   'falloir',
   'pleuvoir',
+  "s'asseoir",
+  'se souvenir',
+  'se taire',
+  'plaire',
+  'valoir',
+  'résoudre',
+  'vaincre',
+  'acquérir',
+  'cueillir',
+  'haïr',
+  'devenir',
+  'tomber',
 ];
 
 describe('conjugate verb dataset', () => {
-  it('contains at least 60 essential verbs with unique slugs and infinitives', () => {
-    expect(ALL_VERBS.length).toBeGreaterThanOrEqual(60);
+  it('contains at least 165 essential verbs with unique slugs and infinitives', () => {
+    expect(ALL_VERBS.length).toBeGreaterThanOrEqual(165);
     const slugs = ALL_VERBS.map((v) => v.slug);
     const infinitives = ALL_VERBS.map((v) => v.infinitive);
     expect(new Set(slugs).size).toBe(ALL_VERBS.length);
@@ -170,6 +182,43 @@ describe('conjugate verb dataset', () => {
     expect(pcOf('mourir')[2]).toBe('il / elle / on est mort(e)');
     expect(presentOf('recevoir')[0]).toBe('je reçois');
     expect(pcOf('recevoir')[0]).toBe("j'ai reçu");
+
+    // Tricky new irregulars & pronominals
+    expect(presentOf('s-asseoir')[0]).toBe("je m'assieds");
+    expect(pcOf('s-asseoir')[3]).toBe('nous nous sommes assis(e)s');
+    expect(futurOf('s-asseoir')[0]).toBe("je m'assiérai");
+    expect(impOf('s-asseoir')).toEqual(['assieds-toi', 'asseyons-nous', 'asseyez-vous']);
+
+    expect(presentOf('se-souvenir')[5]).toBe('ils / elles se souviennent');
+    expect(pcOf('se-souvenir')[2]).toBe("il / elle / on s'est souvenu(e)");
+    expect(subjOf('se-souvenir')[3]).toBe('que nous nous souvenions');
+
+    expect(presentOf('se-taire')[3]).toBe('nous nous taisons');
+    expect(pcOf('se-taire')[3]).toBe('nous nous sommes tu(e)s');
+    expect(impOf('se-taire')).toEqual(['tais-toi', 'taisons-nous', 'taisez-vous']);
+
+    expect(presentOf('plaire')[2]).toBe('il / elle / on plaît');
+    expect(pcOf('plaire')[0]).toBe("j'ai plu");
+
+    expect(presentOf('valoir')[0]).toBe('je vaux');
+    expect(futurOf('valoir')[2]).toBe('il / elle / on vaudra');
+    expect(subjOf('valoir')[2]).toBe("qu'il / qu'elle vaille");
+
+    expect(presentOf('resoudre')[3]).toBe('nous résolvons');
+    expect(futurOf('resoudre')[0]).toBe('je résoudrai');
+    expect(pcOf('resoudre')[0]).toBe("j'ai résolu");
+
+    expect(presentOf('vaincre')[2]).toBe('il / elle / on vainc');
+    expect(presentOf('vaincre')[3]).toBe('nous vainquons');
+    expect(pcOf('vaincre')[0]).toBe("j'ai vaincu");
+
+    expect(presentOf('hair')[0]).toBe('je hais');
+    expect(presentOf('hair')[3]).toBe('nous haïssons');
+    expect(impOf('cueillir')[0]).toBe('cueille');
+    expect(futurOf('cueillir')[0]).toBe('je cueillerai');
+    expect(presentOf('acquerir')[5]).toBe('ils / elles acquièrent');
+    expect(pcOf('devenir')[2]).toBe('il / elle / on est devenu(e)');
+    expect(pcOf('tomber')[0]).toBe('je suis tombé(e)');
   });
 
   it('supports accent-insensitive lookup and builds valid 5-question drills', () => {

@@ -1,12 +1,18 @@
 import { IRREGULAR_VERBS } from './verbsIrregular';
+import { IRREGULAR_VERBS_EXTRA } from './verbsIrregularExtra';
 import { REGULAR_VERBS } from './verbsRegular';
+import { REGULAR_VERBS_EXTRA } from './verbsRegularExtra';
 import { STEM_AND_REFLEXIVE_VERBS } from './verbsStemReflexive';
+import { STEM_AND_REFLEXIVE_VERBS_EXTRA } from './verbsStemReflexiveExtra';
 import type { VerbCategory, VerbEntry } from './types';
 
 export const ALL_VERBS: readonly VerbEntry[] = [
   ...IRREGULAR_VERBS,
+  ...IRREGULAR_VERBS_EXTRA,
   ...STEM_AND_REFLEXIVE_VERBS,
+  ...STEM_AND_REFLEXIVE_VERBS_EXTRA,
   ...REGULAR_VERBS,
+  ...REGULAR_VERBS_EXTRA,
 ].sort((a, b) => a.frequencyRank - b.frequencyRank || a.infinitive.localeCompare(b.infinitive, 'fr'));
 
 const VERB_BY_SLUG = new Map<string, VerbEntry>(

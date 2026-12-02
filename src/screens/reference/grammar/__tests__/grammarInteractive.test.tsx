@@ -20,7 +20,8 @@ afterEach(() => {
 describe('Grammar Academy interactive components', () => {
   it('filters grammar points on the hub by search query and CEFR level', () => {
     render(<GrammarHubScreen />);
-    expect(screen.getByText(/Showing/i).textContent).toContain('60');
+    expect(screen.getByText(/Showing/i).textContent).toContain('120');
+    expect(screen.getByRole('button', { name: 'B2' })).toBeTruthy();
 
     const search = screen.getByPlaceholderText(/Search tenses/i);
     fireEvent.change(search, { target: { value: 'subjunctive' } });

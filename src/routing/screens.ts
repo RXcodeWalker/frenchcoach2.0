@@ -155,6 +155,12 @@ export const NumberConverterScreen = lazyScreen(() => import('../screens/referen
 export const LiaisonCheckerScreen = lazyScreen(() => import('../screens/reference/tools'), 'LiaisonCheckerScreen');
 export const GenderGuesserScreen = lazyScreen(() => import('../screens/reference/tools'), 'GenderGuesserScreen');
 export const DateTimeSpeakerScreen = lazyScreen(() => import('../screens/reference/tools'), 'DateTimeSpeakerScreen');
+export const EtiquetteHub = lazyScreen(() => import('../screens/reference/etiquette'), 'HubScreen');
+export const EtiquetteRoute = lazyScreen(() => import('../screens/reference/etiquette'), 'LeafRouteScreen');
+export const FrancophoneHub = lazyScreen(() => import('../screens/reference/francophone'), 'HubScreen');
+export const FrancophoneRoute = lazyScreen(() => import('../screens/reference/francophone'), 'LeafRouteScreen');
+export const AbbreviationsHub = lazyScreen(() => import('../screens/reference/abbreviations'), 'HubScreen');
+export const AbbreviationsRoute = lazyScreen(() => import('../screens/reference/abbreviations'), 'LeafRouteScreen');
 
 type AnyScreen = Pick<LazyScreen<never>, 'preload'>;
 
@@ -245,6 +251,12 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/tools/liaison-checker', [LiaisonCheckerScreen]],
   ['/tools/gender-guesser', [GenderGuesserScreen]],
   ['/tools/date-time-speaker', [DateTimeSpeakerScreen]],
+  ['/etiquette', [EtiquetteHub]],
+  ['/etiquette/:situation', [EtiquetteRoute]],
+  ['/francophone', [FrancophoneHub]],
+  ['/francophone/:region', [FrancophoneRoute]],
+  ['/abbreviations', [AbbreviationsHub]],
+  ['/abbreviations/:term', [AbbreviationsRoute]],
   ['/story', [Story]],
   ['/privacy', [PrivacyPolicy]],
   ['/terms', [TermsOfService]],

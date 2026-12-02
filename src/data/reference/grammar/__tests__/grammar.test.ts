@@ -14,8 +14,8 @@ import {
 } from '../index';
 
 describe('Grammar Academy data & SEO', () => {
-  it('contains at least 60 distinct grammar points with unique slugs', () => {
-    expect(GRAMMAR_POINTS.length).toBe(60);
+  it('contains 120 distinct grammar points with unique slugs', () => {
+    expect(GRAMMAR_POINTS.length).toBe(120);
     const slugs = GRAMMAR_POINTS.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(GRAMMAR_POINTS.length);
     for (const slug of slugs) {

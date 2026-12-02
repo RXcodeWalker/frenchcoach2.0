@@ -34,8 +34,8 @@ function buildGrammarDescription(point: GrammarPoint): string {
 }
 
 export const GRAMMAR_HUB_SEO: PageSeo = {
-  title: `French Grammar Academy — ${GRAMMAR_POINTS.length} Essential Guides (A1–B1)`,
-  description: `Master ${GRAMMAR_POINTS.length} essential French grammar points from A1 to B1 with clear formulas, French audio examples, speaking drills, and interactive mini-quizzes.`,
+  title: `French Grammar Academy — ${GRAMMAR_POINTS.length} Essential Guides (A1–B2)`,
+  description: `Master ${GRAMMAR_POINTS.length} essential French grammar points from A1 to B2 with clear formulas, French audio examples, speaking drills, and interactive mini-quizzes.`,
   canonicalPath: HUB_PATH,
   robots: 'index, follow',
   jsonLd: [

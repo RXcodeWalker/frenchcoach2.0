@@ -1,6 +1,9 @@
 import type { PageSeo } from '../../config/seo';
+import * as abbreviations from '../reference/abbreviations';
 import * as conjugate from '../reference/conjugate';
 import * as culture from '../reference/culture';
+import * as etiquette from '../reference/etiquette';
+import * as francophone from '../reference/francophone';
 import * as grammar from '../reference/grammar';
 import * as idioms from '../reference/idioms';
 import * as listening from '../reference/listening';
@@ -28,6 +31,9 @@ const PARAMETERIZED_REFERENCE_AREAS: readonly ReferenceAreaData[] = [
   listening,
   reading,
   pronunciation,
+  etiquette,
+  francophone,
+  abbreviations,
 ];
 
 /**

@@ -136,6 +136,12 @@ import {
   LiaisonCheckerScreen,
   GenderGuesserScreen,
   DateTimeSpeakerScreen,
+  EtiquetteHub,
+  EtiquetteRoute,
+  FrancophoneHub,
+  FrancophoneRoute,
+  AbbreviationsHub,
+  AbbreviationsRoute,
   PrivacyPolicy,
   TermsOfService,
   AdminLayout,
@@ -594,6 +600,12 @@ function AppShell() {
         <Route path="/tools/liaison-checker" element={<LiaisonCheckerScreen />} />
         <Route path="/tools/gender-guesser" element={<GenderGuesserScreen />} />
         <Route path="/tools/date-time-speaker" element={<DateTimeSpeakerScreen />} />
+        <Route path="/etiquette" element={<EtiquetteHub />} />
+        <Route path="/etiquette/:situation" element={<EtiquetteRoute />} />
+        <Route path="/francophone" element={<FrancophoneHub />} />
+        <Route path="/francophone/:region" element={<FrancophoneRoute />} />
+        <Route path="/abbreviations" element={<AbbreviationsHub />} />
+        <Route path="/abbreviations/:term" element={<AbbreviationsRoute />} />
         <Route path="/terms" element={<TermsOfService />} />
         {/* The weekly email's unsubscribe link; also in PublicRoutes (a parent is never signed in). */}
         <Route path="/unsubscribe" element={<Unsubscribe />} />

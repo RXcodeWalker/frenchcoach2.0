@@ -20,7 +20,7 @@ describe('Grammar Academy screens (SSR / prerender safety)', () => {
     expect(renderPath('/words')).toBeUndefined();
   });
 
-  it('renders the hub with links to all 60 grammar guides, single h1, and CTA', () => {
+  it('renders the hub with links to all 120 grammar guides, single h1, and CTA', () => {
     const element = renderPath(HUB_PATH)!;
     const markup = renderToStaticMarkup(element);
 

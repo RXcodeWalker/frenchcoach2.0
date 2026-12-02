@@ -327,8 +327,17 @@ function buildImperatif(spec: VerbSpec, presentForms: string[], baseStem: string
     [tuForm, nousForm, vousForm] = spec.imperatif;
   } else {
     tuForm = presentForms[1];
-    // Regular -er verbs (and aller / ouvrir / offrir) drop final -s in tu imperative
-    if ((baseInf.endsWith('er') || baseInf === 'ouvrir' || baseInf === 'offrir') && tuForm.endsWith('s')) {
+    // Regular -er verbs (and aller / ouvrir / offrir / couvrir / cueillir / souffrir) drop final -s in tu imperative
+    if (
+      (baseInf.endsWith('er') ||
+        baseInf === 'ouvrir' ||
+        baseInf === 'offrir' ||
+        baseInf === 'couvrir' ||
+        baseInf === 'découvrir' ||
+        baseInf === 'souffrir' ||
+        baseInf === 'cueillir') &&
+      tuForm.endsWith('s')
+    ) {
       tuForm = tuForm.slice(0, -1);
     }
     nousForm = presentForms[3];

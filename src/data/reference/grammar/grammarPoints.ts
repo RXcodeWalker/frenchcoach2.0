@@ -5,6 +5,9 @@ import { PAST_TENSES_POINTS } from './pastTenses';
 import { FUTURE_CONDITIONAL_SUBJUNCTIVE_POINTS } from './futureConditionalSubjunctive';
 import { NEGATION_QUESTIONS_SYNTAX_POINTS } from './negationQuestionsSyntax';
 import { PREPOSITIONS_TIME_POINTS } from './prepositionsTime';
+import { B1_B2_PAST_FUTURE_MOODS_POINTS } from './b1b2PastFutureMoods';
+import { B1_B2_PRONOUNS_MODIFIERS_POINTS } from './b1b2PronounsModifiers';
+import { B1_B2_SYNTAX_VERBS_NUANCE_POINTS } from './b1b2SyntaxVerbsNuance';
 import type { GrammarCategoryId, GrammarPoint } from './types';
 
 export const HUB_PATH = '/grammar' as const;
@@ -21,6 +24,9 @@ export const GRAMMAR_POINTS: readonly GrammarPoint[] = [
   ...FUTURE_CONDITIONAL_SUBJUNCTIVE_POINTS,
   ...NEGATION_QUESTIONS_SYNTAX_POINTS,
   ...PREPOSITIONS_TIME_POINTS,
+  ...B1_B2_PAST_FUTURE_MOODS_POINTS,
+  ...B1_B2_PRONOUNS_MODIFIERS_POINTS,
+  ...B1_B2_SYNTAX_VERBS_NUANCE_POINTS,
 ];
 
 export const LEAF_PATHS: readonly string[] = GRAMMAR_POINTS.map((p) => grammarPath(p.slug));

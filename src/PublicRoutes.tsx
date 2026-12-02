@@ -31,6 +31,12 @@ import {
   LiaisonCheckerScreen,
   GenderGuesserScreen,
   DateTimeSpeakerScreen,
+  EtiquetteHub,
+  EtiquetteRoute,
+  FrancophoneHub,
+  FrancophoneRoute,
+  AbbreviationsHub,
+  AbbreviationsRoute,
   Story,
   PrivacyPolicy,
   TermsOfService,
@@ -82,6 +88,12 @@ export function PublicRoutes() {
       <Route path="/tools/liaison-checker" element={<LiaisonCheckerScreen />} />
       <Route path="/tools/gender-guesser" element={<GenderGuesserScreen />} />
       <Route path="/tools/date-time-speaker" element={<DateTimeSpeakerScreen />} />
+      <Route path="/etiquette" element={<EtiquetteHub />} />
+      <Route path="/etiquette/:situation" element={<EtiquetteRoute />} />
+      <Route path="/francophone" element={<FrancophoneHub />} />
+      <Route path="/francophone/:region" element={<FrancophoneRoute />} />
+      <Route path="/abbreviations" element={<AbbreviationsHub />} />
+      <Route path="/abbreviations/:term" element={<AbbreviationsRoute />} />
       <Route path="/story" element={<Story />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
