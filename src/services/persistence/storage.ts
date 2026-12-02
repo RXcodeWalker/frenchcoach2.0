@@ -124,6 +124,11 @@ export const STORAGE_KEYS = {
   bossBattle: 'frenchCoach_bossBattle',
   // ── Question Detective: ladder rungs, mix-ups, solved cases, bests. LOCAL ONLY — no XP, no Session. ──
   questionDetective: 'frenchCoach_questionDetective',
+  // ── Classe Live (docs/systems/classe-live.md): this phone's seat in a live game (game id, player id and the
+  // player's secret, so a refresh or a locked screen rejoins as the same player). DEVICE-SCOPED: a player has no account.
+  classeLiveSeat: 'frenchCoach_classeLiveSeat',
+  // ── Classe Live host: the last game setup (timers, question count, names) — nothing about players.
+  classeLiveHost: 'frenchCoach_classeLiveHost',
   // ── Shop economy: mint queue + provisional balance cache (Shop plan §14.1, §14.7) ──
   pendingMintQueue:      'frenchCoach_pendingMintQueue',
   shopBalanceCache:      'frenchCoach_shopBalanceCache',
@@ -181,6 +186,7 @@ const DEVICE_SCOPED = new Set<string>([
   STORAGE_KEYS.localCounters,
   STORAGE_KEYS.analyticsState,
   STORAGE_KEYS.learnerModelDevice,
+  STORAGE_KEYS.classeLiveSeat,
 ]);
 
 /**

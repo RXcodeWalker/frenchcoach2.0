@@ -71,6 +71,11 @@ export const FEATURE_FLAGS = {
   // every learner surface hides itself if the class service can't be read.
   // Rollback: 'coming-soon'.
   teacherDashboard: 'live',
+  // docs/systems/classe-live.md — Classe Live, the live class quiz: students join at /live with a code (no
+  // account), any signed-in account hosts at /teach/live. Needs backend migration 20261202090000; without it
+  // the screens say "being switched on" (the RPCs answer PGRST202). Rollback: 'coming-soon' (/live stops
+  // answering before the gates, the host routes show Coming soon).
+  classeLive: 'live',
   // docs/systems/payments.md — Premium subscriptions (Stripe). Off until the owner
   // has set the Stripe env vars on the backend and run a test-mode purchase;
   // preview with ?ff_premium=live. Rollback: 'coming-soon' (billing keeps working

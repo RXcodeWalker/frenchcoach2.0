@@ -43,6 +43,13 @@ import {
   TeachClass,
   TeachStudent,
   TeachAttempt,
+  ClasseLivePlay,
+  LiveHostLayout,
+  LiveBoardLayout,
+  LiveHostHome,
+  LiveDeckEditor,
+  LiveBoard,
+  LiveReport,
   Home,
   JuniorHome,
   MissionPlayer,
@@ -308,6 +315,12 @@ function AppShell() {
   // auth, age-band, invite or onboarding gates below.
   if (location.pathname === '/parent') {
     return <ParentView />;
+  }
+
+  // Classe Live on a student's phone (`/live?code=…`, docs/systems/classe-live.md): a player
+  // needs no account, so it too comes before every gate.
+  if (location.pathname === '/live' && resolveFeatureStatus('classeLive') === 'live') {
+    return <ClasseLivePlay />;
   }
 
   if (loading) return <FullPageSpinner />;
@@ -598,6 +611,26 @@ function AppShell() {
           <Route path="/teach/class/:classId" element={<TeachClass />} />
           <Route path="/teach/class/:classId/student/:studentId" element={<TeachStudent />} />
           <Route path="/teach/class/:classId/attempt/:attemptId" element={<TeachAttempt />} />
+        </Route>
+
+        {/* Classe Live, the host's side (docs/systems/classe-live.md): any signed-in account, no
+            teacher invite. Under /teach so the learner onboarding survey never blocks a host; the
+            board is full screen with no header. */}
+        <Route element={
+          <ComingSoonGate status={resolveFeatureStatus('classeLive')} featureId="classeLive" name="Classe Live" description="A live quiz game for the whole class: students join on their phones and answer by tapping or speaking." fallbackRoute="/" fallbackLabel="Go Home">
+            <LiveHostLayout />
+          </ComingSoonGate>
+        }>
+          <Route path="/teach/live" element={<LiveHostHome />} />
+          <Route path="/teach/live/deck/:deckId" element={<LiveDeckEditor />} />
+          <Route path="/teach/live/report/:gameId" element={<LiveReport />} />
+        </Route>
+        <Route element={
+          <ComingSoonGate status={resolveFeatureStatus('classeLive')} featureId="classeLive" name="Classe Live" description="A live quiz game for the whole class." fallbackRoute="/" fallbackLabel="Go Home">
+            <LiveBoardLayout />
+          </ComingSoonGate>
+        }>
+          <Route path="/teach/live/game/:gameId" element={<LiveBoard />} />
         </Route>
 
         {/* Admin content management — gated on JWT app_metadata.role */}

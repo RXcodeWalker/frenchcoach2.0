@@ -3,7 +3,7 @@ import {
   AudioLines, Bot, Fingerprint, Headphones, Building2, CalendarCheck, CalendarDays, Dices, Ear, Flame, Gift,
   Handshake, Map, Medal, Mountain, Newspaper, Palmtree, Puzzle, 
   Gauge, Dumbbell, Blocks, ScanSearch, ShoppingBag, Smile, Sparkles, Swords, Target, Timer, Users, Wrench, Zap,
-  Briefcase, CloudRain, Plane, Shield, ShoppingBasket, Stethoscope, Ticket,
+  Briefcase, CloudRain, Plane, Radio, Shield, ShoppingBasket, Stethoscope, Ticket,
 } from 'lucide-react';
 
 /**
@@ -44,6 +44,7 @@ const ICONS: Record<string, LucideIcon> = {
   rankings: Medal,
   daily_challenge: CalendarCheck,
   league: Shield,
+  classe_live: Radio,
 };
 
 const CATEGORY_HUES: Record<string, number> = {
