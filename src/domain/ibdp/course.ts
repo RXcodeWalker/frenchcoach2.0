@@ -4,7 +4,7 @@
  * Strings inside `exact`-sourced objects are verbatim (see `sources.ts`).
  */
 
-import { guide, guideParaphrase, unsourced, type SourceRef } from './sources';
+import { doc, guide, guideParaphrase, type SourceRef } from './sources';
 
 export type Level = 'SL' | 'HL';
 
@@ -27,7 +27,8 @@ export const LEVEL_FACTS: Record<Level, LevelFacts> = {
     teachingHours: 150,
     suggestedEntryCefr: ['A2', 'B1'],
     literaryWorks: 0,
-    availability: unsourced('french-b-sl-and-hl'),
+    // The IB set separate French B SL and HL papers in May 2025.
+    availability: doc('french-b-sl-p2-listening-m25', 2, 'paraphrase'),
     // Hours p.17 ("150 hours to complete SL courses"); CEFR p.11; literature HL-only p.6.
     source: guideParaphrase(6, 17),
   },
@@ -36,7 +37,7 @@ export const LEVEL_FACTS: Record<Level, LevelFacts> = {
     teachingHours: 240,
     suggestedEntryCefr: ['B1', 'B2'],
     literaryWorks: 2,
-    availability: unsourced('french-b-sl-and-hl'),
+    availability: doc('french-b-hl-p2-listening-m25', 2, 'paraphrase'),
     source: guideParaphrase(6, 17),
   },
 };

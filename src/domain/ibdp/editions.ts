@@ -6,7 +6,7 @@
  * a `sourced` edition: a 2029 candidate gets `null` from `sourcedEditionForSession`, not 2020 data.
  */
 
-import { guide, unsourced, type SourceRef } from './sources';
+import { doc, guide, unsourced, type SourceRef } from './sources';
 
 export type GuideEditionId = 'LB2020' | 'LB2029';
 
@@ -27,6 +27,7 @@ export interface GuideEdition {
   lastAssessment: ExamSession | null;
   lastAssessmentSource: SourceRef | null;
   /** What is known about how this edition differs from the previous one. */
+  changes: readonly string[];
   changesSource: SourceRef | null;
 }
 
@@ -39,16 +40,23 @@ export const GUIDE_EDITIONS = [
     firstAssessmentSource: guide(29),
     lastAssessment: { series: 'november', year: 2028 },
     lastAssessmentSource: unsourced('lb2020-last-session'),
+    changes: [],
     changesSource: null,
   },
   {
     id: 'LB2029',
     status: 'announced',
     firstAssessment: { series: 'may', year: 2029 },
-    firstAssessmentSource: unsourced('lb2029-timeline'),
+    // "The new DP language B course will be launched in February 2027 for first teaching in August 2027.
+    // First assessment will take place in May 2029."
+    firstAssessmentSource: doc('lang-b-updates', 1),
     lastAssessment: null,
     lastAssessmentSource: null,
-    changesSource: unsourced('lb2029-changes'),
+    changes: [
+      'The structure of the enhanced course remains the same as the current course— organized around five prescribed themes.',
+      'There are no changes to the assessment model or the assessed components. All aspects of the external assessments (Paper 1 and Paper 2) remain the same as in the current course. For the internal assessment (individual oral), the wording of the second descriptors in level 5-6 of criteria B2 and C have been slightly revised to provide greater clarity and accessibility.',
+    ],
+    changesSource: doc('lang-b-updates', 2, 'exact', 3),
   },
 ] as const satisfies readonly GuideEdition[];
 

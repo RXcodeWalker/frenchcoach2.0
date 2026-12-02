@@ -58,7 +58,59 @@ export interface UnsourcedSource {
   id: UnsourcedId;
 }
 
-export type SourceRef = GuideSource | UnsourcedSource;
+/**
+ * Other IB documents, read from copies the owner supplied (kept outside both repositories).
+ * The May 2025 papers and markscheme carry a licence that forbids use by app developers: only
+ * FORMAT FACTS are taken from them (timings, item types, marking rules, paraphrased) — never a
+ * passage, question, answer or transcript. Spec `ibdp §6`.
+ */
+export const IB_DOCUMENTS = {
+  'lang-b-updates': {
+    title: 'Language B updates (ibo.org, university admission / curriculum updates)',
+    date: 'Last updated: 02 April 2026',
+  },
+  'lang-b-overview-fr': {
+    title: 'Aperçu du cours du Programme du diplôme — Langue B, première évaluation en 2020 (2 pages)',
+    date: '© International Baccalaureate Organization 2018',
+  },
+  'french-b-sl-p2-listening-m25': {
+    title: 'French B SL Paper 2 Listening comprehension, 21 May 2025 (2225-2302), published by the IB as a sample',
+    date: '© International Baccalaureate Organization 2025',
+  },
+  'french-b-hl-p2-listening-m25': {
+    title: 'French B HL Paper 2 Listening comprehension, May 2025 (2225-2289), published by the IB as a sample',
+    date: '© International Baccalaureate Organization 2025',
+  },
+  'french-b-sl-p2-listening-m25-ms': {
+    title: 'French B SL Paper 2 Listening comprehension markscheme, May 2025 (2225-2302M)',
+    date: '© International Baccalaureate Organization 2025',
+  },
+} as const;
+
+export type IbDocumentId = keyof typeof IB_DOCUMENTS;
+
+/** A citation of another IB document by PDF page. `exact` = verbatim (only from documents without the app-developer clause). */
+export interface DocumentSource {
+  kind: 'document';
+  document: IbDocumentId;
+  /** PDF page (these documents have no printed page numbers). */
+  page: number;
+  pageEnd?: number;
+  classification: SourceClassification;
+}
+
+export type SourceRef = GuideSource | DocumentSource | UnsourcedSource;
+
+export function doc(
+  document: IbDocumentId,
+  page: number,
+  classification: SourceClassification = 'exact',
+  pageEnd?: number,
+): DocumentSource {
+  return pageEnd === undefined
+    ? { kind: 'document', document, page, classification }
+    : { kind: 'document', document, page, pageEnd, classification };
+}
 
 /** Verbatim quote from the guide's printed page(s). */
 export function guide(page: number, pageEnd?: number): GuideSource {

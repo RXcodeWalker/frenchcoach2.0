@@ -5070,3 +5070,15 @@ the French theme names, Paper 2 audio conduct and item types, the revised 2029 c
 summaries of an ibo.org page this environment could not open, plus revision sites), the guide being the latest LB2020
 update, and how Paper 1 word ranges are enforced. No grade boundaries are held. No IB-marked samples were seen, so no
 marking has been calibrated.
+
+## 2026-12-02 — IB DP French B: owner-supplied IB documents folded in
+
+Read from owner uploads (kept outside both repositories): the IB "Language B updates" page (last updated 02 April 2026),
+the French course overview *Aperçu du cours — Langue B* (© 2018, 2 pages), the French B SL and HL Paper 2 listening papers
+of May 2025 and the SL listening markscheme. Resolved: French theme names, guiding principles and all 29 topic names (now
+verbatim IB French, replacing the app's own translations); LB2029 dates and "no changes to the assessment model"; French B
+offered at SL and HL; listening conduct (3 texts, 4 min reading each, played twice, 2-min pause); listening item formats and
+marking rules (paraphrased — the papers' licence forbids use by app developers, so no content was taken). `npm run
+ibdp:verify-guide` with `--doc lang-b-updates` and `--doc lang-b-overview-fr`: **636 quotes, 0 not found**; negative control
+(two French topic names altered) caught both. 39 IB tests pass. Still unsourced: reading-section format, the last LB2020
+session, Paper 1 word-range enforcement, grade boundaries, whether May 2019 is the guide's latest update.

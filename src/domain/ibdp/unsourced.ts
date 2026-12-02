@@ -24,76 +24,24 @@ export interface UnsourcedItem {
 
 export const UNSOURCED = [
   {
-    id: 'french-b-sl-and-hl',
-    statement: 'French B is offered at both SL and HL.',
-    classification: 'secondary',
-    evidence: [
-      'Guide p.6: "Most language B subjects are available at both SL and HL. A list of languages offered at language B SL and HL is released each year in the Diploma Programme Assessment procedures."',
-      'IB publishes separate French B SL and HL sample listening papers (ibo.org, seen as search results 2026-12-02).',
-    ],
-    resolvedBy: 'Diploma Programme Assessment procedures for the learner\'s exam year (language availability list).',
-  },
-  {
-    id: 'theme-names-fr',
-    statement:
-      'The five themes are named in French: Identités, Expériences, Ingéniosité humaine, Organisation sociale, Partage de la planète.',
-    classification: 'secondary',
-    evidence: [
-      'The IB publishes a French edition of the guide (ibo.org, lang-b-2018-fr.pdf); search summaries of it and several French B teaching resources give these names (2026-12-02). The PDF itself could not be opened from this environment.',
-    ],
-    resolvedBy: 'Guide de langue B (French edition of the LB2020 guide), "Contenu du programme".',
-  },
-  {
     id: 'lb2020-last-session',
     statement: 'The LB2020 guide governs every session up to and including November 2028.',
     classification: 'inferred',
     evidence: [
-      'Follows from the revised course\'s reported first assessment in May 2029 (see lb2029-timeline). Resit and transition rules for candidates crossing the change are not known.',
+      'The IB "Language B updates" page (last updated 02 April 2026) gives the new course\'s first assessment as May 2029. It does not say whether November 2028 is the last LB2020 session or how resits across the change are handled.',
     ],
     resolvedBy: 'The IB "Language B updates" page or the revised guide\'s transition note.',
   },
   {
-    id: 'lb2029-timeline',
-    statement:
-      'A revised Language B course is published in February 2027, first taught in August 2027 and first assessed in May 2029.',
-    classification: 'secondary',
+    id: 'paper2-reading-format',
+    statement: 'The reading section\'s item formats, and whether HL reading includes a literary text, are not known.',
+    classification: 'unsupported',
     evidence: [
-      'Search summary of ibo.org "Language B updates" (university-admission/latest-curriculum-updates/language-b-updates), 2026-12-02; the page itself returned 403 to this environment.',
-      'Same dates reported by revisiondojo.com and iblieve.org (2026-12-02).',
+      'Guide pp.29–32 give only the reading section\'s time (1 h), marks (40) and three written texts, marked with markschemes. The owner-supplied May 2025 papers are listening only.',
     ],
-    resolvedBy: 'The IB "Language B updates" page and the revised Language B guide (expected February 2027).',
+    resolvedBy: 'A French B Paper 2 reading comprehension paper and its markscheme (SL and HL).',
   },
-  {
-    id: 'lb2029-changes',
-    statement:
-      'The revised course keeps the five themes and the assessment model (Paper 1, Paper 2, individual oral; 25/50/25); reported changes are clearer wording, links to the IB language tenets, and revised wording of the individual oral\'s top descriptors for criteria B2 and C.',
-    classification: 'secondary',
-    evidence: [
-      'Search summary of the IB "Language B updates" page: structure "remains the same as the current course" (2026-12-02).',
-      'iblieve.org and revisiondojo.com: no change to components; IO B2 and C top-band wording adjusted (2026-12-02).',
-    ],
-    resolvedBy: 'The revised Language B guide (first assessment 2029).',
-  },
-  {
-    id: 'paper2-audio-conduct',
-    statement:
-      'In Paper 2 listening, each audio text is played twice, with a pause before the repeat and reading time before each text.',
-    classification: 'secondary',
-    evidence: [
-      'Search summary of the IB French B SL sample listening paper and a 2025 French B SL paper: "each audio text will be played twice", a two-minute pause before the repeat, four minutes\' reading at the start of each text (2026-12-02). The papers themselves were not opened.',
-    ],
-    resolvedBy: 'The IB French B sample listening comprehension papers (SL and HL), public on ibo.org.',
-  },
-  {
-    id: 'paper2-item-types',
-    statement:
-      'Paper 2 items are objective comprehension items marked with a markscheme (for example multiple choice, short answers, gap-fill).',
-    classification: 'secondary',
-    evidence: [
-      'Guide p.31: "For paper 2, there are markschemes." Item types come only from search summaries of French B sample and past papers (2026-12-02).',
-    ],
-    resolvedBy: 'IB French B specimen papers and markschemes (programme resource centre or the public sample papers on ibo.org).',
-  },
+
   {
     id: 'paper1-word-range-enforcement',
     statement:

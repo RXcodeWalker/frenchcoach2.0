@@ -7,18 +7,20 @@
  * possible QUESTIONS are "indicative content, not prescribed content" (p.18). Never tell a learner
  * a topic is "on the syllabus" as if it were required.
  *
- * `appLabelFr` is the app's own French label for a topic (not IB wording). The French theme names
- * come from the French edition of the guide via secondary sources (`theme-names-fr`).
+ * French names (themes, guiding principles, topics) are the IB's own, verbatim from the French
+ * course overview *Aperçu du cours — Langue B* (2018), p.2. Use them in French UI and on IO stimulus
+ * labels (the oral stimulus "must be labelled in the target language with the theme", guide p.43).
  */
 
-import { guide, unsourced, type SourceRef } from './sources';
+import { doc, guide, type SourceRef } from './sources';
+
+const OVERVIEW_FR = doc('lang-b-overview-fr', 2);
 
 export type ThemeId = 'identities' | 'experiences' | 'human-ingenuity' | 'social-organization' | 'sharing-the-planet';
 
 export interface RecommendedTopic {
   id: string;
   name: string;
-  appLabelFr: string;
 }
 
 export interface Theme {
@@ -28,7 +30,8 @@ export interface Theme {
   recommendedTopics: readonly RecommendedTopic[];
   possibleQuestions: readonly string[];
   source: SourceRef;
-  french: { name: string; source: SourceRef };
+  /** The IB's own French wording; `topics` is in the same order as `recommendedTopics`. */
+  french: { name: string; guidingPrinciple: string; topics: readonly string[]; source: SourceRef };
 }
 
 export const THEMES_STATUS = {
@@ -44,11 +47,11 @@ export const THEMES: readonly Theme[] = [
     name: 'Identities',
     guidingPrinciple: 'Explore the nature of the self and what it is to be human.',
     recommendedTopics: [
-      { id: 'lifestyles', name: 'Lifestyles', appLabelFr: 'Les modes de vie' },
-      { id: 'health-and-well-being', name: 'Health and well-being', appLabelFr: 'La santé et le bien-être' },
-      { id: 'beliefs-and-values', name: 'Beliefs and values', appLabelFr: 'Les croyances et les valeurs' },
-      { id: 'subcultures', name: 'Subcultures', appLabelFr: 'Les sous-cultures' },
-      { id: 'language-and-identity', name: 'Language and identity', appLabelFr: 'La langue et l’identité' },
+      { id: 'lifestyles', name: 'Lifestyles' },
+      { id: 'health-and-well-being', name: 'Health and well-being' },
+      { id: 'beliefs-and-values', name: 'Beliefs and values' },
+      { id: 'subcultures', name: 'Subcultures' },
+      { id: 'language-and-identity', name: 'Language and identity' },
     ],
     possibleQuestions: [
       'What constitutes an identity?',
@@ -57,19 +60,30 @@ export const THEMES: readonly Theme[] = [
       'How do language and culture contribute to form our identity?',
     ],
     source: guide(19),
-    french: { name: 'Identités', source: unsourced('theme-names-fr') },
+    french: {
+      name: 'Identités',
+      guidingPrinciple: 'Explorer la nature du soi et ce que signifie « être humain ».',
+      topics: [
+        'Styles de vie',
+        'Santé et bien-être',
+        'Convictions et valeurs',
+        'Sous-cultures',
+        'Langue et identité',
+      ],
+      source: OVERVIEW_FR,
+    },
   },
   {
     id: 'experiences',
     name: 'Experiences',
     guidingPrinciple: 'Explore and tell the stories of the events, experiences and journeys that shape our lives.',
     recommendedTopics: [
-      { id: 'leisure-activities', name: 'Leisure activities', appLabelFr: 'Les loisirs' },
-      { id: 'holidays-and-travel', name: 'Holidays and travel', appLabelFr: 'Les vacances et les voyages' },
-      { id: 'life-stories', name: 'Life stories', appLabelFr: 'Les récits de vie' },
-      { id: 'rites-of-passage', name: 'Rites of passage', appLabelFr: 'Les rites de passage' },
-      { id: 'customs-and-traditions', name: 'Customs and traditions', appLabelFr: 'Les coutumes et les traditions' },
-      { id: 'migration', name: 'Migration', appLabelFr: 'La migration' },
+      { id: 'leisure-activities', name: 'Leisure activities' },
+      { id: 'holidays-and-travel', name: 'Holidays and travel' },
+      { id: 'life-stories', name: 'Life stories' },
+      { id: 'rites-of-passage', name: 'Rites of passage' },
+      { id: 'customs-and-traditions', name: 'Customs and traditions' },
+      { id: 'migration', name: 'Migration' },
     ],
     possibleQuestions: [
       'How does travel broaden our horizons?',
@@ -78,18 +92,30 @@ export const THEMES: readonly Theme[] = [
       'How would living in another culture affect our worldview?',
     ],
     source: guide(19),
-    french: { name: 'Expériences', source: unsourced('theme-names-fr') },
+    french: {
+      name: 'Expériences',
+      guidingPrinciple: 'Explorer et faire le récit des événements, des expériences et des voyages qui façonnent notre vie.',
+      topics: [
+        'Activités de loisirs',
+        'Vacances et voyages',
+        'Récits de vie',
+        'Rites de passage',
+        'Coutumes et traditions',
+        'Migration',
+      ],
+      source: OVERVIEW_FR,
+    },
   },
   {
     id: 'human-ingenuity',
     name: 'Human ingenuity',
     guidingPrinciple: 'Explore the ways in which human creativity and innovation affect our world.',
     recommendedTopics: [
-      { id: 'entertainment', name: 'Entertainment', appLabelFr: 'Le divertissement' },
-      { id: 'artistic-expressions', name: 'Artistic expressions', appLabelFr: 'Les expressions artistiques' },
-      { id: 'communication-and-media', name: 'Communication and media', appLabelFr: 'La communication et les médias' },
-      { id: 'technology', name: 'Technology', appLabelFr: 'La technologie' },
-      { id: 'scientific-innovation', name: 'Scientific innovation', appLabelFr: 'L’innovation scientifique' },
+      { id: 'entertainment', name: 'Entertainment' },
+      { id: 'artistic-expressions', name: 'Artistic expressions' },
+      { id: 'communication-and-media', name: 'Communication and media' },
+      { id: 'technology', name: 'Technology' },
+      { id: 'scientific-innovation', name: 'Scientific innovation' },
     ],
     possibleQuestions: [
       'How do developments in science and technology influence our lives?',
@@ -98,7 +124,18 @@ export const THEMES: readonly Theme[] = [
       'How do the media change the way we relate to each other?',
     ],
     source: guide(19),
-    french: { name: 'Ingéniosité humaine', source: unsourced('theme-names-fr') },
+    french: {
+      name: 'Ingéniosité humaine',
+      guidingPrinciple: 'Explorer les façons dont la créativité et l’innovation humaines influent sur notre monde.',
+      topics: [
+        'Divertissements',
+        'Expressions artistiques',
+        'Communications et médias',
+        'Technologie',
+        'Innovation scientifique',
+      ],
+      source: OVERVIEW_FR,
+    },
   },
   {
     id: 'social-organization',
@@ -106,12 +143,12 @@ export const THEMES: readonly Theme[] = [
     guidingPrinciple:
       'Explore the ways in which groups of people organize themselves, or are organized, through common systems or interests.',
     recommendedTopics: [
-      { id: 'social-relationships', name: 'Social relationships', appLabelFr: 'Les relations sociales' },
-      { id: 'community', name: 'Community', appLabelFr: 'La communauté' },
-      { id: 'social-engagement', name: 'Social engagement', appLabelFr: 'L’engagement social' },
-      { id: 'education', name: 'Education', appLabelFr: 'L’éducation' },
-      { id: 'the-working-world', name: 'The working world', appLabelFr: 'Le monde du travail' },
-      { id: 'law-and-order', name: 'Law and order', appLabelFr: 'La loi et l’ordre public' },
+      { id: 'social-relationships', name: 'Social relationships' },
+      { id: 'community', name: 'Community' },
+      { id: 'social-engagement', name: 'Social engagement' },
+      { id: 'education', name: 'Education' },
+      { id: 'the-working-world', name: 'The working world' },
+      { id: 'law-and-order', name: 'Law and order' },
     ],
     possibleQuestions: [
       'What is the individual’s role in the community?',
@@ -120,7 +157,19 @@ export const THEMES: readonly Theme[] = [
       'What opportunities and challenges does the 21st-century workplace bring?',
     ],
     source: guide(20),
-    french: { name: 'Organisation sociale', source: unsourced('theme-names-fr') },
+    french: {
+      name: 'Organisation sociale',
+      guidingPrinciple: 'Explorer les façons dont des groupes de personnes s’organisent ou sont organisés autour de systèmes ou de centres d’intérêt communs.',
+      topics: [
+        'Relations sociales',
+        'Communauté',
+        'Engagement social',
+        'Éducation',
+        'Monde du travail',
+        'Ordre public',
+      ],
+      source: OVERVIEW_FR,
+    },
   },
   {
     id: 'sharing-the-planet',
@@ -128,13 +177,13 @@ export const THEMES: readonly Theme[] = [
     guidingPrinciple:
       'Explore the challenges and opportunities faced by individuals and communities in the modern world.',
     recommendedTopics: [
-      { id: 'the-environment', name: 'The environment', appLabelFr: 'L’environnement' },
-      { id: 'human-rights', name: 'Human rights', appLabelFr: 'Les droits humains' },
-      { id: 'peace-and-conflict', name: 'Peace and conflict', appLabelFr: 'La paix et les conflits' },
-      { id: 'equality', name: 'Equality', appLabelFr: 'L’égalité' },
-      { id: 'globalization', name: 'Globalization', appLabelFr: 'La mondialisation' },
-      { id: 'ethics', name: 'Ethics', appLabelFr: 'L’éthique' },
-      { id: 'urban-and-rural-environment', name: 'Urban and rural environment', appLabelFr: 'L’environnement urbain et rural' },
+      { id: 'the-environment', name: 'The environment' },
+      { id: 'human-rights', name: 'Human rights' },
+      { id: 'peace-and-conflict', name: 'Peace and conflict' },
+      { id: 'equality', name: 'Equality' },
+      { id: 'globalization', name: 'Globalization' },
+      { id: 'ethics', name: 'Ethics' },
+      { id: 'urban-and-rural-environment', name: 'Urban and rural environment' },
     ],
     possibleQuestions: [
       'What environmental and social issues present challenges to the world, and how can these challenges be overcome?',
@@ -143,7 +192,20 @@ export const THEMES: readonly Theme[] = [
       'What challenges and benefits result from changes in urban and rural environments?',
     ],
     source: guide(20),
-    french: { name: 'Partage de la planète', source: unsourced('theme-names-fr') },
+    french: {
+      name: 'Partage de la planète',
+      guidingPrinciple: 'Explorer les difficultés que rencontrent les individus et les communautés, ainsi que les possibilités qui s’offrent à eux dans le monde moderne.',
+      topics: [
+        'Environnement',
+        'Droits de l’homme',
+        'Paix et conflits',
+        'Égalité',
+        'Mondialisation',
+        'Éthique',
+        'Environnements urbains et ruraux',
+      ],
+      source: OVERVIEW_FR,
+    },
   },
 ];
 

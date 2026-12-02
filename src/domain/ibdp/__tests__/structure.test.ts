@@ -13,6 +13,8 @@ import {
   CONCEPTS,
   LEVELS,
   LEVEL_FACTS,
+  LISTENING_ITEM_FORMATS,
+  LISTENING_MARKING_RULES,
   ORAL_CRITERIA,
   ORAL_FORMAT,
   PAPER1_CRITERIA,
@@ -72,11 +74,21 @@ describe('syllabus content', () => {
     }
   });
 
-  it('gives every topic a unique id and a French app label', () => {
+  it('gives every topic a unique id and the IB French name in the same position', () => {
     const ids = THEMES.flatMap((t) => t.recommendedTopics.map((topic) => topic.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(29);
-    for (const topic of THEMES.flatMap((t) => t.recommendedTopics)) expect(topic.appLabelFr.length).toBeGreaterThan(0);
+    for (const theme of THEMES) {
+      expect(theme.french.topics).toHaveLength(theme.recommendedTopics.length);
+      expect(theme.french.guidingPrinciple).toMatch(/^Explorer /);
+    }
+    expect(THEMES.map((t) => t.french.name)).toEqual([
+      'Identités',
+      'Expériences',
+      'Ingéniosité humaine',
+      'Organisation sociale',
+      'Partage de la planète',
+    ]);
   });
 
   it('has the five concepts in the guide’s order', () => {
@@ -114,6 +126,28 @@ describe('assessment outline', () => {
     expect(listening.maxMarks + reading.maxMarks).toBe(p2.maxMarks);
     expect(listening.weightPercent + reading.weightPercent).toBe(p2.weightPercent);
     expect([listening.maxMarks, reading.maxMarks]).toEqual([25, 40]);
+  });
+
+  it.each(LEVELS)('%s listening is run as the May 2025 paper states: 3 texts, each played twice', (level) => {
+    expect(ASSESSMENT[level].paper2.listeningConduct).toMatchObject({
+      audioTexts: 3,
+      playsPerText: 2,
+      pauseBeforeRepeatMinutes: 2,
+      readingTimePerTextMinutes: 4,
+      defaultMarksPerQuestion: 1,
+    });
+  });
+
+  it('lists the listening item formats seen, with gap-fill at HL only', () => {
+    expect(LISTENING_ITEM_FORMATS.map((f) => f.id)).toEqual([
+      'short-answer',
+      'who-says-what',
+      'multiple-choice-abc',
+      'choose-n-true-statements',
+      'gap-fill-max-three-words',
+    ]);
+    expect(LISTENING_ITEM_FORMATS.find((f) => f.id === 'gap-fill-max-three-words')?.seenIn).toEqual(['HL']);
+    expect(LISTENING_MARKING_RULES.rules.length).toBeGreaterThanOrEqual(5);
   });
 
   it('pins the level differences the guide states', () => {
