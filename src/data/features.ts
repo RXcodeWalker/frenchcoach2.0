@@ -47,6 +47,7 @@ export const FEATURES: FeatureCard[] = [
   { id: 'challenges', title: 'Challenges', description: 'Weekly competitive events', icon: '⚔', category: 'Compete & Rewards', color: '#EF4444', locked: true, screen: 'challenges' },
   { id: 'daily_challenge', title: 'Daily Challenge', description: 'Same 8 sentences for everyone, once a day', icon: '📅', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'daily-challenge', needsConnection: true, badge: 'New' },
   { id: 'league', title: 'Leagues', description: 'Climb from Bronze to Diamond each week', icon: '🛡', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'league', needsConnection: true, badge: 'New' },
+  { id: 'classe_live', title: 'Classe Live', description: 'Join your class’s live game with the code on the board', icon: '📡', category: 'Compete & Rewards', color: '#7C3AED', locked: false, screen: 'live', needsConnection: true, badge: 'New' },
   { id: 'rankings', title: 'Rankings', description: 'See where you stand', icon: '🥇', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'rankings', needsConnection: true },
   { id: 'xp_shop', title: 'Shop', description: 'Spend gems on streak safety and your look', icon: '🛍', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'shop', needsConnection: true },
   { id: 'mystery_box', title: 'Mystery Box', description: 'Open a daily box for rewards', icon: '🎁', category: 'Compete & Rewards', color: '#EC4899', locked: false, screen: 'mystery-box', needsConnection: true },

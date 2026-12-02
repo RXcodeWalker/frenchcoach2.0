@@ -25,7 +25,10 @@
     { "source": "/join/:code", "destination": "/" },
     { "source": "/teach/class/:classId", "destination": "/" },
     { "source": "/teach/class/:classId/student/:studentId", "destination": "/" },
-    { "source": "/teach/class/:classId/attempt/:attemptId", "destination": "/" }
+    { "source": "/teach/class/:classId/attempt/:attemptId", "destination": "/" },
+    { "source": "/teach/live/deck/:deckId", "destination": "/" },
+    { "source": "/teach/live/game/:gameId", "destination": "/" },
+    { "source": "/teach/live/report/:gameId", "destination": "/" }
   ],
   "headers": [
     {

@@ -356,6 +356,14 @@ interface TeacherDashboardViewedProps {
   tab: 'week' | 'insights' | 'homework' | 'students' | 'student' | 'attempt';
   students: number;
 }
+interface ClasseLiveGameCreatedProps {
+  source: 'starter' | 'deck' | 'replay';
+  questions: number;
+}
+interface ClasseLiveGameFinishedProps {
+  players: number;
+  questions: number;
+}
 interface AssignmentCreatedProps {
   kind: 'learn_topic' | 'role_play' | 'mock_exam';
   targeted: boolean;
@@ -699,6 +707,8 @@ export type TelemetryEvent =
   | { name: 'class_joined';            props: ClassJoinedProps }
   | { name: 'class_left';              props: NoProps }
   | { name: 'co_teacher_joined';       props: NoProps }
+  | { name: 'classe_live_game_created'; props: ClasseLiveGameCreatedProps }
+  | { name: 'classe_live_game_finished'; props: ClasseLiveGameFinishedProps }
   | { name: 'teacher_dashboard_viewed'; props: TeacherDashboardViewedProps }
   | { name: 'assignment_created';      props: AssignmentCreatedProps }
   | { name: 'teacher_mark_saved';      props: TeacherMarkSavedProps }
@@ -805,6 +815,8 @@ const DECLARED_PROPS = {
   class_joined: ['via', 'other_classes'],
   class_left: [],
   co_teacher_joined: [],
+  classe_live_game_created: ['source', 'questions'],
+  classe_live_game_finished: ['players', 'questions'],
   teacher_dashboard_viewed: ['tab', 'students'],
   assignment_created: ['kind', 'targeted'],
   teacher_mark_saved: ['agreed', 'delta', 'shared'],

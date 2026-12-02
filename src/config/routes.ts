@@ -47,6 +47,8 @@ export const ROUTES: RouteEntry[] = [
   { path: '/guardian-consent', kind: 'unregistered', indexable: false },
   // The parent view: rendered by AppShell before every gate, never a <Route>.
   { path: '/parent', kind: 'unregistered', indexable: false },
+  // Classe Live for a student's phone (`/live?code=…`): like the parent view, rendered by AppShell before every gate.
+  { path: '/live', kind: 'unregistered', indexable: false },
 
   { path: '/age-band', kind: 'app', indexable: false },
   { path: '/invite-code', kind: 'app', indexable: false },
@@ -110,6 +112,10 @@ export const ROUTES: RouteEntry[] = [
   { path: '/teach/class/:classId', kind: 'dynamic', indexable: false },
   { path: '/teach/class/:classId/student/:studentId', kind: 'dynamic', indexable: false },
   { path: '/teach/class/:classId/attempt/:attemptId', kind: 'dynamic', indexable: false },
+  { path: '/teach/live', kind: 'app', indexable: false },
+  { path: '/teach/live/deck/:deckId', kind: 'dynamic', indexable: false },
+  { path: '/teach/live/game/:gameId', kind: 'dynamic', indexable: false },
+  { path: '/teach/live/report/:gameId', kind: 'dynamic', indexable: false },
   { path: '/debug/beliefs', kind: 'dev-only', indexable: false },
   { path: '/debug/junior-playtest', kind: 'dev-only', indexable: false },
   { path: '/debug/feedback', kind: 'dev-only', indexable: false },

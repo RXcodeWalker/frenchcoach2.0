@@ -77,6 +77,13 @@ export const TeachHome = lazyScreen(() => import('../screens/teach/TeachHome'), 
 export const TeachClass = lazyScreen(() => import('../screens/teach/TeachClass'), 'TeachClass');
 export const TeachStudent = lazyScreen(() => import('../screens/teach/TeachStudent'), 'TeachStudent');
 export const TeachAttempt = lazyScreen(() => import('../screens/teach/TeachAttempt'), 'TeachAttempt');
+export const ClasseLivePlay = lazyScreen(() => import('../screens/ClasseLivePlay'), 'ClasseLivePlay');
+export const LiveHostLayout = lazyScreen(() => import('../screens/classeLive/LiveHostLayout'), 'LiveHostLayout');
+export const LiveBoardLayout = lazyScreen(() => import('../screens/classeLive/LiveHostLayout'), 'LiveBoardLayout');
+export const LiveHostHome = lazyScreen(() => import('../screens/classeLive/LiveHostHome'), 'LiveHostHome');
+export const LiveDeckEditor = lazyScreen(() => import('../screens/classeLive/LiveDeckEditor'), 'LiveDeckEditor');
+export const LiveBoard = lazyScreen(() => import('../screens/classeLive/LiveBoard'), 'LiveBoard');
+export const LiveReport = lazyScreen(() => import('../screens/classeLive/LiveReport'), 'LiveReport');
 export const NotFound = lazyScreen(() => import('../screens/NotFound'), 'NotFound');
 
 // Dev-only screens: the DEV guard keeps their chunks out of production builds entirely.
@@ -255,6 +262,11 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/teach/class/:classId', [TeachLayout, TeachClass]],
   ['/teach/class/:classId/student/:studentId', [TeachLayout, TeachStudent]],
   ['/teach/class/:classId/attempt/:attemptId', [TeachLayout, TeachAttempt]],
+  ['/live', [ClasseLivePlay]],
+  ['/teach/live', [LiveHostLayout, LiveHostHome]],
+  ['/teach/live/deck/:deckId', [LiveHostLayout, LiveDeckEditor]],
+  ['/teach/live/game/:gameId', [LiveBoardLayout, LiveBoard]],
+  ['/teach/live/report/:gameId', [LiveHostLayout, LiveReport]],
   ['/admin', [AdminLayout, AdminDashboard]],
   ['/admin/questions', [AdminLayout, QuestionList]],
   ['/admin/questions/new', [AdminLayout, QuestionForm]],

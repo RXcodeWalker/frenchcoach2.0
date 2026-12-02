@@ -77,6 +77,9 @@ and may charge `assignment_learn_answer` instead of `learn_answer`. Both decisio
   (`purpose: 'learn'`) when the connection returns, and marked from `/learn/saved` through
   Learn's normal path. Once marked, an answer keeps its feedback and is read again from
   `/learn/saved` with no request, so it never spends a second daily answer. Explore greys out modes marked `needsConnection` in `src/data/features.ts`.
+- **Supabase Realtime (2026-12-02)** carries only Classe Live's per-game Broadcast nudges (`classe-live:<gameId>`,
+  no table publication, no data — `docs/systems/classe-live.md` §3). Public broadcast channels must be allowed in the
+  project's Realtime settings; if they are not, Classe Live falls back to polling and still works.
 - The scoring service (`french-scoring`) is reached directly by the browser via
   `VITE_SCORING_API_URL` — it is not proxied through `vercel.json`.
 - **The Android app (`android/`, 2026-11-03) is not a fourth runtime.** It is a Trusted Web

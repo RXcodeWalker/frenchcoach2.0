@@ -119,6 +119,7 @@ Repo-wide traps are below. **Area-specific traps live in `.claude/rules/`** and 
 | Notifications and weekly emails | `retention-notifications.md` |
 | Public SEO pages | `public-seo-pages.md` |
 | Daily Challenge, leagues, XP caps | `daily-challenge-and-leagues.md` |
+| Classe Live (live class quiz, `/live`, `/teach/live`) | `classe-live.md` |
 | Daily News Flash | `daily-news.md` |
 | Share cards | `share-cards.md` |
 | Junior track | `junior.md` |

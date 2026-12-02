@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Users } from 'lucide-react';
+import { Plus, Radio, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -72,6 +72,8 @@ export function TeachHome() {
       </div>
       {error && <InlineAlert>{error}</InlineAlert>}
 
+      <ClasseLiveCard />
+
       {classes && classes.length > 0 && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {classes.map((c) => (
@@ -92,6 +94,25 @@ export function TeachHome() {
         onCreated={(id) => navigate(`/teach/class/${id}?tab=students`)}
       />
       <JoinAsCoTeacherCard onJoined={(id) => navigate(`/teach/class/${id}`)} />
+    </div>
+  );
+}
+
+/** Classe Live (docs/systems/classe-live.md): the live class quiz, hosted from /teach/live. */
+function ClasseLiveCard() {
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-action bg-action-soft p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface text-action-text">
+          <Radio size={20} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-section text-ink">Classe Live</p>
+          <p className="text-body-s text-ink-muted">A live quiz on the projector — students join on their phones and answer by tapping or speaking.</p>
+        </div>
+      </div>
+      <Button onClick={() => navigate('/teach/live')}>Play with your class</Button>
     </div>
   );
 }
@@ -185,6 +206,7 @@ function BecomeTeacher({ error, onDone }: { error: string | null; onDone: () => 
           students will see.
         </p>
       </div>
+      <ClasseLiveCard />
       {error && <InlineAlert>{error}</InlineAlert>}
       <form
         className="flex flex-col gap-4"
