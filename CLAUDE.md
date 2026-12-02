@@ -24,9 +24,9 @@ Full topology (deploy wiring, env vars, known unknowns): `docs/systems/topology.
 
 ## Core Architectural Rules
 
-1. **Cambridge IGCSE French (0520) only.** No generic rubric engine, no `ExamBoard` abstraction, no multi-board future-proofing. This is referenced in code as "hard-constraint #1" (see `src/domain/igcse/rubric.ts`). See `docs/decisions/0001-cambridge-0520-only.md`.
+1. **Two exam programmes, no abstraction.** The Assessment Engine (`src/domain/igcse/`) scores Cambridge IGCSE French (0520) only — "hard-constraint #1" in `rubric.ts`, ADR 0001. IB DP French B is a second, separately sourced programme in `src/domain/ibdp/` (ADR 0019, spec `docs/systems/ibdp-french-b.md`); the two never import each other. No generic rubric engine, no `ExamBoard` abstraction, no multi-board future-proofing.
 2. **Three-layer scoring pipeline, never collapsed:** deterministic evidence extraction (`evidence/`) → constrained LLM judgement (`judgement/`) → deterministic guardrails (`guardrails/`) → persisted `ScoringEnvelope` (`envelope/`). Don't replace with pure-deterministic or unrestricted-LLM scoring. See `docs/decisions/0002-three-layer-scoring-pipeline.md` and `docs/systems/assessment-engine.md`.
-3. **Every rubric number is sourced.** Mark ranges, band descriptors, and thresholds must trace to official Cambridge documentation — check `src/domain/igcse/rubric.ts`'s own source comments (it cites the specific Teacher/Examiner Notes booklet). Anything uncertain is marked `UNVALIDATED`, not guessed.
+3. **Every rubric number is sourced.** Mark ranges, band descriptors, and thresholds must trace to the programme's official document — for 0520, the Teacher/Examiner Notes booklet cited in `src/domain/igcse/rubric.ts`; for IB, the Language B guide cited page by page in `src/domain/ibdp/` (gaps listed in its `unsourced.ts`). Anything uncertain is marked `UNVALIDATED`, not guessed.
 4. **All frontend app state flows through `AppContext`'s single reducer** + the three localStorage services. Don't introduce parallel state stores for existing app data.
 5. **Calibration and validation datasets stay separate**, and validation-corpus availability is never assumed. Ask before assuming any graded/held-out corpus exists rather than inferring it from code.
 6. **Examiner-voice practice feedback (Learn and the Coached rail) never emits a mark, band, or grade.** See `docs/decisions/0005-examiner-feedback-emits-no-marks.md` and `docs/decisions/0009-feedback-after-marking-cannot-change-marks.md`.
@@ -122,6 +122,7 @@ Repo-wide traps are below. **Area-specific traps live in `.claude/rules/`** and 
 | Daily News Flash | `daily-news.md` |
 | Share cards | `share-cards.md` |
 | Junior track | `junior.md` |
+| IB DP French B (themes, papers, individual oral, editions) | `ibdp.md` |
 
 
 - **"Feedback restructure" (Phase 2.5) was never implemented.** No flag, no code. If older docs or discussion reference it, treat that as describing work that doesn't exist in this codebase.

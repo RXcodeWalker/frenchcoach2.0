@@ -30,3 +30,9 @@ they used to carry.
 - `backend/evaluator_service.py` (the legacy, unreached Python scorer) violates this rule — its
   Communication/Quality-of-Language bands are unsourced. It predates the audited engine and is out
   of scope to fix; see `docs/decisions/0003-node-engine-is-the-authoritative-scorer.md`.
+
+## Amendment — 2026-12-02: a second programme, still no abstraction
+
+ADR 0019 adds IB DP French B as a second, separately sourced programme in `src/domain/ibdp/`. This
+record still governs the Assessment Engine (`src/domain/igcse/`, `scripts/scoring/`, `server/`): it
+scores 0520 only, and there is still no `ExamBoard` abstraction or generic rubric engine.
