@@ -123,14 +123,17 @@ export const STIMULUS_REQUIREMENTS = {
   },
 } as const;
 
-/** What the student should do in the presentation (pp.44, 52). */
+/** What the student should do in the presentation (pp.44, 52; SL list as updated August 2021). */
 export const PRESENTATION_EXPECTATIONS = {
   SL: {
     should: [
       'provide a brief description of the visual stimulus',
       'relate the visual stimulus to the relevant theme from the course',
+      'make clear links to the target culture(s)',
       'express his or her opinions on the ideas implied in the visual stimulus.',
     ],
+    /** Added in the August 2021 update: the target-culture link is what B1's top band requires. */
+    culturalLinks: 'Students who do not make clear links to the target culture(s) will not score full marks for Criterion B1.',
     warning:
       'The presentation must be spontaneous and relate specifically to the content of the visual stimulus provided; pre-learned presentations on generic aspects of a course theme that do not directly focus on the ideas in the visual stimulus provided will not score high marks.',
     source: guide(44),

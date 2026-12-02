@@ -5082,3 +5082,18 @@ marking rules (paraphrased — the papers' licence forbids use by app developers
 ibdp:verify-guide` with `--doc lang-b-updates` and `--doc lang-b-overview-fr`: **636 quotes, 0 not found**; negative control
 (two French topic names altered) caught both. 39 IB tests pass. Still unsourced: reading-section format, the last LB2020
 session, Paper 1 word-range enforcement, grade boundaries, whether May 2019 is the guide's latest update.
+
+## 2026-12-02 — IB DP French B: August 2021 guide, grade boundaries, Gemini report checked
+
+Checked the owner's Gemini Deep Research report claim by claim against what could be opened.
+**Confirmed:** the guide was "Updated May 2019, August 2021" (school-hosted copy, miinaharma.ee). A page-by-page diff with
+the May 2019 copy shows the only changes: the SL oral must "make clear links to the target culture(s)" and "Students who do
+not make clear links to the target culture(s) will not score full marks for Criterion B1" (pp.40, 44), plus bullet glyphs
+on p.24. All criteria, timings and themes are word-for-word unchanged. `ibdp:verify-guide` against the August 2021 copy
+(with --doc updates and French overview): **638 quotes, 0 not found**; against the May 2019 copy exactly the two new lines
+miss. **Grade boundaries:** IB coordinator tables for French B read from third-party mirrors (May 2024 languages excerpt,
+May 2025 full, November 2025 overall): 11 sittings parsed by script with a contiguity check and compared with the typed
+data: 0 mismatches. Gemini's figures for these sittings match. **Not verified (403 from this environment):** the IB
+Instructions for examiners 2026 quotes (word-limit rule, HL B1 book-review cap, Paper 2 rules), the IB retake page, and
+November 2028 as the last LB2020 sitting — recorded as secondary in `unsourced.ts`. Gemini's May 2026 boundaries were not
+used (only a revision site, no coordinator table found). 46 IB tests pass.

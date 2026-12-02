@@ -24,8 +24,11 @@ separate from the 0520 engine: ADR 0019. What it specifies and what to build on 
   assessment May 2029) is announced only. Never serve LB2020 rubric data to a 2029+ candidate as
   if it were theirs — `sourcedEditionForSession` returns `null` for them. Adding LB2029 = transcribe
   the new guide into edition-tagged data, flip its status, extend the tests.
-- **No IB grade (1–7) anywhere** until grade boundaries are sourced (`grade-boundaries`). Marks per
-  criterion against the criterion's maximum are fine.
+- **Grades only as a past-session range** (`pastGradeRange`, ADR 0019 amendment): never "your
+  grade" or "predicted grade". New sessions' boundaries go into `gradeBoundaries.ts` from the IB
+  coordinator table, by script, never typed from a revision site.
+- **The guide edition is the August 2021 update.** Verify against that copy; the May 2019 copy lacks
+  the SL cultural-link lines (p.44). `REPORTED_EXAMINER_NOTES` are unverified hints, never mark rules.
 - **Resolving an `unsourced.ts` item** = replace its uses with a citation, delete the entry, update
   the frozen id list in `__tests__/sources.test.ts`. Adding one is the same deliberate change.
 - **Other IB documents** are cited with `doc(id, pdfPage)` and registered in `IB_DOCUMENTS`; check

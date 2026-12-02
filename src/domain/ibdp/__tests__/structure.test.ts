@@ -18,6 +18,7 @@ import {
   ORAL_CRITERIA,
   ORAL_FORMAT,
   PAPER1_CRITERIA,
+  PRESENTATION_EXPECTATIONS,
   TEXT_CATEGORIES,
   THEMES,
   bandForMark,
@@ -148,6 +149,11 @@ describe('assessment outline', () => {
     ]);
     expect(LISTENING_ITEM_FORMATS.find((f) => f.id === 'gap-fill-max-three-words')?.seenIn).toEqual(['HL']);
     expect(LISTENING_MARKING_RULES.rules.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('requires SL presentations to link to the target culture(s) (August 2021 update)', () => {
+    expect(PRESENTATION_EXPECTATIONS.SL.should).toContain('make clear links to the target culture(s)');
+    expect(PRESENTATION_EXPECTATIONS.SL.culturalLinks).toMatch(/will not score full marks for Criterion B1/);
   });
 
   it('pins the level differences the guide states', () => {

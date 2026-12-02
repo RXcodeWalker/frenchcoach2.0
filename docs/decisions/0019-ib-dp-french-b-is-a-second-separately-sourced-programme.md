@@ -63,3 +63,14 @@ sit a different guide from learners sitting in 2027 and 2028.
   (`canonical.ts`). IB exam papers, specimen papers, markschemes, teacher support material and the
   guide itself are never committed; IB-style practice content is original (the ADR 0008 stance).
 - The app is not affiliated with or endorsed by the IB; product copy must not imply it is.
+
+## Amendment — 2026-12-02: grades as a past-session range
+
+Rule 5 ("no IB grade until boundaries are sourced") is narrowed, not dropped. The IB's coordinator
+grade-boundary tables for 11 French B sittings (May 2024 SL; May 2025 SL and HL; November 2025) are now
+in `src/domain/ibdp/gradeBoundaries.ts`, read from third-party mirrors of the IB documents and
+cross-checked by script. Because boundaries move by session and timezone, the app may show a grade
+**only as the range a mark earned across those past sittings, naming them** (`pastGradeRange`), and
+never as "your grade" or a prediction. Rule 6 still applies first: a range is shown only for a mark the
+app is allowed to show (a sourced objective mark, or an AI criterion mark that has passed its own ADR
+and calibration).

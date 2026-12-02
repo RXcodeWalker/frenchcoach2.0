@@ -55,8 +55,8 @@ describe('IB DP French B sources', () => {
     expect(UNSOURCED_IDS).toEqual([
       'lb2020-last-session',
       'paper2-reading-format',
-      'paper1-word-range-enforcement',
-      'grade-boundaries',
+      'examiner-instructions-2026',
+      'final-mark-formula',
       'lb2020-latest-update',
     ]);
     for (const item of UNSOURCED) {

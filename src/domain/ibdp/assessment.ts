@@ -114,7 +114,7 @@ export interface LevelAssessment {
   externalWeightPercent: number;
   externalDurationMinutes: number;
   internalWeightPercent: number;
-  /** Marks → IB grade 1–7 needs the session's grade boundaries, which the guide does not contain. */
+  /** Marks → IB grade 1–7 is set per session; past sessions' tables are in `gradeBoundaries.ts`. */
   gradeBoundaries: SourceRef;
   paper1: Paper1Spec;
   paper2: Paper2Spec;
@@ -134,7 +134,7 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
     externalWeightPercent: 75,
     externalDurationMinutes: 180,
     internalWeightPercent: 25,
-    gradeBoundaries: unsourced('grade-boundaries'),
+    gradeBoundaries: doc('boundaries-m2025', 1, 'paraphrase'),
     paper1: {
       id: 'paper1',
       skill: 'productive-writing',
@@ -146,7 +146,7 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
       eachTaskFromDifferentTheme: true,
       textTypeChoice: 'from-examination-instructions',
       wordRange: { min: 250, max: 400 },
-      wordRangeEnforcement: unsourced('paper1-word-range-enforcement'),
+      wordRangeEnforcement: unsourced('examiner-instructions-2026'),
       dictionariesAllowed: false,
       testsFactualKnowledge: false,
       source: guideParaphrase(29, 32),
@@ -205,7 +205,7 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
     externalWeightPercent: 75,
     externalDurationMinutes: 210,
     internalWeightPercent: 25,
-    gradeBoundaries: unsourced('grade-boundaries'),
+    gradeBoundaries: doc('boundaries-m2025', 1, 'paraphrase'),
     paper1: {
       id: 'paper1',
       skill: 'productive-writing',
@@ -217,7 +217,7 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
       eachTaskFromDifferentTheme: true,
       textTypeChoice: 'from-examination-instructions',
       wordRange: { min: 450, max: 600 },
-      wordRangeEnforcement: unsourced('paper1-word-range-enforcement'),
+      wordRangeEnforcement: unsourced('examiner-instructions-2026'),
       dictionariesAllowed: false,
       testsFactualKnowledge: false,
       source: guideParaphrase(30, 36),
