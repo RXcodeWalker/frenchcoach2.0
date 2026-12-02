@@ -8,7 +8,7 @@
  */
 
 import type { ComponentId, Level } from './course';
-import { guide, guideParaphrase, unsourced, type SourceRef } from './sources';
+import { doc, guide, guideParaphrase, unsourced, type SourceRef } from './sources';
 
 export interface MinuteRange {
   min: number;
@@ -56,9 +56,25 @@ export interface Paper2Spec {
   testsFactualKnowledge: false;
   markedBy: 'markscheme';
   dictionariesAllowed: false;
-  /** Played twice, pauses, reading time — not in the guide. */
-  audioConduct: SourceRef;
-  itemTypes: SourceRef;
+  /** How the listening section is run — from the cover of the IB's May 2025 French B papers, not the guide. */
+  listeningConduct: ListeningConduct;
+  /** Reading-section item formats and conduct: no reading paper has been read. */
+  readingFormat: SourceRef;
+  source: SourceRef;
+}
+
+export interface ListeningConduct {
+  audioTexts: 3;
+  /** Each audio text is played twice. */
+  playsPerText: 2;
+  /** Pause before each text is repeated. */
+  pauseBeforeRepeatMinutes: 2;
+  /** Reading time at the start of each audio text. */
+  readingTimePerTextMinutes: 4;
+  /** Each question is worth 1 mark unless the paper says otherwise. */
+  defaultMarksPerQuestion: 1;
+  /** Notes are allowed in the spaces provided and are not marked. */
+  notesMarked: false;
   source: SourceRef;
 }
 
@@ -149,8 +165,16 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
       testsFactualKnowledge: false,
       markedBy: 'markscheme',
       dictionariesAllowed: false,
-      audioConduct: unsourced('paper2-audio-conduct'),
-      itemTypes: unsourced('paper2-item-types'),
+      listeningConduct: {
+        audioTexts: 3,
+        playsPerText: 2,
+        pauseBeforeRepeatMinutes: 2,
+        readingTimePerTextMinutes: 4,
+        defaultMarksPerQuestion: 1,
+        notesMarked: false,
+        source: doc('french-b-sl-p2-listening-m25', 2, 'paraphrase'),
+      },
+      readingFormat: unsourced('paper2-reading-format'),
       source: guideParaphrase(29, 32),
     },
     individualOral: {
@@ -212,8 +236,16 @@ export const ASSESSMENT: Record<Level, LevelAssessment> = {
       testsFactualKnowledge: false,
       markedBy: 'markscheme',
       dictionariesAllowed: false,
-      audioConduct: unsourced('paper2-audio-conduct'),
-      itemTypes: unsourced('paper2-item-types'),
+      listeningConduct: {
+        audioTexts: 3,
+        playsPerText: 2,
+        pauseBeforeRepeatMinutes: 2,
+        readingTimePerTextMinutes: 4,
+        defaultMarksPerQuestion: 1,
+        notesMarked: false,
+        source: doc('french-b-hl-p2-listening-m25', 2, 'paraphrase'),
+      },
+      readingFormat: unsourced('paper2-reading-format'),
       source: guideParaphrase(30, 36),
     },
     individualOral: {
@@ -279,4 +311,73 @@ export const EXAM_RULES = {
   paper1HlDemand:
     'the nature of the tasks set will require more complex language and structures, as well as demanding higher-order thinking skills such as analysis, evaluation, synthesis and interpretation.',
   source: guide(31, 36),
+} as const;
+
+// ── Paper 2 listening: item formats and marking (May 2025 French B papers) ──────────────────────
+// Paraphrased FORMAT facts only. The papers' licence forbids use by app developers, so no passage,
+// question, option, answer or transcript from them may enter the repository (spec `ibdp §6`).
+
+export type ListeningItemFormat =
+  | 'short-answer'
+  | 'who-says-what'
+  | 'multiple-choice-abc'
+  | 'choose-n-true-statements'
+  | 'gap-fill-max-three-words';
+
+export interface ListeningItemFormatSpec {
+  id: ListeningItemFormat;
+  description: string;
+  /** Levels whose May 2025 paper used it. */
+  seenIn: readonly Level[];
+  source: SourceRef;
+}
+
+export const LISTENING_ITEM_FORMATS: readonly ListeningItemFormatSpec[] = [
+  {
+    id: 'short-answer',
+    description: 'Open question answered in a few French words (1 mark each).',
+    seenIn: ['SL', 'HL'],
+    source: doc('french-b-sl-p2-listening-m25', 3, 'paraphrase'),
+  },
+  {
+    id: 'who-says-what',
+    description: 'For each statement, tick which speaker said or thinks it: speaker 1, speaker 2, or both (1 mark each).',
+    seenIn: ['SL', 'HL'],
+    source: doc('french-b-sl-p2-listening-m25', 5, 'paraphrase'),
+  },
+  {
+    id: 'multiple-choice-abc',
+    description: 'Complete a sentence by choosing one of three options A–C (1 mark each).',
+    seenIn: ['SL', 'HL'],
+    source: doc('french-b-sl-p2-listening-m25', 7, 'paraphrase'),
+  },
+  {
+    id: 'choose-n-true-statements',
+    description: 'Choose the five true statements from a list of ten (one 5-mark question).',
+    seenIn: ['SL', 'HL'],
+    source: doc('french-b-sl-p2-listening-m25', 8, 'paraphrase'),
+  },
+  {
+    id: 'gap-fill-max-three-words',
+    description: 'Fill the gaps in a note or summary with at most three words each, taken from the audio (1 mark each).',
+    seenIn: ['HL'],
+    source: doc('french-b-hl-p2-listening-m25', 3, 'paraphrase'),
+  },
+];
+
+/**
+ * How listening answers are marked (May 2025 SL markscheme, general instructions and notes, paraphrased).
+ * The rules an automatic Paper 2 checker must implement.
+ */
+export const LISTENING_MARKING_RULES = {
+  rules: [
+    'A written answer earns no mark if it is incomplete, or if it adds information that is irrelevant or shifts the focus of the answer; other words with the same meaning as the expected answer are accepted.',
+    'Spelling and grammar mistakes are accepted if they do not change the meaning — except in gap-fill items, where the answer must fit the gap grammatically.',
+    'Any spelling that reads phonetically as the right French word is accepted; only words spelled in French count.',
+    'A longer answer is accepted if it keeps the expected meaning and stays comprehensible and relevant to the question.',
+    'For option items, if two answers are given (one in the box, one outside), only the one in the box is marked.',
+    'Words in brackets in a markscheme answer are optional; alternatives are separated by a slash.',
+  ],
+  // General instructions p.3; the phonetic-spelling and longer-answer notes follow the Texte C table (p.6).
+  source: doc('french-b-sl-p2-listening-m25-ms', 3, 'paraphrase'),
 } as const;

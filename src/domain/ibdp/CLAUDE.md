@@ -12,8 +12,8 @@ separate from the 0520 engine: ADR 0019. What it specifies and what to build on 
 - **Every value is sourced.** Use `guide(page)` (verbatim), `guideParaphrase` / `guideInferred`, or
   `unsourced(id)` with an entry in `unsourced.ts`. Page numbers are the guide's **printed** pages.
   Never type an IB number or descriptor from memory or from a revision site.
-- **Inside an object whose `source` is `guide(...)`, every string is verbatim** — except `id`,
-  `level`, `french` and keys starting with `app` (app-authored labels). Adding a non-quote string to
+- **Inside an object whose `source` is `guide(...)`, every string is verbatim** — except `id`
+  `level` and keys starting with `app` (app-authored labels). Adding a non-quote string to
   such an object? Name its key `app…` or move it out. After any change to quoted text, run
   `npm run ibdp:verify-guide -- <guide.pdf outside the repo>` and log the result in
   `verification-log.md`. A new data file must be added to `exactQuotes.ts`'s `DATA_MODULES`.
@@ -28,5 +28,8 @@ separate from the 0520 engine: ADR 0019. What it specifies and what to build on 
   criterion against the criterion's maximum are fine.
 - **Resolving an `unsourced.ts` item** = replace its uses with a citation, delete the entry, update
   the frozen id list in `__tests__/sources.test.ts`. Adding one is the same deliberate change.
+- **Other IB documents** are cited with `doc(id, pdfPage)` and registered in `IB_DOCUMENTS`; check
+  their quotes with `--doc <id>=<pdf>` on the verify command. IB exam papers and markschemes carry a
+  licence naming app developers: cite them `paraphrase` only, for format facts, never content.
 - **Never commit** the guide, IB papers, specimen papers, markschemes or teacher support material,
   to either repository.

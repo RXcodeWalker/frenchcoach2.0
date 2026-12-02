@@ -8,7 +8,8 @@ and live — never renumber a section** (cite as `ibdp §N`).
 **Status (2026-12-02): foundation only.** The sourced data module `src/domain/ibdp/` is built and
 tested; no screen, route, prompt, backend endpoint or content bank exists yet. Every IB fact below
 comes from the IB *Language B guide* (first assessment 2020, published February 2018, updated May
-2019) by printed page, or is listed in `src/domain/ibdp/unsourced.ts` with what would resolve it.
+2019) by printed page, from another IB document listed in `IB_DOCUMENTS` (`sources.ts`) by PDF page,
+or is listed in `src/domain/ibdp/unsourced.ts` with what would resolve it.
 The code is authoritative for values; this page explains them and sets the rules.
 
 ## §1 What the course is
@@ -33,7 +34,7 @@ today's date (`editionForSession`).
 | Edition | Governs | Status |
 |---|---|---|
 | `LB2020` | May 2020 → November 2028 (end date inferred) | **Sourced**: transcribed with page citations |
-| `LB2029` | May 2029 onward | **Announced only**: reported launch February 2027, first teaching August 2027; same five themes and components, reworded oral top bands for B2 and C (secondary sources) |
+| `LB2029` | May 2029 onward | **Announced, not transcribed.** The IB's "Language B updates" page (02 April 2026): launched February 2027, first teaching August 2027, first assessment May 2029; same five themes; "no changes to the assessment model or the assessed components"; only the second descriptor of the 5–6 band of oral criteria B2 and C is reworded |
 
 Rules:
 
@@ -50,14 +51,18 @@ Rules:
 
 Identities · Experiences · Human ingenuity · Social organization · Sharing the planet (`THEMES`,
 pp.18–20). Each has a guiding principle, optional recommended topics (29 in all) and four possible
-questions. In French: *Identités, Expériences, Ingéniosité humaine, Organisation sociale, Partage de
-la planète* (`theme-names-fr`, secondary — the French edition of the guide was not readable here).
+questions. The IB's own French — theme names, guiding principles and all 29 topic names — is in each
+theme's `french` block, verbatim from the IB course overview *Aperçu du cours — Langue B* (p.2):
+*Identités, Expériences, Ingéniosité humaine, Organisation sociale, Partage de la planète*. Use these
+in French UI and on oral stimulus labels. In French, SL/HL are *NM/NS*, Paper 1/2 *Épreuve 1/2*, the
+oral *examen oral individuel*, and the five concepts *destinataire, contexte, but, sens, variation*
+(same overview).
 
 ### §3.2 Prescribed vs optional — say it right
 
 The **themes are prescribed** and "must all be addressed equally"; the **topics and possible
 questions are not prescribed** — "indicative content" (p.18). Product copy never calls a topic
-"required" or "on the exam". Topic French labels (`appLabelFr`) are the app's own translations.
+"required" or "on the exam".
 
 ### §3.3 Conceptual understanding
 
@@ -123,9 +128,22 @@ tested (p.32).
 
 - Separate listening and reading sections; three audio and three written passages "drawn from all
   five themes"; **passages and answers are in French** (p.32).
-- Marked with question-specific **markschemes**, not criteria (p.31). Item formats, how often audio
-  is played and reading time come from sample papers, not the guide (`paper2-audio-conduct`,
-  `paper2-item-types` — secondary: each audio reportedly played twice).
+- Marked with question-specific **markschemes**, not criteria (p.31).
+- **Listening conduct** (`listeningConduct`, from the cover of the IB's May 2025 French B SL and HL
+  papers): three audio texts; **4 minutes' reading before each text; each text played twice with a
+  2-minute pause before the repeat**; 1 mark per question unless stated; notes allowed and not marked.
+- **Listening item formats seen** (`LISTENING_ITEM_FORMATS`): short French answers; "who says what"
+  (speaker 1 / speaker 2 / both); A–C multiple choice; choose the five true statements out of ten
+  (one 5-mark item); and, at HL only, gap-fill with at most three words. One session's papers, so
+  treat the mix as typical, not fixed.
+- **Listening marking** (`LISTENING_MARKING_RULES`, May 2025 SL markscheme): same-meaning wording
+  accepted; incomplete answers or answers with irrelevant/shifting extra information get no mark;
+  spelling and grammar errors tolerated unless they change the meaning (gap-fill must fit
+  grammatically); phonetically right French spelling accepted; only French words count.
+- **Reading**: format not yet sourced (`paper2-reading-format`).
+- **Licence:** those papers and markscheme forbid use by "app developers". The repository holds
+  format facts only (paraphrased, never `exact`; a test enforces it) — never a passage, question,
+  option, answer or transcript from them, and the PDFs are never committed.
 - Texts reflect "linguistic variation and regional accents" (p.32): a listening bank must use
   francophone voices beyond metropolitan France.
 
@@ -176,6 +194,8 @@ Total 12–15 minutes; moderators stop listening after 15. Rules a simulator mus
 
 ## §9 Honesty rules for the product
 
+0. IB exam papers, markschemes and specimen material are never reproduced or adapted into app
+   content — their licence names app developers explicitly.
 1. Not affiliated with or endorsed by the IB; never "official IB" practice, "IB-approved", or the IB
    logo.
 2. Never call a topic required (§3.2), a text-type list "the Paper 1 list" (§3.4), or an estimate an
@@ -231,17 +251,17 @@ From `src/domain/ibdp/unsourced.ts`, plus product decisions. Each needs the owne
 1. **Access to the IB programme resource centre** (through a school or teacher)? It holds specimen
    papers, markschemes, subject reports, grade boundaries and teacher-support IO samples with marks —
    the calibration set any AI marker needs (§8).
-2. **Paper 2 conduct** (`paper2-audio-conduct`, `paper2-item-types`): download the public French B
-   sample listening papers from ibo.org in a browser (outside both repositories) and resolve them.
-3. **French theme names** (`theme-names-fr`): confirm from the French edition of the guide.
+2. **Paper 2 reading** (`paper2-reading-format`): a French B reading paper and markscheme (SL, HL).
+3. **Last LB2020 session** (`lb2020-last-session`): whether November 2028 is last, and resit rules.
 4. **Marks policy** (§8): practice feedback with or without criterion marks, and the calibration gate.
 5. **Who first:** SL or HL, May 2027 or May 2028 candidates (both on `LB2020`).
 6. **February 2027:** transcribe the revised guide (`LB2029`, §13) before August 2027 first teaching.
 
 ## §13 Extending and verifying
 
-- Every verbatim string is checked against a local guide PDF on its cited page(s):
-  `npm run ibdp:verify-guide -- <path outside the repo>` (needs `pdftotext`). Log runs in
+- Every verbatim string is checked against local PDFs on its cited page(s):
+  `npm run ibdp:verify-guide -- <guide.pdf> --doc lang-b-updates=<pdf> --doc lang-b-overview-fr=<pdf>`
+  (paths outside the repo; needs `pdftotext`). Log runs in
   `verification-log.md`.
 - New data lives in `src/domain/ibdp/` with citations; working rules are in its `CLAUDE.md`.
 - A new edition: add its document to `sources.ts`, edition-tag the data, extend `editions.ts`,

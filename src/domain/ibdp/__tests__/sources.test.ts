@@ -3,7 +3,7 @@
  * reference points at a listed item, and the unsourced list only changes on purpose.
  */
 import { describe, expect, it } from 'vitest';
-import { LB2020_GUIDE, UNSOURCED, UNSOURCED_IDS, type SourceRef } from '../index';
+import { IB_DOCUMENTS, LB2020_GUIDE, UNSOURCED, UNSOURCED_IDS, type SourceRef } from '../index';
 import { collectExactQuotes } from '../exactQuotes';
 import * as data from '../index';
 
@@ -11,7 +11,7 @@ function allSourceRefs(value: unknown, out: SourceRef[] = []): SourceRef[] {
   if (Array.isArray(value)) value.forEach((item) => allSourceRefs(item, out));
   else if (typeof value === 'object' && value !== null) {
     const kind = (value as { kind?: unknown }).kind;
-    if (kind === 'guide' || kind === 'unsourced') out.push(value as SourceRef);
+    if (kind === 'guide' || kind === 'document' || kind === 'unsourced') out.push(value as SourceRef);
     else Object.values(value).forEach((child) => allSourceRefs(child, out));
   }
   return out;
@@ -36,6 +36,15 @@ describe('IB DP French B sources', () => {
     }
   });
 
+  it('cites only listed IB documents', () => {
+    for (const ref of refs) if (ref.kind === 'document') expect(Object.keys(IB_DOCUMENTS)).toContain(ref.document);
+  });
+
+  it('never quotes the licensed May 2025 papers or markscheme verbatim (format facts only)', () => {
+    const licensed = ['french-b-sl-p2-listening-m25', 'french-b-hl-p2-listening-m25', 'french-b-sl-p2-listening-m25-ms'];
+    for (const ref of refs) if (ref.kind === 'document' && licensed.includes(ref.document)) expect(ref.classification).not.toBe('exact');
+  });
+
   it('points every unsourced reference at a listed item, and every listed item is used', () => {
     const used = new Set(refs.filter((r) => r.kind === 'unsourced').map((r) => (r as { id: string }).id));
     for (const id of used) expect(UNSOURCED_IDS).toContain(id);
@@ -44,13 +53,8 @@ describe('IB DP French B sources', () => {
 
   it('freezes the unsourced list — resolving or adding an item is a deliberate change', () => {
     expect(UNSOURCED_IDS).toEqual([
-      'french-b-sl-and-hl',
-      'theme-names-fr',
       'lb2020-last-session',
-      'lb2029-timeline',
-      'lb2029-changes',
-      'paper2-audio-conduct',
-      'paper2-item-types',
+      'paper2-reading-format',
       'paper1-word-range-enforcement',
       'grade-boundaries',
       'lb2020-latest-update',
