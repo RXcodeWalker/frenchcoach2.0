@@ -5043,7 +5043,7 @@ exam dates or candidate-ID rules are included. Tests: `hubContent.test.ts` (cycl
 `rubric.ts`, sourced items, stable checklist ids) and `ExamHub.test.tsx` (countdown, cycle, explorer, rules, checklist).
 The full suite passes except `feedbackContractFixtures`, which needs the `backend/` clone (absent in this environment).
 
-## 2026-12-02 — Classe Live (live class quiz), built; backend migration NOT yet applied to production
+## 2026-12-02 — Classe Live (live class quiz); backend migration applied to production 2026-12-02
 
 Backend migration `20261202090000_classe_live.sql` applied with every other migration on PGlite
 (`run_all_migrations.mjs`): `classe_live_test.sql` passes (ALL PASSED) — normaliser vectors, question validation, no client
@@ -5054,5 +5054,5 @@ End to end in Chromium (Playwright) against the real migration on PGlite behind 
 Realtime (so the polling fallback): host home → setup → lobby with QR → two phones join (iPhone 13 emulation), duplicate name
 refused → question → auto-reveal when both answered → leaderboard → Space advances → reveal early → End game → podium →
 report; then a word-list deck in the editor → say-it question answered by typing on a Pixel 7 emulation → phone reload keeps
-its seat. **Not verified:** the hosted project (migration not applied), Supabase Realtime itself, browser speech recognition on
+its seat. Applied to production the same day; smoke check there: `_live_norm` vector, `live_join` → no_game, anon has no read on `live_games` and cannot call `live_create_game`. **Not verified:** a full game on the hosted project, Supabase Realtime itself, browser speech recognition on
 a real phone, a real classroom network or projector.

@@ -72,7 +72,7 @@ export const FEATURE_FLAGS = {
   // Rollback: 'coming-soon'.
   teacherDashboard: 'live',
   // docs/systems/classe-live.md — Classe Live, the live class quiz: students join at /live with a code (no
-  // account), any signed-in account hosts at /teach/live. Needs backend migration 20261202090000; without it
+  // account), any signed-in account hosts at /teach/live. Needs backend migration 20261202090000 (applied to production 2026-12-02); without it
   // the screens say "being switched on" (the RPCs answer PGRST202). Rollback: 'coming-soon' (/live stops
   // answering before the gates, the host routes show Coming soon).
   classeLive: 'live',
