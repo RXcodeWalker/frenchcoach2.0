@@ -35,6 +35,7 @@ Depth 2. Four live categories, one archive.
 - `systems/daily-challenge-and-leagues.md` — the server-marked Daily Challenge, lazily-joined weekly leagues and the XP ledger's per-source caps (§-numbered, cited as `daily-challenge-and-leagues §N` — do not renumber)
 - `systems/achievements.md` — the achievement set and its design rules: honest, reachable, ids permanent
 - `systems/parent-view.md` — the shared read-only parent dashboard and the weekly parent email's link to it
+- `systems/ibdp-french-b.md` — IB DP French B (Language B SL/HL): the course, guide editions keyed by exam session, themes, text types, Paper 1, Paper 2, the individual oral and its conduct rules, marking principles, honesty rules, the mode map and open questions; foundation in `src/domain/ibdp/` (ADR 0019; §-numbered, cited as `ibdp §N` — do not renumber)
 - `systems/my-plan.md` — My Plan (`/plan`): the path to the exam that replaced the Roadmap, Mastery Journey and Fluency Heatmap stubs; a reader of the coach brain, week plan, learner model and outcome log
 - `guides/content-authoring.md` — content-authoring rules for the question bank
 - `guides/review/` — generated G2 review sheet (`0520-g2-review.md`) and its English glosses source; regenerate, never hand-edit
@@ -42,7 +43,7 @@ Depth 2. Four live categories, one archive.
 - `guides/learn-demands.md` — Learn demand-tagging rules
 - `guides/learn-marking-test-protocol.md` — the pre-registered 22-answer test set rules, stages, budget and pass gates G1–G14 for the Learn marking ladder
 - `guides/development.md` — commands, the three test suites, the Assessment-Engine change procedure
-- `decisions/0001-cambridge-0520-only.md` through `0018-voice-visuals-show-shape-never-verdict.md` — ADRs (`0014` is Premium, `0016` the learner model, `0017` is why Verb Gym's verb data is written here and no GPL/CC BY-SA table is imported, `0018` on-device voice visuals)
+- `decisions/0001-cambridge-0520-only.md` through `0019-ib-dp-french-b-is-a-second-separately-sourced-programme.md` — ADRs (`0014` is Premium, `0016` the learner model, `0017` is why Verb Gym's verb data is written here and no GPL/CC BY-SA table is imported, `0018` on-device voice visuals, `0019` IB DP French B as a second programme)
 - `archive/` — historical documents; see `archive/README.md`
 
 ## Authority model
@@ -56,6 +57,7 @@ Not a ranked list — a routing table by question type, plus explicit conflict p
 | **What does the system do right now?** | The running code | Tests *evidence* this; they do not define it. |
 | **What is it supposed to do?** | `docs/decisions/` (constraints) and `docs/systems/` (specs) | Where a spec and an ADR conflict, the ADR wins — it is the narrower, deliberate decision. |
 | **What are the security / data-access rules?** | The deployed Supabase schema; `backend/supabase/migrations/` is its only in-repo record, read in date order; `backend/supabase/tests/*.test.mjs` is the executable spec of RPC contracts | `data-model.md` explains the model; it is never the source for a specific policy or grant. |
+| **What are the IB DP French B criteria and assessment values?** | The IB *Language B guide* (first assessment 2020), as transcribed in `src/domain/ibdp/` with `guide(page)` citations and checked by `npm run ibdp:verify-guide` | Anything not in the guide is listed in `src/domain/ibdp/unsourced.ts`. Never a revision site. |
 | **What are the Cambridge rubric values?** | The official Cambridge Teacher/Examiner Notes booklet, as transcribed in `src/domain/igcse/rubric.ts` with `exactSource(...)` citations | Any number lacking a source is `UNVALIDATED` by definition. No other file — in any language — is a rubric source. |
 | **What routes / feature states / storage keys exist?** | `src/config/routes.ts`, `src/config/featureFlags.ts`, `src/services/persistence/storage.ts` | Machine-enforced. Docs link to them, never restate them. |
 | **What are the content-authoring rules?** | `docs/guides/*` and their checkers | If guide and checker disagree, the checker is a bug — file it, don't route around it. |

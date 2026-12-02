@@ -44,6 +44,7 @@
     "voices:record": "tsx scripts/tts/recordVoices.ts",
     "voices:timings": "tsx scripts/tts/alignVoices.ts",
     "judge:check": "tsx --tsconfig tsconfig.scripts.json scripts/scoring/judgeCheck.ts",
+    "ibdp:verify-guide": "tsx --tsconfig tsconfig.scripts.json scripts/ibdp/verifyGuideQuotes.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e:exam": "playwright test -c playwright.config.ts",

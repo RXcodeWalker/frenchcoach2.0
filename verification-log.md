@@ -5056,3 +5056,17 @@ refused → question → auto-reveal when both answered → leaderboard → Spac
 report; then a word-list deck in the editor → say-it question answered by typing on a Pixel 7 emulation → phone reload keeps
 its seat. Applied to production the same day; smoke check there: `_live_norm` vector, `live_join` → no_game, anon has no read on `live_games` and cannot call `live_create_game`. **Not verified:** a full game on the hosted project, Supabase Realtime itself, browser speech recognition on
 a real phone, a real classroom network or projector.
+
+## 2026-12-02 — IB DP French B foundation (`src/domain/ibdp/`, ADR 0019)
+
+Source: IB *Language B guide*, Diploma Programme, first assessment 2020, "Published February 2018 / Updated May 2019"
+(79-page PDF, printed pages 1–69), read from a copy held outside both repositories. Every string in a `guide(...)`-sourced
+object was checked on its cited printed page(s) with `npm run ibdp:verify-guide`: **597 quotes, 0 not found.** Negative
+control: changing one comma in an HL descriptor and one criterion's page from 34 to 33 produced 22 misses, then 0 after
+restoring. Tests: `src/domain/ibdp/__tests__/` (34 tests: weights 25/50/25 sum to 100, Paper 2 25+40 marks, oral parts
+3–4/4–5/5–6 = 12–15 min, criteria A/B/C = 30 and A/B1/B2/C = 30 with contiguous bands, 5 themes / 29 topics, 11 command
+terms, edition resolution, isolation both ways, frozen unsourced list). **Not verified:** anything in `unsourced.ts` —
+the French theme names, Paper 2 audio conduct and item types, the revised 2029 course (dates and changes come from search
+summaries of an ibo.org page this environment could not open, plus revision sites), the guide being the latest LB2020
+update, and how Paper 1 word ranges are enforced. No grade boundaries are held. No IB-marked samples were seen, so no
+marking has been calibrated.
