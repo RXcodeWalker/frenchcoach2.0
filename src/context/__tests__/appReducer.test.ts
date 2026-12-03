@@ -48,6 +48,8 @@ function baseState(overrides: { profile?: Partial<UserProfile> } = {}) {
     firstsSeen: [],
     notebook: [] as NotebookEntry[],
     learnerTrack: 'exam' as const,
+    examProgramme: 'igcse0520' as const,
+    ibdpProfile: null,
     junior: emptyJuniorState(),
     lastUnlockedAchievement: null,
     newLevelReached: null,
@@ -237,6 +239,67 @@ describe('Junior track reducer actions (Batch 3A)', () => {
     expect(s.topicMastery).toBe(base.topicMastery);
     expect(s.activeSession).toBeNull();
     expect(Object.keys(localStorage).sort()).toEqual(['frenchCoach_junior::user-1', 'frenchCoach_learnerTrack::user-1']);
+  });
+});
+
+describe('IB programme reducer actions', () => {
+  const prevScope = getStorageScope();
+  const profile = { level: 'HL' as const, session: { series: 'may' as const, year: 2028 } };
+  beforeEach(() => { localStorage.clear(); setStorageScope('user-1'); });
+  afterEach(() => { if (prevScope) setStorageScope(prevScope); });
+
+  it('SET_EXAM_PROGRAMME persists under the account-scoped key', () => {
+    const next = reducer(baseState(), { type: 'SET_EXAM_PROGRAMME', programme: 'ibdp' });
+    expect(next.examProgramme).toBe('ibdp');
+    expect(JSON.parse(localStorage.getItem('frenchCoach_examProgramme::user-1') ?? 'null')).toBe('ibdp');
+    expect(localStorage.getItem('frenchCoach_examProgramme')).toBeNull();
+  });
+
+  it('setting the programme already chosen is a no-op', () => {
+    const s = baseState();
+    expect(reducer(s, { type: 'SET_EXAM_PROGRAMME', programme: 'igcse0520' })).toBe(s);
+  });
+
+  it('SET_IBDP_PROFILE persists a valid profile and clears with null', () => {
+    const next = reducer(baseState(), { type: 'SET_IBDP_PROFILE', profile });
+    expect(next.ibdpProfile).toEqual(profile);
+    expect(JSON.parse(localStorage.getItem('frenchCoach_ibdpProfile::user-1') ?? 'null')).toEqual(profile);
+    const cleared = reducer(next, { type: 'SET_IBDP_PROFILE', profile: null });
+    expect(cleared.ibdpProfile).toBeNull();
+    expect(localStorage.getItem('frenchCoach_ibdpProfile::user-1')).toBeNull();
+  });
+
+  it('SET_IBDP_PROFILE refuses an invalid profile instead of storing it', () => {
+    const bad = { level: 'XL', session: { series: 'may', year: 2028 } } as never;
+    const next = reducer(baseState(), { type: 'SET_IBDP_PROFILE', profile: bad });
+    expect(next.ibdpProfile).toBeNull();
+    expect(localStorage.getItem('frenchCoach_ibdpProfile::user-1')).toBeNull();
+  });
+
+  it('an invalid non-null profile leaves a saved profile untouched; only an explicit null removes it', () => {
+    const saved = reducer(baseState(), { type: 'SET_IBDP_PROFILE', profile });
+    const bad = { level: 'XL', session: { series: 'may', year: 2028 } } as never;
+    expect(reducer(saved, { type: 'SET_IBDP_PROFILE', profile: bad })).toBe(saved);
+    expect(JSON.parse(localStorage.getItem('frenchCoach_ibdpProfile::user-1') ?? 'null')).toEqual(profile);
+    expect(reducer(saved, { type: 'SET_IBDP_PROFILE', profile: null }).ibdpProfile).toBeNull();
+  });
+
+  it('the mirror actions change state without writing', () => {
+    let s = reducer(baseState(), { type: 'MIRROR_EXAM_PROGRAMME', programme: 'ibdp' });
+    s = reducer(s, { type: 'MIRROR_IBDP_PROFILE', profile });
+    expect(s.examProgramme).toBe('ibdp');
+    expect(s.ibdpProfile).toEqual(profile);
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it('touches nothing but its own two keys', () => {
+    const base = baseState();
+    let s = reducer(base, { type: 'SET_EXAM_PROGRAMME', programme: 'ibdp' });
+    s = reducer(s, { type: 'SET_IBDP_PROFILE', profile });
+    expect(s.profile).toBe(base.profile);
+    expect(s.recentSessions).toBe(base.recentSessions);
+    expect(s.learnerTrack).toBe('exam');
+    expect(Object.keys(localStorage).sort()).toEqual(['frenchCoach_examProgramme::user-1', 'frenchCoach_ibdpProfile::user-1']);
   });
 });
 

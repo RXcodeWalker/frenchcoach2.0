@@ -97,9 +97,21 @@ export function hasCommandModifier(e: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' 
   return e.ctrlKey || e.metaKey || e.altKey;
 }
 
-export function navShortcutFor(key: string): NavShortcut | undefined {
+/** The Exam shortcut goes to the IB hub for an IB French B learner. */
+export function navShortcutsFor(ib = false): readonly NavShortcut[] {
+  return ib ? NAV_SHORTCUTS.map(s => (s.key === 'e' ? { key: 'e', path: '/ib', label: 'Go to IB French B' } : s)) : NAV_SHORTCUTS;
+}
+
+export function shortcutGroupsFor(ib = false): readonly ShortcutGroup[] {
+  if (!ib) return SHORTCUT_GROUPS;
+  return SHORTCUT_GROUPS.map(g => g.title === 'Move around'
+    ? { ...g, items: [...navShortcutsFor(true).map(s => ({ keys: [CHORD_PREFIX, s.key], label: s.label })), ...g.items.slice(NAV_SHORTCUTS.length)] }
+    : g);
+}
+
+export function navShortcutFor(key: string, ib = false): NavShortcut | undefined {
   const k = key.toLowerCase();
-  return NAV_SHORTCUTS.find(s => s.key === k);
+  return navShortcutsFor(ib).find(s => s.key === k);
 }
 
 export const SHORTCUT_HELP_EVENT = 'fc:shortcut-help';

@@ -22,6 +22,9 @@ export const STORAGE_KEYS = {
   // never synced, never part of a Session/XP/mastery write (see domain/junior/__tests__/juniorIsolation.test.ts).
   learnerTrack:   'frenchCoach_learnerTrack',
   junior:         'frenchCoach_junior',
+  // IB DP French B (ibdp §2, §10): the exam programme and the learner's level + exam session. Account-scoped, local only, never synced.
+  examProgramme:  'frenchCoach_examProgramme',
+  ibdpProfile:    'frenchCoach_ibdpProfile',
   darkMode:       'frenchCoach_darkMode',
   // Sound effects on/off (Profile → Sound effects). A device preference like darkMode: raw 'true'/'false', default on.
   soundEnabled:   'frenchCoach_soundEnabled',

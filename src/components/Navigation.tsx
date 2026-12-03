@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { Screen } from '../types';
-import { BarChart3, BookOpen, Compass, GraduationCap, Home, Keyboard, MessageSquare, Sprout, User } from 'lucide-react';
+import { BarChart3, BookMarked, BookOpen, Compass, GraduationCap, Home, Keyboard, MessageSquare, Sprout, User } from 'lucide-react';
 import { requestShortcutHelp } from '../lib/keyboardShortcuts';
 import { useShellChrome } from './layout/shellChrome';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
+import { isIbLearner } from '../features/ibdp/profile';
 import { ContactDialog } from '../features/contact/ContactDialog';
 
 type NavItem = { id: Screen; label: string; Icon: typeof Home };
@@ -22,8 +23,13 @@ const NAV_ITEMS: NavItem[] = [
 
 const JUNIOR_TAB: NavItem = { id: 'junior', label: 'Junior', Icon: Sprout };
 
-function navItems(juniorTab: boolean): NavItem[] {
-  return juniorTab ? NAV_ITEMS.map(item => (item.id === 'exam' ? JUNIOR_TAB : item)) : NAV_ITEMS;
+// IB Diploma French B replaces the Exam tab for an exam-track learner on that programme (ADR 0019).
+const IB_TAB: NavItem = { id: 'ib', label: 'IB French B', Icon: BookMarked };
+
+/** Junior wins over the IB programme, which wins over the default Exam tab. */
+function navItems(juniorTab: boolean, ibTab = false): NavItem[] {
+  if (juniorTab) return NAV_ITEMS.map(item => (item.id === 'exam' ? JUNIOR_TAB : item));
+  return ibTab ? NAV_ITEMS.map(item => (item.id === 'exam' ? IB_TAB : item)) : NAV_ITEMS;
 }
 
 const toPath = (id: Screen): string => id === 'home' ? '/' : `/${id}`;
@@ -49,7 +55,7 @@ export function SideRail({ keyHint = true }: { /** Show the `?` key in the keybo
   const { dockHidden } = useShellChrome();
   const { user } = useAuth();
   const { state } = useApp();
-  const items = navItems(state.learnerTrack === 'junior');
+  const items = navItems(state.learnerTrack === 'junior', isIbLearner(state));
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const active = activeNavIndex(location.pathname, items);
 

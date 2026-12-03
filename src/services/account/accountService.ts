@@ -147,6 +147,8 @@ export async function deleteMyAccount(): Promise<void> {
   storageRemove(STORAGE_KEYS.fluencyDrills);
   storageRemove(STORAGE_KEYS.learnerTrack);
   storageRemove(STORAGE_KEYS.junior);
+  storageRemove(STORAGE_KEYS.examProgramme);
+  storageRemove(STORAGE_KEYS.ibdpProfile);
   storageRemove(STORAGE_KEYS.coachOutcomeLog);
   storageRemove(STORAGE_KEYS.coachWeeklyReview);
   storageRemove(STORAGE_KEYS.coachExamLosses);

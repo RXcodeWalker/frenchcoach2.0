@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { route } from './components/motion/variants';
 import { ShellChromeProvider } from './components/layout/ShellChromeProvider';
 import { NavRailContext } from './components/layout/shellChrome';
+import { isIbLearner } from './features/ibdp/profile';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicRoutes } from './PublicRoutes';
@@ -52,6 +53,7 @@ import {
   LiveReport,
   Home,
   JuniorHome,
+  IbHub,
   MissionPlayer,
   Learn,
   LearnSounds,
@@ -212,6 +214,7 @@ function SavedAnswerUploader() {
 
 function MainLayout() {
   const location = useLocation();
+  const { state: appState } = useApp();
   // Launch scope: hidden features redirect home instead of rendering.
   if (isHiddenPath(location.pathname)) return <Navigate to="/" replace />;
   return (
@@ -240,7 +243,7 @@ function MainLayout() {
       <GlobalCelebrations />
       <SignInWelcome />
       <TourHost />
-      <KeyboardShortcuts />
+      <KeyboardShortcuts ib={isIbLearner(appState)} />
       <SavedAnswerUploader />
     </div>
     </ShellChromeProvider>
@@ -362,6 +365,7 @@ function AppShell() {
           <Routes location={location}>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/ib" element={<IbHub />} />
           <Route path="/junior" element={<JuniorHome />} />
           <Route path="/junior/:themeId" element={<MissionPlayer />} />
           <Route path="/learn" element={<Learn />} />

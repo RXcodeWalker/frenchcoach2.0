@@ -18,6 +18,7 @@ import { lazyScreen, type LazyScreen } from './lazyScreen';
 // ── Signed-in app ──────────────────────────────────────────────────────────
 export const Home = lazyScreen(() => import('../screens/Home'), 'Home');
 export const JuniorHome = lazyScreen(() => import('../screens/junior/JuniorHome'), 'JuniorHome');
+export const IbHub = lazyScreen(() => import('../screens/ibdp/IbHub'), 'IbHub');
 export const MissionPlayer = lazyScreen(() => import('../screens/junior/MissionPlayer'), 'MissionPlayer');
 export const Learn = lazyScreen(() => import('../screens/Learn'), 'Learn');
 export const SavedAnswers = lazyScreen(() => import('../screens/learn/SavedAnswers'), 'SavedAnswers');
@@ -174,6 +175,7 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/', [Home, Landing]],
   ['/junior', [JuniorHome]],
   ['/junior/:themeId', [MissionPlayer]],
+  ['/ib', [IbHub]],
   ['/learn', [Learn]],
   ['/learn/saved', [SavedAnswers]],
   ['/learn/sounds', [LearnSounds]],

@@ -45,6 +45,8 @@ import { getActiveGoal, getCoachProfile, daysUntilExam } from '../services/coach
 import { achievementTiles, groupAchievementTiles, GROUP_COLLAPSED_TILES, type AchievementCounts } from '../features/profile/achievementDisplay';
 import { achievementHistoryCounts } from '../services/coach/achievementContextBuilder';
 import { TrackSwitch } from '../features/junior/TrackSwitch';
+import { IbdpProgrammePicker } from '../features/ibdp/IbdpProgrammePicker';
+import { isIbLearner } from '../features/ibdp/profile';
 import { ParentLinksCard } from '../features/parentView/ParentLinksCard';
 import { ShareCardsCard } from '../features/share/ShareCardsCard';
 import { CORE_ONLY, JUNIOR_TRACK_SELECTABLE } from '../config/launchScope';
@@ -639,7 +641,7 @@ export function Profile() {
                   dispatch({ type: 'TOGGLE_SOUND' });
                 }} />
                 <SettingToggle divided icon={<Moon size={16} />} label="Dark mode" description="Same colours by role, darker surfaces" enabled={state.darkMode} onToggle={() => dispatch({ type: 'TOGGLE_DARK_MODE' })} />
-                {state.learnerTrack !== 'junior' && <ReplayTourButton divided />}
+                {state.learnerTrack !== 'junior' && !isIbLearner(state) && <ReplayTourButton divided />}
                 <InstallAppRow divided />
               </SettingGroup>
             </motion.div>
@@ -776,6 +778,15 @@ export function Profile() {
               <motion.div variants={fadeUp}>
                 <SettingGroup title="Learner track">
                   <div className="p-3"><TrackSwitch /></div>
+                </SettingGroup>
+              </motion.div>
+            )}
+
+            {/* Exam programme — Cambridge 0520 or IB Diploma French B; the Junior track has no exam practice to configure */}
+            {state.learnerTrack === 'exam' && (
+              <motion.div variants={fadeUp}>
+                <SettingGroup title="Exam programme" testId="profile-exam-programme">
+                  <div className="p-3"><IbdpProgrammePicker /></div>
                 </SettingGroup>
               </motion.div>
             )}

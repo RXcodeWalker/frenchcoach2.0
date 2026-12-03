@@ -1,0 +1,84 @@
+/**
+ * IB DP French B hub (`/ib`, ibdp §2 rule 3, §10). Shows the learner's level and exam session and
+ * what is available for them. A session whose guide edition is not transcribed here (May 2029 on)
+ * is told so plainly — nothing from the 2020 guide is shown to them (ibdp §9.3). No grade, no
+ * "official IB" claim (ibdp §9.1). The practice modes land in later stages.
+ */
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { PageShell } from '../../components/layout/PageShell';
+import { TopContextBar } from '../../components/TopContextBar';
+import { enter } from '../../components/motion/variants';
+import { useApp } from '../../context/AppContext';
+import { IbdpProgrammePicker } from '../../features/ibdp/IbdpProgrammePicker';
+import { NotCoveredNotice } from '../../features/ibdp/NotCoveredNotice';
+import { formatSession, ibdpReadiness, isSessionPast, levelLabel } from '../../features/ibdp/profile';
+
+export function IbHub() {
+  const { state } = useApp();
+  const profile = state.ibdpProfile;
+  const now = useMemo(() => new Date(), []);
+  const passed = profile ? isSessionPast(profile.session, now) : false;
+  const readiness = profile && !passed ? ibdpReadiness(profile) : null;
+  const heading = profile
+    ? `French B ${profile.level} · ${formatSession(profile.session)}`
+    : 'IB Diploma French B';
+
+  return (
+    <>
+      <TopContextBar title="IB French B" subtitle="Language B, SL and HL" />
+      <main data-testid="ib-hub">
+        <PageShell maxWidth="md" gap={24}>
+          <motion.section variants={enter} aria-labelledby="ib-heading" className="surface rounded-card p-5">
+            <h2 id="ib-heading" className="text-title text-ink">{heading}</h2>
+            {profile && (
+              <p className="mt-1 text-body-s text-ink-muted">
+                Level {profile.level} (<span lang="fr">{levelLabel(profile.level, true)}</span>) · exam session {formatSession(profile.session)}
+              </p>
+            )}
+          </motion.section>
+
+          {!profile && (
+            <motion.section variants={enter} aria-label="Choose your level and session" className="surface rounded-card p-5">
+              <p className="mb-3 text-body-base text-ink-muted">
+                Choose your level and the exam session you will sit, so we know which version of the course applies to you.
+              </p>
+              <IbdpProgrammePicker />
+            </motion.section>
+          )}
+
+          {profile && passed && (
+            <motion.section variants={enter} aria-label="Session passed" className="flex flex-col gap-4">
+              <div role="status" data-testid="ibdp-session-passed" className="rounded-control border border-reward bg-reward-soft p-3 text-body-s text-reward-text">
+                Your saved session, {formatSession(profile.session)}, has passed. Choose the session you will sit next.
+              </div>
+              <div className="surface rounded-card p-5">
+                <IbdpProgrammePicker showNotice={false} />
+              </div>
+            </motion.section>
+          )}
+
+          {readiness?.status === 'not-covered' && (
+            <motion.section variants={enter} aria-label="Not covered yet" className="flex flex-col gap-4">
+              <NotCoveredNotice />
+              <div className="surface rounded-card p-5">
+                <p className="mb-3 text-label text-ink-muted">Change your session</p>
+                <IbdpProgrammePicker showNotice={false} />
+              </div>
+            </motion.section>
+          )}
+
+          {readiness?.status === 'ready' && (
+            <motion.section variants={enter} aria-label="Practice" className="surface rounded-card p-5" data-testid="ib-ready">
+              <p className="text-body-base text-ink-muted">IB practice modes appear here as they are built.</p>
+            </motion.section>
+          )}
+
+          <motion.p variants={enter} className="text-body-s text-ink-subtle" data-testid="ib-disclaimer">
+            Not affiliated with or endorsed by the International Baccalaureate.
+          </motion.p>
+        </PageShell>
+      </main>
+    </>
+  );
+}

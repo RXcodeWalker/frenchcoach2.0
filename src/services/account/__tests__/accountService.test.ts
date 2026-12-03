@@ -21,7 +21,7 @@ const storageRemoveMock = vi.fn();
 const scopeMock = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock('../../persistence/storage', () => ({
   getStorageScope: () => scopeMock.value,
-  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', takeTimeline: 'frenchCoach_takeTimeline', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior' },
+  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', takeTimeline: 'frenchCoach_takeTimeline', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior', examProgramme: 'frenchCoach_examProgramme', ibdpProfile: 'frenchCoach_ibdpProfile' },
   storageRemove: (...args: unknown[]) => storageRemoveMock(...args),
 }));
 
@@ -100,6 +100,8 @@ describe('deleteMyAccount', () => {
     expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_speakingLog');
     expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_learnerTrack');
     expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_junior');
+    expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_examProgramme');
+    expect(storageRemoveMock).toHaveBeenCalledWith('frenchCoach_ibdpProfile');
   });
 
   it('leaves the notebook alone when the cloud erase failed', async () => {

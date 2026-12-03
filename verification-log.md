@@ -5097,3 +5097,13 @@ data: 0 mismatches. Gemini's figures for these sittings match. **Not verified (4
 Instructions for examiners 2026 quotes (word-limit rule, HL B1 book-review cap, Paper 2 rules), the IB retake page, and
 November 2028 as the last LB2020 sitting — recorded as secondary in `unsourced.ts`. Gemini's May 2026 boundaries were not
 used (only a revision site, no coordinator table found). 46 IB tests pass.
+
+## 2026-12-03 — IB DP French B stage 1: programme, level and exam-session choice
+
+Onboarding ("Studying the IB Diploma?") and Profile set `examProgramme` + `ibdpProfile` (local only); `/ib` hub resolves
+the session with `sourcedEditionForSession` (May 2029+ → not-covered notice, no LB2020 content; a passed session →
+"has passed" notice). Exam tab, `g e` and Home's exam entry go to `/ib` for IB learners; Junior unchanged. Opus review
+findings (premature programme save, passed session shown as another, date-fragile tests, tour request left pending,
+invalid profile deleting a valid one) fixed and tested. `npm run typecheck` pass, `npm run lint` 0 errors, full
+`npm test`: 14,622 passed, 7 failed — the same 6 `reference/conjugate` failures and the flaky `GenderDetective` clue test
+also fail on a clean `origin/main` checkout. **Not verified:** a real browser run of the flow.

@@ -9,6 +9,7 @@ import { getSkillLabel } from '../services/coach/skillGraph';
 import { getDueReviewCounts } from '../services/coach/reviewPool';
 import { getCoachBriefWithInput } from '../services/coach/coachBriefInput';
 import { recordCoachMoveShown } from '../services/coach/coachOutcomeLog';
+import { isIbLearner } from '../features/ibdp/profile';
 import { examPracticeUnlocked } from '../features/junior/examUnlock';
 import type { CoachMoveKind } from '../services/coach/coachBrain';
 import { ensureWeeklyReview, hasSeenWeeklyReviewThisWeek, markWeeklyReviewSeen } from '../services/coach/weeklyReviewService';
@@ -296,14 +297,14 @@ export function Home() {
           ringFrom={ringFrom}
           footer={desktop ? undefined : coachPick(true)}
           onLearn={() => navigate('/learn')}
-          onExam={() => navigate('/exam')}
+          onExam={() => navigate(isIbLearner(state) ? '/ib' : '/exam')}
           title={move?.title}
           note={brief?.headline}
           primary={move ? { label: move.cta, onClick: () => navigate(move.to) } : undefined}
           planNote={move ? moveTopic?.labelEn ?? MOVE_PLACE[move.kind] ?? null : null}
           secondary={move?.kind === 'exam_sim'
             ? { label: desktop ? 'Practise in Learn' : 'Learn', onClick: () => navigate('/learn') }
-            : undefined}
+            : isIbLearner(state) ? { label: 'IB French B', onClick: () => navigate('/ib') } : undefined}
         />
 
         {weekPlan && (

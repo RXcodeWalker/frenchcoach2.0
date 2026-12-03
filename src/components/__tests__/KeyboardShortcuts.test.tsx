@@ -9,11 +9,11 @@ function Where() {
   return <div data-testid="where">{useLocation().pathname}</div>;
 }
 
-function setup(initial: string | string[] = '/') {
+function setup(initial: string | string[] = '/', ib = false) {
   const entries = Array.isArray(initial) ? initial : [initial];
   return render(
     <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
-      <KeyboardShortcuts />
+      <KeyboardShortcuts ib={ib} />
       <Routes>
         <Route path="*" element={<><Where /><textarea aria-label="note" /><button>btn</button></>} />
       </Routes>
@@ -40,6 +40,18 @@ describe('KeyboardShortcuts', () => {
     press('g');
     press('p');
     expect(where()).toBe('/progress');
+  });
+
+  it('g then e goes to /exam, or to /ib for an IB French B learner', () => {
+    setup();
+    press('g');
+    press('e');
+    expect(where()).toBe('/exam');
+    cleanup();
+    setup('/', true);
+    press('g');
+    press('e');
+    expect(where()).toBe('/ib');
   });
 
   it('a second key without g does nothing', () => {

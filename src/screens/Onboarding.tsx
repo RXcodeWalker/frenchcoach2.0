@@ -4,7 +4,7 @@ import { localDay } from '../lib/localDay';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   GraduationCap, School, BookOpen, Globe, MessageCircle,
-  Target, MessageSquare, Sparkles, ArrowLeft, ArrowRight, CalendarClock, AlertCircle, Check, Sprout,
+  Target, MessageSquare, Sparkles, ArrowLeft, ArrowRight, CalendarClock, AlertCircle, Check, Sprout, BookMarked,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -20,6 +20,7 @@ import { JUNIOR_TRACK_SELECTABLE } from '../config/launchScope';
 import type { CoachGoalType } from '../types/coach';
 import { track } from '../services/telemetry/telemetryService';
 import { surveyNote } from '../features/onboarding/coachVoice';
+import { IbdpProgrammePicker } from '../features/ibdp/IbdpProgrammePicker';
 
 type WizardStep = 1 | 2 | 3;
 type ExamBoard = 'igcse' | 'gcse' | 'a_level' | 'delf' | 'none';
@@ -67,7 +68,7 @@ function goalTypeToWizard(type: CoachGoalType): { examBoard: ExamBoard; goalInte
 
 export function Onboarding() {
   const navigate = useNavigate();
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [searchParams] = useSearchParams();
   const isEditMode = searchParams.get('from') === 'profile';
   const rawReturnTo = searchParams.get('returnTo');
@@ -81,6 +82,9 @@ export function Onboarding() {
   const [goalIntent, setGoalIntent] = useState<GoalIntent | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pastDateWarning, setPastDateWarning] = useState(false);
+  // IB Diploma French B is its own programme (ADR 0019): it replaces the 0520 wizard rather than extending it.
+  const [ibOpen, setIbOpen] = useState(false);
+  const ibMode = ibOpen;
 
   const [initialGoalType, setInitialGoalType] = useState<CoachGoalType | null>(null);
   const [initialExamDate, setInitialExamDate] = useState('');
@@ -147,6 +151,8 @@ export function Onboarding() {
   // no-exam / casual path, not a new "no goal" state.
   function skipSurvey() {
     track({ name: 'onboarding_completed', props: { skipped: true, goal_type: 'general_speaking', learner_track: 'exam' } });
+    // A first-run Cambridge/skip path means the 0520 programme, so a stale IB choice cannot survive.
+    if (!isEditMode) dispatch({ type: 'SET_EXAM_PROGRAMME', programme: 'igcse0520' });
     setActiveGoal('general_speaking', undefined);
     if (initialExamDate) {
       updateCoachProfile({ examDate: undefined });
@@ -166,6 +172,20 @@ export function Onboarding() {
     navigate('/junior', { replace: true });
   }
 
+  // IB Diploma French B: no 0520 goal or exam date applies, so this takes the same end state as skipping
+  // the wizard (the programme and the IB level/session were saved by the picker), then opens the IB hub.
+  function chooseIb() {
+    dispatch({ type: 'SET_EXAM_PROGRAMME', programme: 'ibdp' });
+    track({ name: 'onboarding_completed', props: { skipped: false, goal_type: 'general_speaking', learner_track: 'exam' } });
+    setActiveGoal('general_speaking', undefined);
+    invalidateDailyPlan();
+    navigate('/ib', { replace: true });
+  }
+
+  function leaveIb() {
+    setIbOpen(false);
+  }
+
   function handleComplete() {
     const newGoalType = computeGoalType();
     const goalChanged = newGoalType !== initialGoalType;
@@ -178,6 +198,7 @@ export function Onboarding() {
     }
 
     if (!isEditMode) track({ name: 'onboarding_completed', props: { skipped: false, goal_type: newGoalType, learner_track: 'exam' } });
+    if (!isEditMode) dispatch({ type: 'SET_EXAM_PROGRAMME', programme: 'igcse0520' });
     setActiveGoal(newGoalType, examDate ? { targetDate: examDate } : undefined);
 
     if (examDate) {
@@ -240,7 +261,27 @@ export function Onboarding() {
         </header>
 
         <AnimatePresence mode="wait">
-          {step === 1 && (
+          {step === 1 && ibMode && (
+            <motion.section key="step1-ib" {...stepProps} aria-labelledby="ob-h1-ib" data-testid="onboarding-ib-step">
+              <StepHeading id="ob-h1-ib" title="IB Diploma French B" subtitle="Choose your level and the exam session you will sit. You can change both later in Profile." />
+              <div className="surface rounded-card p-4"><IbdpProgrammePicker forceIb /></div>
+              <WizardFooter
+                left={<Button variant="quiet" onClick={leaveIb}><ArrowLeft size={18} aria-hidden="true" /> Back</Button>}
+              >
+                <Button
+                  size="lg"
+                  onClick={chooseIb}
+                  disabled={!state.ibdpProfile}
+                  data-testid="onboarding-ib-continue"
+                  className="w-full sm:w-auto sm:min-w-[140px]"
+                >
+                  Continue <ArrowRight size={18} aria-hidden="true" />
+                </Button>
+              </WizardFooter>
+            </motion.section>
+          )}
+
+          {step === 1 && !ibMode && (
             <motion.section key="step1" {...stepProps} aria-labelledby="ob-h1">
               <StepHeading id="ob-h1" title="What are you studying for?" subtitle={isEditMode ? 'Your coach will personalise every session around your goal.' : surveyNote('exam_board')} />
               <div role="radiogroup" aria-labelledby="ob-h1" className="grid gap-2.5">
@@ -267,6 +308,21 @@ export function Onboarding() {
                     data-testid="onboarding-junior"
                   >
                     <Sprout size={18} aria-hidden="true" /> I'm in Grades 4–7 (Junior)
+                  </Button>
+                </div>
+              )}
+
+              {!isEditMode && (
+                <div className="mt-4 flex flex-col gap-2">
+                  <p className="text-label text-ink-muted">Studying the IB Diploma?</p>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="w-full"
+                    onClick={() => setIbOpen(true)}
+                    data-testid="onboarding-ib"
+                  >
+                    <BookMarked size={18} aria-hidden="true" /> IB Diploma French B (SL / HL)
                   </Button>
                 </div>
               )}

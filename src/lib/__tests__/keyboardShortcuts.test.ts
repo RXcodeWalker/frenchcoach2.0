@@ -8,6 +8,7 @@ import {
   isInteractiveTarget,
   isTypingTarget,
   navShortcutFor,
+  shortcutGroupsFor,
 } from '../keyboardShortcuts';
 
 afterEach(() => {
@@ -32,6 +33,22 @@ describe('navigation shortcuts', () => {
   it('resolve case-insensitively and ignore unknown keys', () => {
     expect(navShortcutFor('L')?.path).toBe('/learn');
     expect(navShortcutFor('z')).toBeUndefined();
+  });
+});
+
+describe('IB French B learners', () => {
+  it('g e goes to the IB hub, labelled IB French B; everything else is unchanged', () => {
+    expect(navShortcutFor('e')?.path).toBe('/exam');
+    expect(navShortcutFor('e', true)).toMatchObject({ path: '/ib', label: 'Go to IB French B' });
+    expect(navShortcutFor('l', true)?.path).toBe('/learn');
+    expect(navShortcutFor('j', true)?.path).toBe('/junior');
+  });
+  it('the help list shows the IB label instead of Go to Exam', () => {
+    const labels = (ib: boolean) => shortcutGroupsFor(ib).find(g => g.title === 'Move around')!.items.map(i => i.label);
+    expect(labels(false)).toContain('Go to Exam');
+    expect(labels(true)).toContain('Go to IB French B');
+    expect(labels(true)).not.toContain('Go to Exam');
+    expect(labels(true)).toHaveLength(labels(false).length);
   });
 });
 

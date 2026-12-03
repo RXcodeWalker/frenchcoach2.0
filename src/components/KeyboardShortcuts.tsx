@@ -4,7 +4,7 @@ import { Modal } from './ui/Modal';
 import {
   CHORD_PREFIX,
   CHORD_TIMEOUT_MS,
-  SHORTCUT_GROUPS,
+  shortcutGroupsFor,
   SHORTCUT_HELP_EVENT,
   hasCommandModifier,
   isDialogOpen,
@@ -29,7 +29,7 @@ function Kbd({ children }: { children: string }) {
  * `?` lists them. Everything stands down while the learner is typing, while a
  * dialog is open, and for Ctrl/Cmd/Alt chords.
  */
-export function KeyboardShortcuts({ helpOnly = false }: { /** Only the rail button opens the list; no key is bound (the exam chooser). */ helpOnly?: boolean } = {}) {
+export function KeyboardShortcuts({ helpOnly = false, ib = false }: { /** Only the rail button opens the list; no key is bound (the exam chooser). */ helpOnly?: boolean; /** IB French B learner: `g` `e` goes to the IB hub. */ ib?: boolean } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const pathRef = useRef(location.pathname);
@@ -85,7 +85,7 @@ export function KeyboardShortcuts({ helpOnly = false }: { /** Only the rail butt
 
       // Shift + letter is the one-press form of the g chord (typing is already excluded above).
       if (e.shiftKey && !awaitingSecond.current && e.key.length === 1) {
-        const target = navShortcutFor(e.key);
+        const target = navShortcutFor(e.key, ib);
         if (target) {
           e.preventDefault();
           navigate(target.path);
@@ -94,7 +94,7 @@ export function KeyboardShortcuts({ helpOnly = false }: { /** Only the rail butt
       }
 
       if (awaitingSecond.current) {
-        const target = navShortcutFor(e.key);
+        const target = navShortcutFor(e.key, ib);
         clearChord();
         if (target) {
           e.preventDefault();
@@ -118,14 +118,14 @@ export function KeyboardShortcuts({ helpOnly = false }: { /** Only the rail butt
       window.removeEventListener(SHORTCUT_HELP_EVENT, onHelpRequest);
       clearChord();
     };
-  }, [navigate, helpOpen, clearChord, helpOnly]);
+  }, [navigate, helpOpen, clearChord, helpOnly, ib]);
 
   const close = useCallback(() => setHelpOpen(false), []);
 
   return (
     <Modal open={helpOpen} onClose={close} title="Keyboard shortcuts">
       <div className="flex max-h-[min(70vh,520px)] flex-col gap-4 overflow-y-auto pr-1">
-        {SHORTCUT_GROUPS.map(group => (
+        {shortcutGroupsFor(ib).map(group => (
           <section key={group.title} aria-label={group.title}>
             <h3 className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-ink-subtle">{group.title}</h3>
             <ul className={group.title === 'Move around' ? 'grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2' : 'flex flex-col gap-1.5'}>

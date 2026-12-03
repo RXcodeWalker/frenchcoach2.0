@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isIbLearner } from '../ibdp/profile';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { track } from '../../services/telemetry/telemetryService';
@@ -41,7 +42,8 @@ export function TourHost() {
   const autoChecked = useRef(false);
   const entryRef = useRef<Entry>('auto');
 
-  const junior = state.learnerTrack === 'junior';
+  // The tour describes the Cambridge Exam tab, so it stays off for Junior and for IB French B learners.
+  const junior = state.learnerTrack === 'junior' || isIbLearner(state);
   const busy = migrationPhase !== null && migrationPhase !== 'complete';
   const onHome = location.pathname === '/';
   const sessionCount = state.recentSessions.length;

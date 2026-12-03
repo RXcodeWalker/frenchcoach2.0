@@ -13,7 +13,10 @@ import { getStats } from '../services/analytics/analyticsService';
 import { getProgressionState, awardGemsForXP, levelFor, setProgressionData, reconcileTotalFromLedger } from '../services/progression/progressionService';
 import { getMyAllTimeXp } from '../services/social/leaderboardService';
 import { getSkillProfile } from '../services/coaching/diagnosticEngine';
-import { STORAGE_KEYS, storageGet, storageSet, storageSetRaw, scopedKey, matchesScopedKey, hasNoScopedDataYet, copyGuestScopeToIdentity, isAccountScope } from '../services/persistence/storage';
+import { STORAGE_KEYS, storageGet, storageSet, storageSetRaw, scopedKey, matchesScopedKey, hasNoScopedDataYet, copyGuestScopeToIdentity, isAccountScope, storageRemove } from '../services/persistence/storage';
+import {
+  DEFAULT_EXAM_PROGRAMME, parseExamProgramme, parseIbdpProfile, type ExamProgramme, type IbdpProfile,
+} from '../features/ibdp/profile';
 import {
   DEFAULT_LEARNER_TRACK, parseLearnerTrack, parseJuniorState, startMission, recordTurn, finishMission, markDemoSeen,
   type LearnerTrack, type JuniorState, type JuniorTurnRecord, type PatternStep,
@@ -65,6 +68,10 @@ interface AppState {
   notebook: NotebookEntry[];
   /** Junior track (Batch 3A): which learner experience this account is on. */
   learnerTrack: LearnerTrack;
+  /** Which exam programme an exam-track learner practises (IB DP French B is separate from 0520, ADR 0019). Local only. */
+  examProgramme: ExamProgramme;
+  /** The IB learner's level and exam session; `null` until chosen. Local only, never synced. */
+  ibdpProfile: IbdpProfile | null;
   /**
    * Junior progress (scaffold steps, stickers, unlocks, the resumable mission, the
    * playtest tally). Local only. Junior writes no Session, XP, mastery, Learn
@@ -140,6 +147,8 @@ type Action =
   /** Cross-tab: another tab already wrote the key, so this only mirrors it (no write). */
   | { type: 'SET_NOTEBOOK'; entries: NotebookEntry[] }
   | { type: 'SET_LEARNER_TRACK'; track: LearnerTrack }
+  | { type: 'SET_EXAM_PROGRAMME'; programme: ExamProgramme }
+  | { type: 'SET_IBDP_PROFILE'; profile: IbdpProfile | null }
   | { type: 'START_JUNIOR_MISSION'; themeId: string; now: number }
   | { type: 'RECORD_JUNIOR_TURN'; turn: JuniorTurnRecord; patternStep?: PatternStep | readonly PatternStep[] }
   /** The sticker/unlock are chosen by rewards.ts from the theme alone — never from outcomes. */
@@ -148,6 +157,8 @@ type Action =
   /** Cross-tab: another tab already wrote the key, so these only mirror it (no write). */
   | { type: 'SET_JUNIOR_STATE'; junior: JuniorState }
   | { type: 'MIRROR_LEARNER_TRACK'; track: LearnerTrack }
+  | { type: 'MIRROR_EXAM_PROGRAMME'; programme: ExamProgramme }
+  | { type: 'MIRROR_IBDP_PROFILE'; profile: IbdpProfile | null }
   | { type: 'START_SESSION'; session: ActiveSession }
   | { type: 'UPDATE_ACTIVE_SESSION'; session: ActiveSession }
   | { type: 'END_SESSION' }
@@ -179,6 +190,8 @@ function buildInitialState(): AppState {
   // An activeMission older than 24 h is dropped here, silently (parseJuniorState).
   const learnerTrack = parseLearnerTrack(storageGet<unknown>(STORAGE_KEYS.learnerTrack, DEFAULT_LEARNER_TRACK));
   const junior = parseJuniorState(storageGet<unknown>(STORAGE_KEYS.junior, null), Date.now());
+  const examProgramme = parseExamProgramme(storageGet<unknown>(STORAGE_KEYS.examProgramme, DEFAULT_EXAM_PROGRAMME));
+  const ibdpProfile = parseIbdpProfile(storageGet<unknown>(STORAGE_KEYS.ibdpProfile, null));
 
   const profile: UserProfile = {
     id: 'local-user',
@@ -256,6 +269,8 @@ function buildInitialState(): AppState {
     firstsSeen,
     notebook,
     learnerTrack,
+    examProgramme,
+    ibdpProfile,
     junior,
     lastUnlockedAchievement: null,
     newLevelReached: null,
@@ -319,6 +334,19 @@ export function reducer(state: AppState, action: Action): AppState {
       storageSet(STORAGE_KEYS.learnerTrack, action.track);
       return { ...state, learnerTrack: action.track };
     }
+    case 'SET_EXAM_PROGRAMME': {
+      if (state.examProgramme === action.programme) return state;
+      storageSet(STORAGE_KEYS.examProgramme, action.programme);
+      return { ...state, examProgramme: action.programme };
+    }
+    case 'SET_IBDP_PROFILE': {
+      const profile = action.profile === null ? null : parseIbdpProfile(action.profile);
+      if (action.profile !== null && !profile) return state; // invalid input never clears a saved profile
+      if (JSON.stringify(profile) === JSON.stringify(state.ibdpProfile)) return state;
+      if (profile) storageSet(STORAGE_KEYS.ibdpProfile, profile);
+      else storageRemove(STORAGE_KEYS.ibdpProfile);
+      return { ...state, ibdpProfile: profile };
+    }
     case 'START_JUNIOR_MISSION':
       return commitJunior(state, startMission(state.junior, action.themeId, action.now));
     case 'RECORD_JUNIOR_TURN':
@@ -331,6 +359,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, junior: action.junior };
     case 'MIRROR_LEARNER_TRACK':
       return { ...state, learnerTrack: action.track };
+    case 'MIRROR_EXAM_PROGRAMME':
+      return { ...state, examProgramme: action.programme };
+    case 'MIRROR_IBDP_PROFILE':
+      return { ...state, ibdpProfile: action.profile };
     case 'ADD_XP': {
       const { totalXP, totalGems, gemGain, activeBoosters } = action;
       const animId = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -922,6 +954,18 @@ export function AppProvider({ identity, children }: { identity: string; children
         let raw: unknown = null;
         try { raw = e.newValue ? JSON.parse(e.newValue) : null; } catch { raw = null; }
         dispatch({ type: 'MIRROR_LEARNER_TRACK', track: parseLearnerTrack(raw) });
+        return;
+      }
+      if (matchesScopedKey(e.key, STORAGE_KEYS.examProgramme)) {
+        let raw: unknown = null;
+        try { raw = e.newValue ? JSON.parse(e.newValue) : null; } catch { raw = null; }
+        dispatch({ type: 'MIRROR_EXAM_PROGRAMME', programme: parseExamProgramme(raw) });
+        return;
+      }
+      if (matchesScopedKey(e.key, STORAGE_KEYS.ibdpProfile)) {
+        let raw: unknown = null;
+        try { raw = e.newValue ? JSON.parse(e.newValue) : null; } catch { raw = null; }
+        dispatch({ type: 'MIRROR_IBDP_PROFILE', profile: parseIbdpProfile(raw) });
         return;
       }
       if (matchesScopedKey(e.key, STORAGE_KEYS.junior)) {
