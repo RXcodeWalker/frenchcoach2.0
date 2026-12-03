@@ -150,6 +150,16 @@ import {
   FrancophoneRoute,
   AbbreviationsHub,
   AbbreviationsRoute,
+  FalseFriendsHub,
+  FalseFriendRoute,
+  PrepositionsHub,
+  PrepositionRoute,
+  ConnectorsHub,
+  ConnectorRoute,
+  MindMapsHub,
+  MindMapRoute,
+  SpellingHub,
+  SpellingRoute,
   PrivacyPolicy,
   TermsOfService,
   AdminLayout,
@@ -622,6 +632,16 @@ function AppShell() {
         <Route path="/francophone/:region" element={<FrancophoneRoute />} />
         <Route path="/abbreviations" element={<AbbreviationsHub />} />
         <Route path="/abbreviations/:term" element={<AbbreviationsRoute />} />
+        <Route path="/false-friends" element={<FalseFriendsHub />} />
+        <Route path="/false-friends/:pair" element={<FalseFriendRoute />} />
+        <Route path="/prepositions" element={<PrepositionsHub />} />
+        <Route path="/prepositions/:pattern" element={<PrepositionRoute />} />
+        <Route path="/connectors" element={<ConnectorsHub />} />
+        <Route path="/connectors/:category" element={<ConnectorRoute />} />
+        <Route path="/mind-maps" element={<MindMapsHub />} />
+        <Route path="/mind-maps/:topic" element={<MindMapRoute />} />
+        <Route path="/spelling" element={<SpellingHub />} />
+        <Route path="/spelling/:rule" element={<SpellingRoute />} />
         <Route path="/terms" element={<TermsOfService />} />
         {/* The weekly email's unsubscribe link; also in PublicRoutes (a parent is never signed in). */}
         <Route path="/unsubscribe" element={<Unsubscribe />} />
