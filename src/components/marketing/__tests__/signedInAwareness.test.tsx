@@ -60,7 +60,7 @@ describe('signed-in awareness on public resource and marketing shells', () => {
     render(
       <MemoryRouter>
         <MarketingLayout route="/grammar" breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Grammar Academy' }]}>
-          <PracticePanel heading="Practise now" body="Try speaking" button="Open Learn" cta="topic_practice" to="/learn?topic=school" />
+          <PracticePanel heading="Practise now" body="Try speaking" button="Open Learn" cta="topic_page_start" to="/learn?topic=school" />
         </MarketingLayout>
       </MemoryRouter>,
     );
