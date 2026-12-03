@@ -2,10 +2,12 @@ import { Section } from '../../components/marketing/Section';
 import { CtaButton } from '../../components/marketing/CtaButton';
 import { Reveal } from '../../components/marketing/Reveal';
 import { startPractisingFree, trackSignInLink } from '../../components/marketing/startPractisingFree';
+import { useSignedInApp } from '../../components/marketing/useSignedInApp';
 
 const REASSURANCE_ITEMS = ['No card required', 'Browser microphone only', 'Free daily practice'];
 
 export function FinalCta() {
+  const { isSignedInApp } = useSignedInApp();
   return (
     <Section>
       <Reveal>
@@ -22,10 +24,21 @@ export function FinalCta() {
               Answer your first question in the next minute. No account needed to try.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-3">
-              <CtaButton onClick={() => startPractisingFree('final_start')}>Start practising free</CtaButton>
-              <CtaButton href="/login" variant="secondary" onClick={() => trackSignInLink('final_sign_in')}>
-                Sign in
-              </CtaButton>
+              {isSignedInApp ? (
+                <>
+                  <CtaButton href="/">Back to App Home</CtaButton>
+                  <CtaButton href="/resources" variant="secondary">
+                    All resources
+                  </CtaButton>
+                </>
+              ) : (
+                <>
+                  <CtaButton onClick={() => startPractisingFree('final_start')}>Start practising free</CtaButton>
+                  <CtaButton href="/login" variant="secondary" onClick={() => trackSignInLink('final_sign_in')}>
+                    Sign in
+                  </CtaButton>
+                </>
+              )}
             </div>
             <p
               className="mt-7 pt-6 border-t mk-hairline text-xs sm:text-sm flex flex-wrap items-center justify-center gap-x-3 gap-y-1 max-w-md w-full"

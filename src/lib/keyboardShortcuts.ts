@@ -20,6 +20,7 @@ export const NAV_SHORTCUTS: readonly NavShortcut[] = [
   { key: 'e', path: '/exam', label: 'Go to Exam' },
   { key: 'j', path: '/junior', label: 'Go to Junior' },
   { key: 'x', path: '/explore', label: 'Go to Explore' },
+  { key: 'r', path: '/resources', label: 'Go to Guides & Library' },
   { key: 'p', path: '/progress', label: 'Go to Progress' },
   { key: 'n', path: '/notebook', label: 'Go to Notebook' },
   { key: 'u', path: '/profile', label: 'Go to Profile' },

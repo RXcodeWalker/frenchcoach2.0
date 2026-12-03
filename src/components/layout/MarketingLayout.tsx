@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Seo } from '../SEO';
-import type { PageSeo } from '../../config/seo';
+import { PAGE_SEO, type PageSeo } from '../../config/seo';
 import { SiteHeader } from '../marketing/SiteHeader';
 import { startPractisingFree } from '../marketing/startPractisingFree';
 import { SITE_ABOUT_LINKS, SITE_LINK_GROUPS, SITE_REFERENCE_LINKS } from '../marketing/siteLinks';
+import { useSignedInApp } from '../marketing/useSignedInApp';
+import { MarketingLink } from '../marketing/MarketingLink';
+import { recordRecentResource } from '../../services/resources/recentResources';
 
 const FOOTER_LINK =
   'mk-link mk-focus text-[13.5px] leading-snug py-1.5 min-h-[44px] sm:min-h-[34px] inline-flex items-center rounded-md';
@@ -33,7 +36,30 @@ interface Props {
 // stays a cheap, independently-loadable static document. The `.marketing`
 // class scopes src/styles/marketing.css's editorial tokens to this tree only
 // — app screens never see them.
+function stripBrandSuffix(title: string): string {
+  return title.replace(/\s*[|—–-]\s*French\s*Coach.*$/i, '').trim() || title;
+}
+
 export function MarketingLayout({ children, breadcrumb, route, landing = false, seo }: Props) {
+  const { isSignedInApp, isRealAccount } = useSignedInApp();
+
+  useEffect(() => {
+    if (!isSignedInApp || landing) return;
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : route;
+    const rawTitle = seo?.title ?? PAGE_SEO[route]?.title ?? breadcrumb?.[breadcrumb.length - 1]?.label ?? '';
+    if (!rawTitle) return;
+    recordRecentResource({
+      path: pathname || route,
+      title: stripBrandSuffix(rawTitle),
+    });
+  }, [isSignedInApp, landing, route, seo?.title, breadcrumb]);
+
+  const aboutLinks = isRealAccount
+    ? SITE_ABOUT_LINKS.map((link) =>
+        link.href === '/login' ? { label: 'Your profile', shortLabel: 'Profile', href: '/profile' } : link,
+      )
+    : SITE_ABOUT_LINKS;
+
   return (
     <div className="marketing min-h-screen flex flex-col">
       <Seo route={route} entry={seo} />
@@ -57,7 +83,7 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b mk-hairline">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3 flex-wrap">
-                <a
+                <MarketingLink
                   href="/"
                   className="mk-focus inline-flex items-center gap-2.5 rounded-md min-h-[44px]"
                   aria-label="French Coach home"
@@ -66,7 +92,7 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
                     F
                   </span>
                   <span className="font-display text-xl tracking-tight">French Coach</span>
-                </a>
+                </MarketingLink>
                 <span
                   aria-hidden="true"
                   className="inline-flex h-2.5 w-5 rounded-full overflow-hidden border mk-hairline-strong shrink-0"
@@ -88,20 +114,40 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <a
-                href="/igcse-french-speaking"
-                className="mk-cta-secondary mk-focus border mk-hairline-strong px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center"
-              >
-                Exam guide
-              </a>
-              <button
-                type="button"
-                onClick={() => startPractisingFree('final_start')}
-                className="mk-cta mk-focus px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                Start practising free
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
+              {isSignedInApp ? (
+                <>
+                  <MarketingLink
+                    href="/resources"
+                    className="mk-cta-secondary mk-focus border mk-hairline-strong px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center"
+                  >
+                    All resources
+                  </MarketingLink>
+                  <MarketingLink
+                    href="/"
+                    className="mk-cta mk-focus px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    Back to App Home
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </MarketingLink>
+                </>
+              ) : (
+                <>
+                  <a
+                    href="/igcse-french-speaking"
+                    className="mk-cta-secondary mk-focus border mk-hairline-strong px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center"
+                  >
+                    Exam guide
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => startPractisingFree('final_start')}
+                    className="mk-cta mk-focus px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    Start practising free
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -118,9 +164,9 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
                 <ul className="flex flex-col items-start w-full">
                   {group.links.map((link) => (
                     <li key={link.href} className="w-full">
-                      <a href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
+                      <MarketingLink href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
                         {link.shortLabel ?? link.label}
-                      </a>
+                      </MarketingLink>
                     </li>
                   ))}
                 </ul>
@@ -134,18 +180,18 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
                 About &amp; Legal
               </p>
               <ul className="flex flex-col items-start w-full">
-                {SITE_ABOUT_LINKS.map((link) => (
+                {aboutLinks.map((link) => (
                   <li key={link.href} className="w-full">
-                    <a href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
+                    <MarketingLink href={link.href} className={FOOTER_LINK} style={{ color: 'var(--mk-ink-muted)' }}>
                       {link.shortLabel ?? link.label}
-                    </a>
+                    </MarketingLink>
                   </li>
                 ))}
               </ul>
             </nav>
           </div>
 
-          {/* Tier 3: Reference & Library structured 3x3 inset matrix */}
+          {/* Tier 3: Reference & Library structured 3-column inset matrix */}
           <div className="rounded-2xl border mk-hairline p-5 sm:p-6" style={{ background: 'var(--mk-surface)' }}>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -166,7 +212,7 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
               className="mt-4 pt-4 border-t mk-hairline grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-0.5"
             >
               {SITE_REFERENCE_LINKS.map((link) => (
-                <a
+                <MarketingLink
                   key={link.href}
                   href={link.href}
                   className="group mk-link mk-focus text-[13.5px] leading-snug py-1.5 min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-between gap-2 rounded-md"
@@ -179,7 +225,7 @@ export function MarketingLayout({ children, breadcrumb, route, landing = false, 
                     className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                     style={{ color: 'var(--mk-ink-faint)' }}
                   />
-                </a>
+                </MarketingLink>
               ))}
             </nav>
           </div>

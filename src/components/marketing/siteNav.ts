@@ -29,7 +29,7 @@ export function isSectionItem(item: SiteNavItem): item is { label: string; secti
 }
 
 /** Where an item points from the page the visitor is on. */
-export function navHref(item: SiteNavItem, onLanding: boolean): string {
+export function navHref(item: SiteNavItem, onLanding: boolean, landingRoot: string = '/'): string {
   if (!isSectionItem(item)) return item.path;
-  return onLanding ? `#${item.section}` : `/#${item.section}`;
+  return onLanding ? `#${item.section}` : `${landingRoot}#${item.section}`;
 }

@@ -65,6 +65,8 @@ export const ROUTES: RouteEntry[] = [
   { path: '/exam/guide', kind: 'app', indexable: false },
   { path: '/exam/hub', kind: 'app', indexable: false },
   { path: '/explore', kind: 'app', indexable: false },
+  { path: '/resources', kind: 'app', indexable: false },
+  { path: '/welcome', kind: 'app', indexable: false },
   { path: '/progress', kind: 'app', indexable: false },
   { path: '/profile', kind: 'app', indexable: false },
   { path: '/shop', kind: 'app', indexable: false },

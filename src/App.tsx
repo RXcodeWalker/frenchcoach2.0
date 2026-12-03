@@ -59,6 +59,7 @@ import {
   MonthlyCheckScreen,
   ExamMode,
   Explore,
+  Resources,
   Progress,
   Profile,
   Shop,
@@ -106,6 +107,7 @@ import {
   ExamReportPreview,
   LiveExaminerLab,
   NotFound,
+  Landing,
   IgcseFrenchSpeaking,
   FrenchRoleplayPractice,
   TopicsHub,
@@ -396,6 +398,7 @@ function AppShell() {
             </ComingSoonGate>
           } />
           <Route path="/explore" element={<Explore />} />
+          <Route path="/resources" element={<Resources />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/premium" element={
@@ -584,9 +587,9 @@ function AppShell() {
         <Route path="/onboarding/ready" element={<OnboardingReady />} />
         <Route path="/onboarding/placement" element={<OnboardingPlacement />} />
 
-        {/* Marketing pages, reachable for signed-in/guest users via footer
-            links on the other marketing pages. Each renders its own
-            MarketingLayout — no MainLayout/AppProvider chrome needed. */}
+        {/* Marketing pages, reachable for signed-in/guest users via /resources,
+            /welcome, or footer links. Each renders its own MarketingLayout. */}
+        <Route path="/welcome" element={<Landing preview />} />
         <Route path="/igcse-french-speaking" element={<IgcseFrenchSpeaking />} />
         <Route path="/french-roleplay-practice" element={<FrenchRoleplayPractice />} />
         <Route path="/igcse-french-speaking/topics" element={<TopicsHub />} />

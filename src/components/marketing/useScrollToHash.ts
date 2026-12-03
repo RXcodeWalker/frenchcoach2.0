@@ -11,16 +11,28 @@ import { useEffect } from 'react';
  */
 export function useScrollToHash(): void {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id) return;
-    const target = document.getElementById(id);
-    if (!target) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    // Next frame: the sections have laid out, and the sticky header's offset
-    // comes from the section's scroll-margin-top.
-    const frame = requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    });
-    return () => cancelAnimationFrame(frame);
+    const scrollToCurrentHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return undefined;
+      const target = document.getElementById(id);
+      if (!target) return undefined;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      // Next frame: the sections have laid out, and the sticky header's offset
+      // comes from the section's scroll-margin-top.
+      return requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+    };
+
+    let frame = scrollToCurrentHash();
+    const onHashChange = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = scrollToCurrentHash();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
   }, []);
 }

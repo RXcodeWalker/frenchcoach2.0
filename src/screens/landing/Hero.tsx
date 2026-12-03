@@ -3,6 +3,7 @@ import { Eyebrow } from '../../components/marketing/Eyebrow';
 import { CtaButton } from '../../components/marketing/CtaButton';
 import { Reveal } from '../../components/marketing/Reveal';
 import { startPractisingFree } from '../../components/marketing/startPractisingFree';
+import { useSignedInApp } from '../../components/marketing/useSignedInApp';
 import { IGCSE_PATH, TOPICS_HUB_PATH } from '../../data/seo/pathConstants';
 import { LiveFeedbackDemo } from './LiveFeedbackDemo';
 
@@ -28,6 +29,7 @@ const CAPABILITIES = [
 ] as const;
 
 export function Hero() {
+  const { isSignedInApp } = useSignedInApp();
   return (
     <section className="relative overflow-hidden">
       <div aria-hidden="true" className="mk-hero-glow absolute inset-0 pointer-events-none" />
@@ -43,7 +45,11 @@ export function Hero() {
             mock exams marked against the Cambridge 0520 speaking criteria.
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 mb-3.5">
-            <CtaButton onClick={() => startPractisingFree('hero_start')}>Start practising free</CtaButton>
+            {isSignedInApp ? (
+              <CtaButton href="/">Back to App Home</CtaButton>
+            ) : (
+              <CtaButton onClick={() => startPractisingFree('hero_start')}>Start practising free</CtaButton>
+            )}
             <a
               href="#how-it-works"
               className="mk-link mk-focus inline-flex items-center gap-1.5 text-sm font-semibold min-h-[44px] px-1 rounded-full self-start sm:self-auto"
@@ -53,7 +59,7 @@ export function Hero() {
             </a>
           </div>
           <p className="text-sm" style={{ color: 'var(--mk-ink-faint)' }}>
-            No account needed to try.
+            {isSignedInApp ? 'You are signed in — jump back to Home or browse all free guides below.' : 'No account needed to try.'}
           </p>
 
           <div className="mt-8 pt-6 border-t mk-hairline">

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowUpRight, BookOpen, CalendarCheck, Compass, MessageSquareQuote } from 'lucide-react';
 import { SITE_LINK_GROUPS, SITE_REFERENCE_LINKS } from '../../components/marketing/siteLinks';
+import { MarketingLink } from '../../components/marketing/MarketingLink';
 
 type GroupKey = 'understand' | 'models' | 'practise';
 type FilterKey = 'all' | GroupKey | 'reference';
@@ -118,7 +119,7 @@ export function GuideLinks() {
               >
                 {group.links.map((link) => (
                   <li key={link.href} className={singleGroupSelected ? 'border-b mk-hairline md:last:border-b-0' : ''}>
-                    <a
+                    <MarketingLink
                       href={link.href}
                       className="mk-focus group flex items-start justify-between gap-3 py-3 px-2 -mx-2 rounded-xl transition-colors hover:bg-[var(--mk-surface)]"
                     >
@@ -134,7 +135,7 @@ export function GuideLinks() {
                         style={{ color: 'var(--mk-ink-faint)' }}
                         aria-hidden="true"
                       />
-                    </a>
+                    </MarketingLink>
                   </li>
                 ))}
               </ul>
@@ -168,7 +169,7 @@ export function GuideLinks() {
           <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {SITE_REFERENCE_LINKS.map((link) => (
               <li key={link.href}>
-                <a
+                <MarketingLink
                   href={link.href}
                   className="mk-focus group flex items-start justify-between gap-2.5 rounded-xl border mk-hairline px-3.5 py-3 h-full transition-colors hover:border-[var(--mk-hairline-strong)] hover:bg-[var(--mk-surface)]"
                 >
@@ -191,7 +192,7 @@ export function GuideLinks() {
                     style={{ color: 'var(--mk-ink-faint)' }}
                     aria-hidden="true"
                   />
-                </a>
+                </MarketingLink>
               </li>
             ))}
           </ul>

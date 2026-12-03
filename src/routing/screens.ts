@@ -29,6 +29,7 @@ export const RolePlayDrill = lazyScreen(() => import('../screens/rolePlayDrill/R
 export const ExamGuide = lazyScreen(() => import('../screens/examGuide/ExamGuide'), 'ExamGuide');
 export const ExamHub = lazyScreen(() => import('../screens/examHub/ExamHub'), 'ExamHub');
 export const Explore = lazyScreen(() => import('../screens/Explore'), 'Explore');
+export const Resources = lazyScreen(() => import('../screens/Resources'), 'Resources');
 export const Progress = lazyScreen(() => import('../screens/Progress'), 'Progress');
 export const Profile = lazyScreen(() => import('../screens/Profile'), 'Profile');
 export const Shop = lazyScreen(() => import('../screens/Shop'), 'Shop');
@@ -202,6 +203,8 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/exam/guide', [ExamGuide]],
   ['/exam/hub', [ExamHub]],
   ['/explore', [Explore]],
+  ['/resources', [Resources]],
+  ['/welcome', [Landing]],
   ['/progress', [Progress]],
   ['/profile', [Profile]],
   ['/shop', [Shop]],

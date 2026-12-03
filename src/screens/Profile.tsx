@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
-  AtSign, Bell, BellRing, Check, ChevronDown, ChevronRight, ChevronUp, Copy, Download, Sparkles, Flame, Globe, Loader2, LogIn, LogOut,
+  AtSign, Bell, BellRing, BookOpen, Check, ChevronDown, ChevronRight, ChevronUp, Copy, Download, Sparkles, Flame, Globe, Loader2, LogIn, LogOut,
   Mic, Minus, Moon, Plus, Shield, ShieldCheck, SlidersHorizontal, Trash2, TrendingUp, UserX, Users, Volume2, Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -882,6 +882,22 @@ export function Profile() {
                   description={exportingData ? 'Preparing your file…' : exportError ?? 'Download sessions, transcripts and progress'}
                   onClick={() => void handleExportData()}
                   disabled={exportingData}
+                  trailing={chevron}
+                />
+                <SettingRow
+                  divided
+                  icon={<BookOpen size={16} />}
+                  label="Guides & Reference Library"
+                  description="Exam guides, model answers, grammar, vocab & tools"
+                  onClick={() => navigate('/resources')}
+                  trailing={chevron}
+                />
+                <SettingRow
+                  divided
+                  icon={<Globe size={16} />}
+                  label="Welcome page & FAQ"
+                  description="Overview, sample report, and how French Coach works"
+                  onClick={() => navigate('/welcome')}
                   trailing={chevron}
                 />
                 <SettingRow
