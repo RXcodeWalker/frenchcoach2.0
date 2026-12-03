@@ -10,6 +10,14 @@ export const ROLEPLAY_HUB_PATH = `${IGCSE_PATH}/role-play`;
 /** Two single guide pages beside the hubs: how the exam is marked, and the slips that cost marks. */
 export const MARKING_PATH = `${IGCSE_PATH}/marking`;
 export const MISTAKES_PATH = `${IGCSE_PATH}/common-mistakes`;
+export const ANSWER_UPGRADES_PATH = `${IGCSE_PATH}/answer-upgrades`;
+export const EXAMINER_SURVIVAL_PATH = `${IGCSE_PATH}/examiner-survival`;
+export const CHEAT_SHEET_PATH = `${IGCSE_PATH}/cheat-sheet`;
+export const WRITING_CROSSOVER_PATH = `${IGCSE_PATH}/writing-crossover`;
+export const SENTENCE_FRAMES_PATH = `${IGCSE_PATH}/sentence-frames`;
+export const SPEAKING_TRAPS_PATH = `${IGCSE_PATH}/speaking-traps`;
+export const REVISION_PLAN_PATH = `${IGCSE_PATH}/revision-plan`;
+export const PARENTS_TEACHERS_PATH = `${IGCSE_PATH}/for-parents-and-teachers`;
 
 export const topicPath = (slug: string): string => `${TOPICS_HUB_PATH}/${slug}`;
 export const rolePlayPath = (slug: string): string => `${ROLEPLAY_HUB_PATH}/${slug}`;

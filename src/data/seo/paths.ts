@@ -1,10 +1,18 @@
 import { TOPIC_PAGES } from './topics';
 import { ROLE_PLAY_EXAMPLES } from './rolePlays';
 import {
+  ANSWER_UPGRADES_PATH,
+  CHEAT_SHEET_PATH,
+  EXAMINER_SURVIVAL_PATH,
   MARKING_PATH,
   MISTAKES_PATH,
+  PARENTS_TEACHERS_PATH,
+  REVISION_PLAN_PATH,
   ROLEPLAY_HUB_PATH,
+  SENTENCE_FRAMES_PATH,
+  SPEAKING_TRAPS_PATH,
   TOPICS_HUB_PATH,
+  WRITING_CROSSOVER_PATH,
   rolePlayPath,
   topicPath,
 } from './pathConstants';
@@ -17,12 +25,20 @@ import {
 export * from './pathConstants';
 export * from './referencePaths';
 
-/** The hub pages and the two guide pages: real `<Route>`s with literal paths. */
+/** The hub pages and the guide pages: real `<Route>`s with literal paths. */
 export const PUBLIC_CONTENT_HUB_PATHS: readonly string[] = [
   TOPICS_HUB_PATH,
   ROLEPLAY_HUB_PATH,
   MARKING_PATH,
   MISTAKES_PATH,
+  ANSWER_UPGRADES_PATH,
+  EXAMINER_SURVIVAL_PATH,
+  CHEAT_SHEET_PATH,
+  WRITING_CROSSOVER_PATH,
+  SENTENCE_FRAMES_PATH,
+  SPEAKING_TRAPS_PATH,
+  REVISION_PLAN_PATH,
+  PARENTS_TEACHERS_PATH,
 ];
 
 /** One path per topic page and role-play example: served by a parameterised `<Route>`, prerendered individually. */

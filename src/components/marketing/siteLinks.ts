@@ -1,18 +1,26 @@
 import {
+  ANSWER_UPGRADES_PATH,
+  CHEAT_SHEET_PATH,
   CONJUGATE_HUB_PATH,
   CULTURE_HUB_PATH,
+  EXAMINER_SURVIVAL_PATH,
   GRAMMAR_HUB_PATH,
   IDIOMS_HUB_PATH,
   IGCSE_PATH,
   LISTENING_HUB_PATH,
   MARKING_PATH,
   MISTAKES_PATH,
+  PARENTS_TEACHERS_PATH,
   PRONUNCIATION_HUB_PATH,
   READING_HUB_PATH,
+  REVISION_PLAN_PATH,
   ROLEPLAY_HUB_PATH,
+  SENTENCE_FRAMES_PATH,
+  SPEAKING_TRAPS_PATH,
   TOOLS_HUB_PATH,
   TOPICS_HUB_PATH,
   WORDS_HUB_PATH,
+  WRITING_CROSSOVER_PATH,
 } from '../../data/seo/pathConstants';
 
 /**
@@ -41,19 +49,27 @@ export const SITE_LINK_GROUPS: readonly SiteLinkGroup[] = [
       { label: 'IGCSE French speaking exam guide', href: IGCSE_PATH, hint: 'What Paper 3 covers and how it runs.' },
       { label: 'How the exam is marked', href: MARKING_PATH, hint: 'The three criteria and where the marks go.' },
       { label: 'Common mistakes', href: MISTAKES_PATH, hint: 'The slips that cost marks, and the fix.' },
+      { label: 'Speaking traps (English to French)', href: SPEAKING_TRAPS_PATH, hint: '16 literal-translation confusions fixed.' },
+      { label: '10-minute prep & 3-tense cheat sheet', href: CHEAT_SHEET_PATH, hint: 'Exam-day prep checklist, question words and core verbs.' },
     ],
   },
   {
     title: 'See what a good answer sounds like',
     links: [
       { label: 'Topics and model answers', href: TOPICS_HUB_PATH, hint: 'Every topic, with answers to read aloud.' },
+      { label: 'Answer upgrades (basic to developed)', href: ANSWER_UPGRADES_PATH, hint: 'See how short replies grow into developed answers.' },
       { label: 'Role-play examples', href: ROLEPLAY_HUB_PATH, hint: 'Role plays, task by task, with model replies.' },
+      { label: 'Sentence frames & opinion bank', href: SENTENCE_FRAMES_PATH, hint: 'Reusable French frames for opinions, tenses and fixes.' },
+      { label: 'Examiner survival phrases', href: EXAMINER_SURVIVAL_PATH, hint: 'Thinking-time fillers, polite repeats and recovery steps.' },
     ],
   },
   {
-    title: 'Practise speaking',
+    title: 'Practise & plan',
     links: [
       { label: 'French roleplay practice', href: '/french-roleplay-practice', hint: 'Everyday situations to talk your way through.' },
+      { label: '4 & 8-week revision plan + media', href: REVISION_PLAN_PATH, hint: 'Weekly study schedules and A2–B1 French media.' },
+      { label: 'Speaking to Paper 4 writing', href: WRITING_CROSSOVER_PATH, hint: 'Turn spoken topic prep into written essays and emails.' },
+      { label: 'Guide for parents & teachers', href: PARENTS_TEACHERS_PATH, hint: 'Home drills without speaking French, plus class mocks.' },
     ],
   },
 ];

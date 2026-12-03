@@ -115,6 +115,14 @@ import {
   Story,
   MarkingGuide,
   CommonMistakes,
+  AnswerUpgrades,
+  ExaminerSurvival,
+  CheatSheet,
+  WritingCrossover,
+  SentenceFrames,
+  SpeakingTraps,
+  RevisionPlan,
+  ParentsTeachers,
   GrammarHub,
   GrammarPointRoute,
   WordsHub,
@@ -579,6 +587,14 @@ function AppShell() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
         <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+        <Route path="/igcse-french-speaking/answer-upgrades" element={<AnswerUpgrades />} />
+        <Route path="/igcse-french-speaking/examiner-survival" element={<ExaminerSurvival />} />
+        <Route path="/igcse-french-speaking/cheat-sheet" element={<CheatSheet />} />
+        <Route path="/igcse-french-speaking/writing-crossover" element={<WritingCrossover />} />
+        <Route path="/igcse-french-speaking/sentence-frames" element={<SentenceFrames />} />
+        <Route path="/igcse-french-speaking/speaking-traps" element={<SpeakingTraps />} />
+        <Route path="/igcse-french-speaking/revision-plan" element={<RevisionPlan />} />
+        <Route path="/igcse-french-speaking/for-parents-and-teachers" element={<ParentsTeachers />} />
         <Route path="/grammar" element={<GrammarHub />} />
         <Route path="/grammar/:point" element={<GrammarPointRoute />} />
         <Route path="/words" element={<WordsHub />} />

@@ -128,6 +128,14 @@ export const TopicsHub = lazyScreen(() => import('../screens/publicContent/Topic
 export const RolePlayHub = lazyScreen(() => import('../screens/publicContent/RolePlayHub'), 'RolePlayHub');
 export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
 export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
+export const AnswerUpgrades = lazyScreen(() => import('../screens/publicContent/AnswerUpgrades'), 'AnswerUpgrades');
+export const ExaminerSurvival = lazyScreen(() => import('../screens/publicContent/ExaminerSurvival'), 'ExaminerSurvival');
+export const CheatSheet = lazyScreen(() => import('../screens/publicContent/CheatSheet'), 'CheatSheet');
+export const WritingCrossover = lazyScreen(() => import('../screens/publicContent/WritingCrossover'), 'WritingCrossover');
+export const SentenceFrames = lazyScreen(() => import('../screens/publicContent/SentenceFrames'), 'SentenceFrames');
+export const SpeakingTraps = lazyScreen(() => import('../screens/publicContent/SpeakingTraps'), 'SpeakingTraps');
+export const RevisionPlan = lazyScreen(() => import('../screens/publicContent/RevisionPlan'), 'RevisionPlan');
+export const ParentsTeachers = lazyScreen(() => import('../screens/publicContent/ParentsTeachers'), 'ParentsTeachers');
 export const TopicRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'TopicRoute');
 export const RolePlayRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'RolePlayRoute');
 export const PrivacyPolicy = lazyScreen(() => import('../screens/PrivacyPolicy'), 'PrivacyPolicy');
@@ -230,6 +238,14 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/igcse-french-speaking/role-play/:slug', [RolePlayRoute]],
   ['/igcse-french-speaking/marking', [MarkingGuide]],
   ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
+  ['/igcse-french-speaking/answer-upgrades', [AnswerUpgrades]],
+  ['/igcse-french-speaking/examiner-survival', [ExaminerSurvival]],
+  ['/igcse-french-speaking/cheat-sheet', [CheatSheet]],
+  ['/igcse-french-speaking/writing-crossover', [WritingCrossover]],
+  ['/igcse-french-speaking/sentence-frames', [SentenceFrames]],
+  ['/igcse-french-speaking/speaking-traps', [SpeakingTraps]],
+  ['/igcse-french-speaking/revision-plan', [RevisionPlan]],
+  ['/igcse-french-speaking/for-parents-and-teachers', [ParentsTeachers]],
   ['/grammar', [GrammarHub]],
   ['/grammar/:point', [GrammarPointRoute]],
   ['/words', [WordsHub]],
