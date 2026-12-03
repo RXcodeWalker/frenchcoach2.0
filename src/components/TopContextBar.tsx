@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, Flame, Zap } from 'lucide-react';
+import { ChevronLeft, Flame, Library, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useCatalogue } from '../services/shop/useCatalogue';
@@ -94,16 +94,28 @@ export function TopContextBar({ title, subtitle, showBack, onBack, backLabel = '
           </Stat>
 
           {actions ?? (
-            <div className="hidden items-center md:flex">
-              <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => navigate('/profile')}
-                aria-label="Profile"
-                className="rounded-pill transition-colors duration-state ease-smooth"
+                onClick={() => navigate('/resources')}
+                aria-label="Guides & Reference Library"
+                title="Guides & Reference Library (g then r)"
+                data-testid="topbar-resources"
+                className="flex h-9 w-9 items-center justify-center rounded-control text-ink-subtle transition-colors duration-state ease-smooth hover:bg-track hover:text-ink"
               >
-                <UserAvatar username={profile.username} equipped={profile.equipped} catalogue={catalogue} size={36} />
+                <Library size={18} strokeWidth={1.75} aria-hidden="true" />
               </button>
+              <div className="hidden items-center md:flex">
+                <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  aria-label="Profile"
+                  className="rounded-pill transition-colors duration-state ease-smooth"
+                >
+                  <UserAvatar username={profile.username} equipped={profile.equipped} catalogue={catalogue} size={36} />
+                </button>
+              </div>
             </div>
           )}
         </div>
