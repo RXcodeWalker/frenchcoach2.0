@@ -15,8 +15,10 @@ import {
   EXAMINER_CONDUCT,
   FLUENCY_DEFINITION,
   LEVELS,
+  LITERATURE_HL,
   MARKING_METHOD,
   ORAL_CRITERIA,
+  ORAL_FORMAT,
   PAPER1_CRITERIA,
   PRESENTATION_EXPECTATIONS,
   THEMES,
@@ -70,6 +72,10 @@ export function buildCriteriaExport() {
     examinerConduct: EXAMINER_CONDUCT,
     discussionQuestionPurposes: DISCUSSION_QUESTION_PURPOSES,
     presentationExpectations: PRESENTATION_EXPECTATIONS,
+    /** The parts of the oral per level (pp.43, 50): the HL Part 2 examiner and B1 judge quote them. */
+    oralFormat: ORAL_FORMAT,
+    /** What literature is for at HL (pp.22–23): not literary criticism, a stimulus for ideas. */
+    literatureHL: LITERATURE_HL,
   };
 }
 

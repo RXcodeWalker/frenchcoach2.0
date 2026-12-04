@@ -90,13 +90,12 @@ describe('guard', () => {
       cleanup();
     }
   });
-  it('tells an HL learner plainly that there is no HL simulator yet, with a link to the Part 3 drill', () => {
+  it('shows an HL learner the extract library, not a notice, and offers no start until it is ready', () => {
     resetStore({ examProgramme: 'ibdp', ibdpProfile: profile('may', 2028, 'HL') });
     view();
-    expect(screen.getByTestId('ib-oral-hl').textContent).toMatch(/There is no HL simulator yet/);
-    expect(screen.getByTestId('ib-oral-hl').textContent).not.toMatch(/comes later|not ready yet|coming/i);
-    expect(screen.getByTestId('ib-oral-hl-part3').getAttribute('href')).toBe('/ib/part3');
-    expect(screen.queryByTestId('oral-begin')).toBeNull();
+    expect(screen.getByTestId('extract-library')).toBeTruthy();
+    expect(screen.queryByTestId('ib-oral-hl')).toBeNull();
+    expect((screen.getByTestId('oral-begin') as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

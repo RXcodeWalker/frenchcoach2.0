@@ -5140,3 +5140,21 @@ end-of-oral wording rejected in Part 2. Gates: backend `pytest tests` 1,420 pass
 `typecheck:server` pass; `typecheck:scripts` main's 14; `npm run lint` 0 errors; full `npm test` 14,717 passed, 7 failed
 (the 6 `reference/conjugate` + flaky `GenderDetective` failures that also fail on clean `origin/main`). **Not verified:**
 no live model call or real-browser run; marking quality unmeasured; marks stay off (no `oral_full_sl` record).
+
+## 2026-12-04 — IB DP French B stage 4: HL individual-oral simulator
+
+Frontend `/ib/oral` at HL: a library where the learner pastes extracts from their own two works
+(`src/features/ibdp/extractStore.ts`, a lazily loaded per-account store kept out of `AppState` and out of startup —
+startup back to 892,702 of 900,000 bytes, `startupBundle.test.ts` now forbids `src/features/ibdp/extracts*` and
+`src/data/ibdp/`), public-domain demo works (Maupassant « La Parure », Molière « Les Fourberies de Scapin »; all four
+extracts compared word for word with the live fr.wikisource.org pages), 20-minute preparation with one extract from
+each work, Parts 1–3, descriptor-only feedback. Backend: HL Part 2 examiner on the extract, HL B1 judge, HL A/B2/C
+under the same `ibdp_oral_sim_feedback` grant (no new migration), marks gate `oral_full_hl`, no cultural-link rule at HL
+(p.44 is SL-only; test pins it). Opus review findings fixed: a failed or cross-tab-invalidated save no longer clears the
+learner's text; one invalid stored record no longer wipes the library and unreadable stored data is never
+overwritten; stale AppState comments; demo-mode honesty line; a "don't rehearse your exam extract" line (p.41); HL turn
+worst case at 289-char lines pinned. Gates: backend `pytest tests` 1,517 passed, 1 skipped (the o200k check needs
+`tiktoken`); `npm run typecheck`, `typecheck:server` pass; `typecheck:scripts` main's 14; `npm run lint` 0 errors; full
+`npm test` 14,772 passed, 6 failed (the `reference/conjugate` failures that also fail on clean `origin/main`). Token worst
+cases (3.5 chars/token): HL A/B2/C 7,879, HL Part 2 turn ~7,381, HL B1 5,975. **Not verified:** no live model call or
+real-browser run; marks stay off (no `oral_full_hl` record).

@@ -1,15 +1,17 @@
 /**
- * IB DP French B — the SL individual-oral simulator (`/ib/oral`, ibdp §7, ADR 0019/0020 + 2026-12-04 amendment).
- * Preparation (two stimuli from different themes, choose one, at most 10 note lines) → Part 1 presentation
- * (3–4 min, cut at 4:00) → Part 2 follow-up with an AI examiner (4–5 min) → Part 3 general discussion on
- * another theme (5–6 min) → criterion feedback as descriptors, never a mark.
+ * IB DP French B — the individual-oral simulator (`/ib/oral`, ibdp §7, ADR 0019/0020 + 2026-12-04 amendment).
+ * SL: preparation (two stimuli from different themes, choose one, at most 10 note lines, 15 min). HL: a library of
+ * extracts the learner pasted from their two literary works, then preparation (20 min) on two extracts, one from each
+ * work. Then Part 1 presentation (3–4 min, cut at 4:00) → Part 2 follow-up with an AI examiner (4–5 min) → Part 3
+ * general discussion (SL: another theme; HL: any theme; 5–6 min) → criterion feedback as descriptors, never a mark.
+ * The HL library is the per-account `extractStore` (not AppState; kept out of startup); the demo works are a session-only choice, never saved.
  *
  * No XP, no `Session`, no mastery, no sync; the preparation notes live in this component's state only.
  * Recorder `useRecording` (+ typing fallback), Whisper via `ibdpTranscribe` (purpose `ibdp_oral`);
  * examiner voice: `TTS`, French voice only. The machine is `features/ibdp/oral/session.ts`.
  */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mic, Square, Volume2 } from 'lucide-react';
 import { PageShell } from '../../components/layout/PageShell';
@@ -28,12 +30,16 @@ import { useSpaceToRecord } from '../../lib/useSpaceToRecord';
 import { TTS } from '../../services/tts/ttsService';
 import { LevelBars } from '../../features/recording/LevelBars';
 import { useRecording } from '../../features/recording/useRecording';
+import { useExtractLibrary } from '../../features/ibdp/extractStore';
+import { ExtractLibraryPanel } from '../../features/ibdp/ExtractLibraryPanel';
+import { DEMO_LIBRARY } from '../../features/ibdp/demoLibrary';
+import { wordCount } from '../../features/ibdp/extracts';
+import { isLibraryReady, pickTwoExtracts, type OralExtractChoice } from '../../features/ibdp/extractsView';
 import { FeedbackView } from '../../features/ibdp/part3/FeedbackView';
 import { ibdpOralFeedback, ibdpOralTurn, ibdpTranscribe, isLimitIbdpError, isRetryableIbdpError, mapIbdpError, newIbdpId } from '../../features/ibdp/ibdpApi';
 import { ibdpReadiness, isSessionPast } from '../../features/ibdp/profile';
 import {
   NOTES_MAX_LINES,
-  PREP_SEC,
   candidateTurnCount,
   examinerLine,
   feedbackRequest,
@@ -43,6 +49,7 @@ import {
   oralReducer,
   partBounds,
   pickPart3Opening,
+  prepSeconds,
   pickTwoStimuli,
   turnRequest,
   type Part,
@@ -63,32 +70,7 @@ export function IbOralSim() {
     return r.status === 'ready' ? r.edition : null;
   }, [profile]);
   if (!profile || !edition) return <Navigate to="/ib" replace />;
-  if (profile.level === 'HL') return <HlNotice />;
-  return <Simulator edition={edition} />;
-}
-
-/** HL's oral is on a literary extract: not built yet. Said plainly, with the drill that does work for HL. */
-function HlNotice() {
-  const navigate = useNavigate();
-  return (
-    <>
-      <TopContextBar title="IB oral" subtitle="Individual oral simulator" showBack onBack={() => navigate('/ib')} backLabel="IB hub" />
-      <main data-testid="ib-oral-hl">
-        <PageShell maxWidth="md" gap={24}>
-          <section className="surface rounded-card p-5">
-            <h2 className="text-title text-ink">There is no HL simulator yet</h2>
-            <p className="mt-2 text-body-base text-ink-muted">
-              At higher level the individual oral is built on an extract from a literary work you have studied, so it needs its own simulator, and this one covers SL only. What you can practise is the general discussion, which has the same format at both levels.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/ib/part3" data-testid="ib-oral-hl-part3" className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-body-base font-semibold text-action-ink">Practise Part 3</Link>
-              <Link to="/ib" className="inline-flex min-h-11 items-center rounded-control border border-hairline-strong px-4 text-body-base text-ink">Back to IB hub</Link>
-            </div>
-          </section>
-        </PageShell>
-      </main>
-    </>
-  );
+  return <Simulator edition={edition} level={profile.level} />;
 }
 
 /** Title, author, licence (linked), source (linked) and what was changed: CC BY / BY-SA require it under the image. */
@@ -114,10 +96,32 @@ function StimulusFigure({ stimulus: s, compact = false }: { stimulus: VisualStim
 
 const byId = (id: string | null): VisualStimulus | undefined => VISUAL_STIMULI.find((s) => s.id === id);
 
-function Simulator({ edition }: { edition: 'LB2020' }) {
+/** An extract (title, author, text) readable and scrollable; the text is the learner's own paste or a public-domain demo. */
+function ExtractCard({ title, author, label, text, compact = false, testId }: { title: string; author: string; label?: string; text: string; compact?: boolean; testId: string }) {
+  return (
+    <figure data-testid={testId}>
+      <p lang="fr" className="text-label text-ink">{title} · {author}</p>
+      {label && <p lang="fr" className="text-body-s text-ink-muted">{label}</p>}
+      <div tabIndex={0} role="region" aria-label={`Extract from ${title}`} lang="fr" className={`mt-2 overflow-y-auto whitespace-pre-line rounded-control surface-recessed p-3 text-body-base text-ink ${compact ? 'max-h-48' : 'max-h-80'}`} data-testid={`${testId}-text`}>
+        {text}
+      </div>
+      <p className="mt-1 text-body-s text-ink-subtle">{wordCount(text)} words</p>
+    </figure>
+  );
+}
+
+function Simulator({ edition, level }: { edition: 'LB2020'; level: 'SL' | 'HL' }) {
   const navigate = useNavigate();
   const { consentStatus } = useAuth();
-  const [s, dispatch] = useReducer(oralReducer, 'SL', initialState);
+  const saved = useExtractLibrary();
+  const hl = level === 'HL';
+  const [s, dispatch] = useReducer(oralReducer, level, initialState);
+  // HL: the demo works are a choice of this visit only; the saved library (extractStore) is the learner's own.
+  const [demo, setDemo] = useState(false);
+  const library = demo ? DEMO_LIBRARY : saved;
+  const ready = isLibraryReady(library);
+  /** The two extracts offered in preparation (copied at the start, so editing the library never changes a run). */
+  const [choices, setChoices] = useState<Record<string, OralExtractChoice>>({});
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<string | null>(null);
@@ -183,15 +187,37 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
     setTyped('');
     dispatch({ type: 'start_presentation', stimulus, part3Question: question });
   }, []);
+  const startExtract = useCallback((c: OralExtractChoice) => {
+    // HL: the oral began from literature, so Part 3 may open on any theme.
+    const question = pickPart3Opening('HL', null, Math.random, lastOpeningId);
+    lastOpeningId = question.id;
+    accRef.current = 0;
+    clockPart.current = 'part1';
+    setTyping(false);
+    setTyped('');
+    dispatch({ type: 'start_presentation_extract', extract: { id: c.id, work_title: c.title, author: c.author, text: c.text }, part3Question: question });
+  }, []);
   useEffect(() => {
     if (s.phase !== 'prep' || !s.prepExpired || !s.options) return;
+    if (hl) {
+      const pick = choices[s.chosenId ?? ''] ?? choices[s.options[0]];
+      if (pick) startExtract(pick);
+      return;
+    }
     const pick = byId(s.chosenId) ?? byId(s.options[0]);
     if (pick) startPresentation(pick);
-  }, [s.phase, s.prepExpired, s.options, s.chosenId, startPresentation]);
+  }, [s.phase, s.prepExpired, s.options, s.chosenId, startPresentation, startExtract, hl, choices]);
 
   const begin = () => {
-    const [a, b] = pickTwoStimuli();
     prepAcc.current = 0;
+    if (hl) {
+      if (!library || !isLibraryReady(library)) return;
+      const [a, b] = pickTwoExtracts(library);
+      setChoices({ [a.id]: a, [b.id]: b });
+      dispatch({ type: 'begin_prep', options: [a.id, b.id], requestId: newIbdpId() });
+      return;
+    }
+    const [a, b] = pickTwoStimuli();
     dispatch({ type: 'begin_prep', options: [a.id, b.id], requestId: newIbdpId() });
   };
 
@@ -360,8 +386,10 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
   });
 
   const restart = () => { TTS.stop(); prepAcc.current = 0; dispatch({ type: 'reset' }); };
-  const stimulus = byId(s.stimulus?.id ?? null);
-  const bounds = partBounds('SL', s.part);
+  const stimulus = s.material?.kind === 'stimulus' ? byId(s.material.id) : undefined;
+  const extractMaterial = s.material?.kind === 'extract' ? s.material : null;
+  const bounds = partBounds(level, s.part);
+  const prepSec = prepSeconds(level);
   const noteLines = s.notes.split('\n').filter((l) => l.trim());
 
   const recorder = (testPrefix: string, startLabel: string, stopLabel: string, sendLabel: string, typeLabel: string) => (
@@ -393,15 +421,38 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
   // ── Views ────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
-      <TopContextBar title="IB oral (SL)" subtitle="Individual oral simulator" showBack onBack={onTopBack} backLabel="IB hub" />
+      <TopContextBar title={`IB oral (${level})`} subtitle="Individual oral simulator" showBack onBack={onTopBack} backLabel="IB hub" />
       <main data-testid="ib-oral">
         <PageShell maxWidth="md" gap={24}>
-          {s.phase === 'setup' && (
+          {s.phase === 'setup' && hl && (
+            <motion.section variants={enter} aria-label="Set up" className="flex flex-col gap-5" data-testid="oral-setup">
+              <div className="surface rounded-card p-5">
+                <h2 className="text-title text-ink">The individual oral at HL, in three parts</h2>
+                <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-body-base text-ink-muted">
+                  <li>Preparation, {prepSec / 60} minutes. You see two extracts, one from each of your two works. Choose one and make brief notes (at most {NOTES_MAX_LINES} bullet lines).</li>
+                  <li>Part 1, your presentation of the extract: {partBounds('HL', 'part1').minSec / 60}–{partBounds('HL', 'part1').maxSec / 60} minutes. You may place the extract in the work, but spend most of the time on the events, ideas and messages in the extract itself. You speak alone and the examiner stops you at {partBounds('HL', 'part1').maxSec / 60}:00.</li>
+                  <li>Part 2, follow-up on the extract: {partBounds('HL', 'part2').minSec / 60}–{partBounds('HL', 'part2').maxSec / 60} minutes with the AI examiner.</li>
+                  <li>Part 3, general discussion starting from one of the course themes: {partBounds('HL', 'part3').minSec / 60}–{partBounds('HL', 'part3').maxSec / 60} minutes.</li>
+                </ol>
+                <p className="mt-3 text-body-s text-ink-muted">Your presentation has to be your own words, spoken: it may not be written out in full and read aloud. Your notes are for reference only and are not saved.</p>
+                <p className="mt-3 text-body-s text-ink-subtle" data-testid="oral-honesty">
+                  This is practice with an AI examiner, not the real oral. It works from transcripts of what you say and from the extract's text, so it cannot judge pronunciation or intonation. You get descriptions of how your French matched the IB criteria, never a mark or a predicted grade. Not affiliated with or endorsed by the International Baccalaureate.
+                </p>
+              </div>
+              <ExtractLibraryPanel library={saved} demo={demo} onDemo={setDemo} />
+              <div>
+                <Button size="lg" onClick={begin} disabled={!ready} data-testid="oral-begin">Start preparation</Button>
+                {!ready && <p className="mt-2 text-body-s text-ink-muted" data-testid="oral-need-library">To start, add two works and at least one extract from each, or try the demo works.</p>}
+              </div>
+            </motion.section>
+          )}
+
+          {s.phase === 'setup' && !hl && (
             <motion.section variants={enter} aria-label="Set up" className="flex flex-col gap-5" data-testid="oral-setup">
               <div className="surface rounded-card p-5">
                 <h2 className="text-title text-ink">The individual oral, in three parts</h2>
                 <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-body-base text-ink-muted">
-                  <li>Preparation, {PREP_SEC / 60} minutes. You see two images, each about a different theme. Choose one and make brief notes (at most {NOTES_MAX_LINES} bullet lines).</li>
+                  <li>Preparation, {prepSec / 60} minutes. You see two images, each about a different theme. Choose one and make brief notes (at most {NOTES_MAX_LINES} bullet lines).</li>
                   <li>Part 1, your presentation: {partBounds('SL', 'part1').minSec / 60}–{partBounds('SL', 'part1').maxSec / 60} minutes. Describe the image, link it to its theme and to the French-speaking world, and give your opinion. You speak alone and the examiner stops you at {partBounds('SL', 'part1').maxSec / 60}:00.</li>
                   <li>Part 2, follow-up on that theme: {partBounds('SL', 'part2').minSec / 60}–{partBounds('SL', 'part2').maxSec / 60} minutes with the AI examiner.</li>
                   <li>Part 3, general discussion on another theme: {partBounds('SL', 'part3').minSec / 60}–{partBounds('SL', 'part3').maxSec / 60} minutes.</li>
@@ -419,22 +470,29 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
             <motion.section variants={enter} aria-label="Preparation" className="flex flex-col gap-4" data-testid="oral-prep">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-label text-ink-muted" data-testid="oral-prep-timer">
-                  <span className="sr-only">Preparation time left </span>{clock(Math.max(0, PREP_SEC - s.prepElapsedSec))}
-                  <span className="text-ink-subtle"> · {PREP_SEC / 60} min</span>
+                  <span className="sr-only">Preparation time left </span>{clock(Math.max(0, prepSec - s.prepElapsedSec))}
+                  <span className="text-ink-subtle"> · {prepSec / 60} min</span>
                 </p>
-                <Button size="sm" disabled={!s.chosenId} onClick={() => { const c = byId(s.chosenId); if (c) startPresentation(c); }} data-testid="oral-start-early">Start now</Button>
+                <Button size="sm" disabled={!s.chosenId} onClick={() => {
+                  if (hl) { const c = choices[s.chosenId ?? '']; if (c) startExtract(c); return; }
+                  const c = byId(s.chosenId);
+                  if (c) startPresentation(c);
+                }} data-testid="oral-start-early">Start now</Button>
               </div>
-              <p className="text-body-base text-ink-muted">Choose one image. Each is labelled with the theme it relates to.</p>
+              <p className="text-body-base text-ink-muted">{hl ? 'Choose one extract. They come from your two works, one from each.' : 'Choose one image. Each is labelled with the theme it relates to.'}</p>
+              {demo && hl && <p className="text-body-s text-ink-subtle" data-testid="oral-demo-note">These are public-domain demo extracts, not your set works.</p>}
               <div className="flex flex-col gap-4">
                 {s.options.map((id) => {
-                  const st = byId(id);
-                  if (!st) return null;
+                  const st = hl ? null : byId(id);
+                  const ex = hl ? choices[id] : null;
+                  if (!st && !ex) return null;
                   const chosen = s.chosenId === id;
                   return (
                     <div key={id} className={`surface rounded-card border p-4 ${chosen ? 'border-action' : 'border-transparent'}`}>
-                      <StimulusFigure stimulus={st} />
+                      {st && <StimulusFigure stimulus={st} />}
+                      {ex && <ExtractCard testId={`extract-${id}`} title={ex.title} author={ex.author} label={ex.label} text={ex.text} />}
                       <Button className="mt-3" variant={chosen ? 'primary' : 'secondary'} aria-pressed={chosen} onClick={() => dispatch({ type: 'choose', stimulusId: id })} data-testid={`oral-choose-${id}`}>
-                        {chosen ? 'Chosen' : 'Choose this image'}
+                        {chosen ? 'Chosen' : hl ? 'Choose this extract' : 'Choose this image'}
                       </Button>
                     </div>
                   );
@@ -469,12 +527,20 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
                   <StimulusFigure stimulus={stimulus} compact={s.part !== 'part1'} />
                 </div>
               )}
+              {extractMaterial && s.part !== 'part3' && (
+                <div className="surface rounded-card p-4" data-testid="oral-extract-ref">
+                  <p className="mb-2 text-label text-ink-muted">Your extract (reference)</p>
+                  <ExtractCard testId="oral-extract" title={extractMaterial.work_title} author={extractMaterial.author} text={extractMaterial.text} compact={s.part !== 'part1'} />
+                </div>
+              )}
 
               {s.phase === 'presentation' && (
                 <>
                   <div className="surface rounded-card p-5" data-testid="oral-presenting">
                     <p className="text-label text-ink-muted">Your presentation</p>
-                    <p className="mt-1 text-body-base text-ink">Describe the image, link it to the theme and to the French-speaking world, and say what you think. Speak without stopping; the examiner will thank you at {clock(bounds.maxSec)}.</p>
+                    <p className="mt-1 text-body-base text-ink">{hl
+                      ? 'Present the extract: its events, ideas and messages. You may place it in the work, but stay mostly on the extract itself. Speak without stopping; the examiner will thank you at '
+                      : 'Describe the image, link it to the theme and to the French-speaking world, and say what you think. Speak without stopping; the examiner will thank you at '}{clock(bounds.maxSec)}.</p>
                     {recorder('oral', 'Record your presentation', 'Finish presentation', 'Send presentation', 'Type your presentation in French')}
                     {note && <p role="status" className="mt-3 text-body-s text-ink-muted">{note}</p>}
                     {failedBlob && (
@@ -555,7 +621,7 @@ function Simulator({ edition }: { edition: 'LB2020' }) {
 
           {s.phase === 'feedback' && s.feedback && (
             <>
-              <FeedbackView level="SL" feedback={s.feedback} />
+              <FeedbackView level={level} feedback={s.feedback} full />
               <div className="flex gap-2">
                 <Button onClick={restart} data-testid="oral-again">Another oral</Button>
                 <Button variant="secondary" onClick={() => navigate('/ib')}>Back to IB hub</Button>

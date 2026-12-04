@@ -109,3 +109,35 @@ and the same gate. HL's oral (on a literary extract) is not covered yet: the rou
    marks are off the learner sees the link's absence (`cultural_link.present: false`), not a number.
 4. **Scope.** The simulator still judges transcripts: pronunciation and intonation (part of A) are not
    assessed, and each criterion carries a `part_scope` note saying which parts it read.
+
+## Amendment — 2026-12-04 (HL)
+
+The HL simulator (`ibdp §10` mode 3) marks a whole practice HL oral on **A, B1, B2 and C**
+(`ORAL_CRITERIA.HL`) through the same route (`part: "full"`, `level: "HL"`), the same three layers,
+the same split into two judge calls under one `ibdp_oral_sim_feedback` grant and the same gate. The
+earlier amendment's "HL … is not covered yet" no longer holds.
+
+1. **Its own component.** The full HL oral is component `oral_full_hl`: marks only with
+   `IBDP_CRITERION_MARKS` **and** a passed, owner-approved `data/ibdp/calibration/oral_full_hl.json`
+   (absent today), calibrated on IB-marked full HL orals under rule 4. An `oral_full_sl` or
+   `oral_part3` record releases nothing at HL, and an `oral_full_hl` record nothing elsewhere.
+2. **Extracts are the learner's and are not stored.** The IB sets no list of works and most set works
+   are in copyright (`ibdp §11`), so the learner pastes extracts from their own two works; the app ships
+   only public-domain demo extracts. An extract (title ≤ 120, author ≤ 80, text ≤ 3,000 characters) travels
+   inside the turn or feedback request that needs it, is fenced as data in the prompt, and is never stored
+   server-side. The stimulus is SL's material and the extract HL's: each is refused (422) at the other level.
+3. **B1 at HL is judged from the extract and the presentation**, against the HL B1 descriptors (p.55)
+   and, quoted verbatim from the export, the HL Part 1 description (`ORAL_FORMAT.HL`, p.50), the HL
+   presentation expectations (`PRESENTATION_EXPECTATIONS.HL`, p.52) and `LITERATURE_HL`'s "literary
+   criticism is not an objective" and "a stimulus for ideas" (pp.22–23). Evidence must sit in the
+   presentation; a sentence of the extract the candidate did not say is not evidence. A, B2 and C use
+   the HL descriptors (A's differ from SL's); B2 and C still read Parts 2–3 only.
+4. **No cultural-link guardrail at HL.** Guide p.44's sentence ("Students who do not make clear links to
+   the target culture(s) will not score full marks for Criterion B1.") belongs to the SL presentation
+   expectations only: `PRESENTATION_EXPECTATIONS.SL` (cited p.44) carries it as `culturalLinks`, while
+   `PRESENTATION_EXPECTATIONS.HL` (cited p.52) has no such line, and the HL B1 descriptors (p.55) do not
+   mention the target culture(s). So HL B1 has no cap of that kind and the response's `cultural_link` is
+   `null`.
+5. **Each call stays under 8,000 tokens** at the conservative 3.5 characters a token with every line
+   counted as sent; the HL B1 call carries the whole extract and the whole presentation without a cut
+   (backend `tests/test_ibdp_oral_hl.py` pins the worst cases).

@@ -70,6 +70,8 @@ describe('startup download (code splitting)', () => {
       'src/domain/igcse/judgement/',
       'src/screens/',
       'node_modules/zod/',
+      'src/features/ibdp/extracts',
+      'src/data/ibdp/',
     ]);
   });
 

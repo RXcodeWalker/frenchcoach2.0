@@ -20,13 +20,17 @@ export interface OralPartLine extends OralLine { part: 'part2' | 'part3' }
 /** The chosen visual stimulus as the backend takes it: its theme and the app's own description of the image. */
 export interface OralStimulusBody { theme_id: ThemeId; description: string; place: string }
 
+/** The HL extract the learner chose, as the backend takes it (`OralExtract`: title ≤120, author ≤80, text ≤3,000). Never stored there. */
+export interface OralExtractBody { work_title: string; author: string; text: string }
+
 export type OralMove = 'follow_up' | 'rephrase' | 'extend' | 'new_theme' | 'close';
 
 export interface OralTurnRequest {
   turn_id: string;
   level: Level;
   part: 'part2' | 'part3';
-  theme_id: ThemeId;
+  /** Omitted for HL part2 (a literary extract has no course theme). */
+  theme_id?: ThemeId;
   opening_question: string;
   history: OralLine[];
   candidate_transcript: string;
@@ -35,6 +39,8 @@ export interface OralTurnRequest {
   wrap_up: boolean;
   /** Required for part2; in the simulator's part3 it names the theme Parts 1–2 already covered. */
   stimulus?: OralStimulusBody;
+  /** HL instead of `stimulus` (the backend refuses the wrong one for the level): required for part2; in part3 it says the oral began from literature. */
+  extract?: OralExtractBody;
   /** The Part 1 transcript (at most 3,000 characters). */
   presentation?: string;
 }
@@ -49,7 +55,7 @@ export interface OralTurnResponse {
 export interface OralFeedbackRequest {
   request_id: string;
   level: Level;
-  /** `part3` is the drill; `full` is the SL simulator (every transcript line tagged with its part). */
+  /** `part3` is the drill; `full` is the simulator (SL on a stimulus, HL on an extract) (every transcript line tagged with its part). */
   part: 'part3' | 'full';
   edition: 'LB2020';
   transcript: Array<OralLine | OralPartLine>;
@@ -57,6 +63,8 @@ export interface OralFeedbackRequest {
   themes_covered: ThemeId[];
   /** `full` only (all three required there): */
   stimulus?: OralStimulusBody;
+  /** HL's `full` needs `extract` (not `stimulus`) and `presentation`. */
+  extract?: OralExtractBody;
   presentation?: string;
   durations?: { presentation_sec: number; part2_sec: number; part3_sec: number };
 }
@@ -74,7 +82,7 @@ export interface OralCriterionFeedback {
   part_scope?: string;
 }
 
-/** `full` only: whether the presentation made a clear link to francophone culture(s), with the learner's own words. */
+/** `full` at SL only (guide p.44); null at HL, which has no such rule. */
 export interface OralCulturalLink { present: boolean; quote: string | null }
 
 export interface OralFeedbackResponse {
@@ -82,7 +90,7 @@ export interface OralFeedbackResponse {
   scope_note: string;
   criteria: OralCriterionFeedback[];
   coaching: string;
-  cultural_link?: OralCulturalLink;
+  cultural_link?: OralCulturalLink | null;
   /** Always null today (ADR 0020 gate). The screen ignores it. */
   marks: unknown;
   measures?: Record<string, unknown>;

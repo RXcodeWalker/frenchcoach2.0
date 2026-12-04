@@ -81,10 +81,11 @@ function CulturalLinkCard({ link }: { link: OralCulturalLink }) {
   );
 }
 
-export function FeedbackView({ level, feedback }: { level: Level; feedback: OralFeedbackResponse }) {
+/** `full`: the simulator's response (set by the simulator; otherwise read from the response carrying `cultural_link`, null at HL). */
+export function FeedbackView({ level, feedback, full: fullProp }: { level: Level; feedback: OralFeedbackResponse; full?: boolean }) {
   // feedback.marks is deliberately never read (ADR 0020: no mark is displayed without its own reviewed change).
-  // A `full` response (SL simulator) carries `cultural_link` and each criterion's `part_scope`.
-  const full = feedback.cultural_link !== undefined;
+  // A `full` response carries each criterion's `part_scope`; `cultural_link` (guide p.44) only at SL — at HL it is null and no card is shown.
+  const full = fullProp ?? feedback.cultural_link !== undefined;
   const b1Banded = feedback.criteria.some((c) => c.criterion === 'B1' && c.status === 'banded');
   return (
     <div className="flex flex-col gap-5" data-testid={full ? 'oral-feedback' : 'part3-feedback'}>
@@ -92,7 +93,7 @@ export function FeedbackView({ level, feedback }: { level: Level; feedback: Oral
         {feedback.scope_note}
       </motion.p>
       {feedback.criteria.map((item) => <CriterionCard key={item.criterion} level={level} item={item} spoken={full ? 'oral' : 'discussion'} />)}
-      {full && feedback.cultural_link && (b1Banded || feedback.cultural_link.present) && <CulturalLinkCard link={feedback.cultural_link} />}
+      {full && level === 'SL' && feedback.cultural_link && (b1Banded || feedback.cultural_link.present) && <CulturalLinkCard link={feedback.cultural_link} />}
       {feedback.coaching && (
         <motion.section variants={enter} aria-label="Coaching" className="surface rounded-card p-5" data-testid="part3-coaching">
           <h3 className="text-title text-ink">Coaching</h3>

@@ -1,15 +1,16 @@
 /**
- * The SL individual-oral simulator as a pure state machine (ibdp §7, ADR 0019/0020 + its 2026-12-04 amendment).
+ * The individual-oral simulator (SL on a visual stimulus, HL on a pasted literary extract) as a pure state machine (ibdp §7, ADR 0019/0020 + its 2026-12-04 amendment).
  * No React, storage, network or clock: the screen feeds in elapsed seconds and API results.
  *
  *   setup → prep → presentation → interlude → [part 2: examiner_speaking ⇄ candidate_turn → waiting …
  *         → wrapping] → [part 3: same machinery] → feedback_loading → feedback | error
  *
- * Timings are read from `ORAL_FORMAT.SL` (guide p.43): preparation 15 min (may end early), Part 1
+ * Timings are read from `ORAL_FORMAT[level]` (SL guide p.43, HL p.50): preparation 15 min at SL and 20 at HL (may end early), Part 1
  * 3–4 min (recording is cut at the upper bound), Part 2 4–5 min, Part 3 5–6 min. For the two discussion
  * parts the next turn is sent with `wrap_up` from the lower bound, and at the upper bound the part
  * ends — held while the learner is answering, and a request in flight is delivered as the closing line.
- * Part 2 ends into Part 3 (a part-3 opening on a theme OTHER than the stimulus's); Part 3 ends into feedback.
+ * Part 2 ends into Part 3 (SL: an opening on a theme OTHER than the stimulus's; HL: any theme, the extract has none);
+ * Part 3 ends into feedback. The material of Parts 1–2 is `material`: `{kind:'stimulus'}` (SL) or `{kind:'extract'}` (HL).
  *
  * Nothing here is a mark, XP, a `Session` or Learn evidence; preparation notes live only in this state.
  * It never imports the 0520 pipeline.
@@ -17,12 +18,14 @@
 import { ORAL_FORMAT, type Level, type ThemeId } from '../../../domain/ibdp';
 import { PART3_QUESTIONS, type Part3Question } from '../../../data/ibdp/part3Questions';
 import { VISUAL_STIMULI, type VisualStimulus } from '../../../data/ibdp/stimuli';
+import { MAX_AUTHOR_CHARS, MAX_TEXT_CHARS, MAX_TITLE_CHARS } from '../extracts';
 import { HOLD_LIMIT_SEC, PART3_INTRO_LINE, TEXT_MAX_CHARS, TURN_HISTORY_MAX } from '../part3/session';
 import type {
   IbdpApiErrorKind,
   OralFeedbackRequest,
   OralFeedbackResponse,
   OralPartLine,
+  OralExtractBody,
   OralStimulusBody,
   OralTurnRequest,
   OralTurnResponse,
@@ -32,9 +35,9 @@ export { HOLD_LIMIT_SEC, PART3_INTRO_LINE };
 /** Original lines (not IB wording), tu register, that signal each change of part. */
 export const PART1_END_LINE = 'Merci. Parlons maintenant un peu plus de ta présentation.';
 
-/** Preparation: 15 minutes (`ORAL_FORMAT.SL` preparation), at most 10 bullet lines of notes (`PREPARATION_RULES.notes`). */
 /** The backend keeps at most 80 lines of a full transcript (`FULL_MAX_TURNS`). */
 const FULL_LINES_MAX = 80;
+/** SL preparation: 15 minutes (`ORAL_FORMAT.SL` preparation); HL's is `prepSeconds('HL')`. At most 10 bullet lines of notes (`PREPARATION_RULES.notes`). */
 export const PREP_SEC = 15 * 60;
 export const NOTES_MAX_LINES = 10;
 /** The backend's cap on the presentation it will read. */
@@ -57,6 +60,14 @@ export type Phase =
 export interface PartBounds { minSec: number; maxSec: number }
 
 const PART_ID: Record<Part, string> = { part1: 'presentation', part2: 'follow-up-discussion', part3: 'general-discussion' };
+
+/** Preparation time from the sourced format ("15 minutes" at SL, "20 minutes" at HL), in seconds. */
+export function prepSeconds(level: Level): number {
+  const found = ORAL_FORMAT[level].parts.find((p) => p.id === 'preparation');
+  const m = found ? /(\d+)\s*minutes/.exec(found.timing) : null;
+  if (!m) throw new Error(`No preparation timing for ${level}`);
+  return Number(m[1]) * 60;
+}
 
 /** A part's timing from the sourced format ("3–4 minutes"), in seconds. */
 export function partBounds(level: Level, part: Part): PartBounds {
@@ -83,10 +94,13 @@ export function pickTwoStimuli(rng: () => number = Math.random, pool: readonly V
   return rng() < 0.5 ? [first, second] : [second, first];
 }
 
-/** The Part 3 opener: a bank question from a theme OTHER than the stimulus's (SL: at least one additional theme). */
-export function pickPart3Opening(level: Level, stimulusTheme: ThemeId, rng: () => number = Math.random, avoidId?: string): Part3Question {
-  const pool = PART3_QUESTIONS.filter((q) => q.level === level && q.themeId !== stimulusTheme);
-  if (pool.length === 0) throw new Error(`No Part 3 question for ${level} outside ${stimulusTheme}`);
+/**
+ * The Part 3 opener: a bank question from a theme OTHER than the stimulus's (SL: at least one additional theme).
+ * At HL (`stimulusTheme` null) the oral started from literature, so any theme of the level is a fair opener.
+ */
+export function pickPart3Opening(level: Level, stimulusTheme: ThemeId | null, rng: () => number = Math.random, avoidId?: string): Part3Question {
+  const pool = PART3_QUESTIONS.filter((q) => q.level === level && (stimulusTheme === null || q.themeId !== stimulusTheme));
+  if (pool.length === 0) throw new Error(`No Part 3 question for ${level} outside ${stimulusTheme ?? 'no theme'}`);
   const fresh = pool.filter((q) => q.id !== avoidId);
   const from = fresh.length > 0 ? fresh : pool;
   return from[Math.min(from.length - 1, Math.floor(rng() * from.length))];
@@ -96,6 +110,11 @@ export function pickPart3Opening(level: Level, stimulusTheme: ThemeId, rng: () =
 export function capNotes(text: string): string {
   return text.split('\n').slice(0, NOTES_MAX_LINES).join('\n');
 }
+
+/** What Parts 1–2 are about: the SL visual stimulus (with its theme) or the HL extract the learner chose. */
+export type OralMaterial =
+  | ({ kind: 'stimulus'; id: string } & OralStimulusBody)
+  | ({ kind: 'extract'; id: string } & OralExtractBody);
 
 /** A transcript line tagged with the part it was said in. */
 export type OralLineState = OralPartLine;
@@ -111,8 +130,8 @@ export interface OralState {
   notes: string;
   prepElapsedSec: number;
   prepExpired: boolean;
-  // the chosen stimulus (copied in, so the machine needs no lookup)
-  stimulus: (OralStimulusBody & { id: string }) | null;
+  // the chosen stimulus / extract (copied in, so the machine needs no lookup)
+  material: OralMaterial | null;
   // Part 1
   presentation: string;
   /** The upper bound passed: the screen stops the recording and sends what there is. */
@@ -148,7 +167,7 @@ export function initialState(level: Level = 'SL'): OralState {
     notes: '',
     prepElapsedSec: 0,
     prepExpired: false,
-    stimulus: null,
+    material: null,
     presentation: '',
     presentationCut: false,
     themeId: 'identities',
@@ -174,8 +193,10 @@ export type OralAction =
   | { type: 'choose'; stimulusId: string }
   | { type: 'notes'; text: string }
   | { type: 'prep_tick'; elapsedSec: number }
-  /** Start Part 1 (early, or when the 15 minutes ran out). `stimulus` is the chosen one. */
+  /** Start Part 1 (early, or when the preparation time ran out). SL: `stimulus` is the chosen one. */
   | { type: 'start_presentation'; stimulus: VisualStimulus; part3Question: Part3Question }
+  /** HL: the chosen extract (the pool the screen drew from the learner's library). */
+  | { type: 'start_presentation_extract'; extract: { id: string } & OralExtractBody; part3Question: Part3Question }
   | { type: 'tick'; part: Part; elapsedSec: number }
   | { type: 'answering'; value: boolean }
   | { type: 'presentation_submit'; text: string; turnId: string }
@@ -250,10 +271,10 @@ export function oralReducer(state: OralState, action: OralAction): OralState {
     case 'prep_tick': {
       if (state.phase !== 'prep') return state;
       const prepElapsedSec = Math.max(state.prepElapsedSec, action.elapsedSec);
-      return { ...state, prepElapsedSec, prepExpired: prepElapsedSec >= PREP_SEC };
+      return { ...state, prepElapsedSec, prepExpired: prepElapsedSec >= prepSeconds(state.level) };
     }
     case 'start_presentation': {
-      if (state.phase !== 'prep') return state;
+      if (state.phase !== 'prep' || state.level !== 'SL') return state;
       const s = action.stimulus;
       const q = action.part3Question;
       if (q.themeId === s.themeId) return state; // never open Part 3 on the stimulus's theme
@@ -262,10 +283,29 @@ export function oralReducer(state: OralState, action: OralAction): OralState {
         phase: 'presentation',
         part: 'part1',
         chosenId: s.id,
-        stimulus: { id: s.id, theme_id: s.themeId, description: s.appAlt.slice(0, 500), place: s.appPlace.slice(0, 80) },
+        material: { kind: 'stimulus', id: s.id, theme_id: s.themeId, description: s.appAlt.slice(0, 500), place: s.appPlace.slice(0, 80) },
         themeId: s.themeId,
         themesCovered: [s.themeId],
         part3Question: q,
+        elapsedSec: 0,
+        presentationCut: false,
+        answering: false,
+        error: null,
+      };
+    }
+    case 'start_presentation_extract': {
+      if (state.phase !== 'prep' || state.level !== 'HL') return state;
+      const e = action.extract;
+      if (!state.options?.includes(e.id)) return state;
+      return {
+        ...state,
+        phase: 'presentation',
+        part: 'part1',
+        chosenId: e.id,
+        material: { kind: 'extract', id: e.id, work_title: e.work_title.slice(0, MAX_TITLE_CHARS), author: e.author.slice(0, MAX_AUTHOR_CHARS), text: e.text.slice(0, MAX_TEXT_CHARS) },
+        // A literary extract has no course theme: nothing is "covered" until Part 3 opens on one.
+        themesCovered: [],
+        part3Question: action.part3Question,
         elapsedSec: 0,
         presentationCut: false,
         answering: false,
@@ -328,13 +368,15 @@ export function oralReducer(state: OralState, action: OralAction): OralState {
       const { reply, move } = action.response;
       const closing = move === 'close' || state.wrapSent || state.forceEnd;
       // Part 2 stays on the stimulus's theme (the backend coerces any move); Part 3 follows the examiner.
+      // At HL, Part 2 is on the extract and has no theme at all.
       const themeId = state.part === 'part2' ? state.themeId : action.response.theme_id;
+      const noTheme = state.part === 'part2' && state.material?.kind === 'extract';
       return {
         ...state,
         phase: closing ? 'wrapping' : 'examiner_speaking',
         closing,
         themeId,
-        themesCovered: state.themesCovered.includes(themeId) ? state.themesCovered : [...state.themesCovered, themeId],
+        themesCovered: noTheme || state.themesCovered.includes(themeId) ? state.themesCovered : [...state.themesCovered, themeId],
         history: [...state.history, { speaker: 'examiner', part: state.part as 'part2' | 'part3', text: reply }],
       };
     }
@@ -372,28 +414,36 @@ export function turnRequest(state: OralState): OralTurnRequest {
   const last = lines[lines.length - 1];
   const prior = last?.speaker === 'candidate' ? lines.slice(0, -1) : lines;
   const part = state.part === 'part3' ? 'part3' : 'part2';
+  const m = state.material;
+  // HL Part 2 is on the extract: no theme_id (the backend ignores it) and no themes covered yet.
+  const noTheme = part === 'part2' && m?.kind === 'extract';
   return {
     turn_id: state.turnId,
     level: state.level,
     part,
-    theme_id: state.themeId,
+    ...(noTheme ? {} : { theme_id: state.themeId }),
     opening_question: part === 'part3' ? state.openingQuestion : '',
     history: prior.slice(-TURN_HISTORY_MAX).map(({ speaker, text }) => ({ speaker, text })),
     candidate_transcript: last?.speaker === 'candidate' ? last.text : '',
     elapsed_sec: Math.round(state.elapsedSec),
     themes_covered: state.themesCovered,
     wrap_up: state.wrapSent || state.forceEnd,
-    ...(state.stimulus ? { stimulus: stimulusBody(state.stimulus) } : {}),
+    ...materialBody(m),
     presentation: state.presentation,
   };
 }
 
-function stimulusBody(s: NonNullable<OralState['stimulus']>): OralStimulusBody {
-  return { theme_id: s.theme_id, description: s.description, place: s.place };
+/** Exactly one of `stimulus` (SL) / `extract` (HL), never both: the backend refuses the wrong one for the level. */
+function materialBody(m: OralMaterial | null): { stimulus?: OralStimulusBody; extract?: OralExtractBody } {
+  if (!m) return {};
+  return m.kind === 'stimulus'
+    ? { stimulus: { theme_id: m.theme_id, description: m.description, place: m.place } }
+    : { extract: { work_title: m.work_title, author: m.author, text: m.text } };
 }
 
 export function feedbackRequest(state: OralState, edition: 'LB2020' = 'LB2020'): OralFeedbackRequest {
-  if (!state.stimulus) throw new Error('No stimulus chosen');
+  if (!state.material) throw new Error('No stimulus or extract chosen');
+  if (state.material.kind !== (state.level === 'HL' ? 'extract' : 'stimulus')) throw new Error('The material does not match the level');
   const d = state.durations;
   return {
     request_id: state.requestId,
@@ -403,7 +453,7 @@ export function feedbackRequest(state: OralState, edition: 'LB2020' = 'LB2020'):
     transcript: state.history.slice(-FULL_LINES_MAX).map(({ speaker, text, part }) => ({ speaker, text, part })),
     duration_sec: d.presentation + d.part2 + d.part3,
     themes_covered: state.themesCovered,
-    stimulus: stimulusBody(state.stimulus),
+    ...materialBody(state.material),
     presentation: state.presentation,
     durations: { presentation_sec: d.presentation, part2_sec: d.part2, part3_sec: d.part3 },
   };

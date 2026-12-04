@@ -6,6 +6,7 @@ import {
   PART3_INTRO_LINE,
   PREP_SEC,
   capNotes,
+  prepSeconds,
   examinerLine,
   feedbackRequest,
   initialState,
@@ -63,7 +64,7 @@ describe('preparation', () => {
     expect(oralReducer(s, { type: 'prep_tick', elapsedSec: 900 }).prepExpired).toBe(true);
     s = presenting();
     expect(s.phase).toBe('presentation');
-    expect(s.stimulus).toMatchObject({ id: stim.id, theme_id: stim.themeId, description: stim.appAlt, place: stim.appPlace });
+    expect(s.material).toMatchObject({ kind: 'stimulus', id: stim.id, theme_id: stim.themeId, description: stim.appAlt, place: stim.appPlace });
     expect(s.themesCovered).toEqual([stim.themeId]);
   });
   it('caps the notes at 10 lines and keeps them out of everything sent', () => {
@@ -222,5 +223,60 @@ describe('hard limits', () => {
   it('slices an answer to the backend’s 4,000 characters', () => {
     const s = answer(part2Turn(), 'a'.repeat(5000));
     expect(s.history[s.history.length - 1].text).toHaveLength(4000);
+  });
+});
+
+describe('HL (extract material)', () => {
+  const ex = (id: string) => ({ id, work_title: 'Livre', author: 'Autrice', text: 'Un extrait de texte.' });
+  const q = pickPart3Opening('HL', null, () => 0);
+  const hlPrep = () => run(initialState('HL'), { type: 'begin_prep', options: ['e1', 'e2'], requestId: 'req-hl' });
+  const hlPresenting = () => run(hlPrep(), { type: 'start_presentation_extract', extract: ex('e1'), part3Question: q });
+
+  it('reads 20 minutes of preparation from ORAL_FORMAT.HL and expires then, not at 15', () => {
+    expect(prepSeconds('HL')).toBe(1200);
+    expect(prepSeconds('SL')).toBe(900);
+    expect(run(hlPrep(), { type: 'prep_tick', elapsedSec: 900 }).prepExpired).toBe(false);
+    expect(run(hlPrep(), { type: 'prep_tick', elapsedSec: 1200 }).prepExpired).toBe(true);
+  });
+  it('an HL opener may be on any theme; SL still excludes the stimulus theme', () => {
+    const themes = new Set(Array.from({ length: 80 }, () => pickPart3Opening('HL', null).themeId));
+    expect(themes.size).toBeGreaterThan(1);
+  });
+  it('only the offered extract starts, and only at HL', () => {
+    expect(run(hlPrep(), { type: 'start_presentation_extract', extract: ex('zz'), part3Question: q }).phase).toBe('prep');
+    expect(run(prep(), { type: 'start_presentation_extract', extract: ex(other.id), part3Question: q }).phase).toBe('prep');
+    expect(hlPresenting().material).toMatchObject({ kind: 'extract', id: 'e1', work_title: 'Livre' });
+    expect(hlPresenting().themesCovered).toEqual([]);
+  });
+  it('turn requests carry the extract, never a stimulus; Part 2 has no theme_id', () => {
+    const s = run(hlPresenting(), { type: 'presentation_submit', text: 'Voici.', turnId: 't0' }, { type: 'examiner_done' });
+    const req = turnRequest(s);
+    expect(req).toMatchObject({ level: 'HL', part: 'part2', themes_covered: [], extract: { work_title: 'Livre', author: 'Autrice', text: 'Un extrait de texte.' }, presentation: 'Voici.' });
+    expect('stimulus' in req).toBe(false);
+    expect('theme_id' in req).toBe(false);
+  });
+  it('a Part 2 reply does not add a theme; Part 3 carries the opener theme and the extract', () => {
+    let s = run(hlPresenting(), { type: 'presentation_submit', text: 'Voici.', turnId: 't0' }, { type: 'examiner_done' });
+    s = run(s, { type: 'turn_ok', response: { reply: 'Alors ?', move: 'new_theme', theme_id: 'experiences', source: 'groq' } });
+    expect(s.themesCovered).toEqual([]);
+    s = run(s, { type: 'examiner_done' }, { type: 'tick', part: 'part2', elapsedSec: 300 });
+    expect(s.part).toBe('part3');
+    s = run(s, { type: 'examiner_done' }, { type: 'candidate_submit', text: 'Je pense.', turnId: 't1' });
+    const req = turnRequest(s);
+    expect(req).toMatchObject({ part: 'part3', theme_id: q.themeId, themes_covered: [q.themeId], extract: { work_title: 'Livre' } });
+    expect('stimulus' in req).toBe(false);
+  });
+  it('the full feedback request has extract + presentation and no stimulus', () => {
+    const s = run(hlPresenting(), { type: 'presentation_submit', text: 'Voici.', turnId: 't0' }, { type: 'examiner_done' }, { type: 'end_now' });
+    expect(s.phase).toBe('feedback_loading');
+    const req = feedbackRequest(s);
+    expect(req).toMatchObject({ level: 'HL', part: 'full', presentation: 'Voici.', extract: { author: 'Autrice' } });
+    expect('stimulus' in req).toBe(false);
+  });
+  it('an extract is cut to the backend caps', () => {
+    const s = run(hlPrep(), { type: 'start_presentation_extract', extract: { id: 'e1', work_title: 'T'.repeat(200), author: 'A'.repeat(200), text: 'x'.repeat(4000) }, part3Question: q });
+    expect(s.material).toMatchObject({ kind: 'extract' });
+    const m = s.material as { work_title: string; author: string; text: string };
+    expect([m.work_title.length, m.author.length, m.text.length]).toEqual([120, 80, 3000]);
   });
 });

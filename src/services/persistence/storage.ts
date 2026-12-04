@@ -25,6 +25,8 @@ export const STORAGE_KEYS = {
   // IB DP French B (ibdp §2, §10): the exam programme and the learner's level + exam session. Account-scoped, local only, never synced.
   examProgramme:  'frenchCoach_examProgramme',
   ibdpProfile:    'frenchCoach_ibdpProfile',
+  // HL oral extracts the learner pasted. Account-scoped, local only, never synced.
+  ibdpExtracts:   'frenchCoach_ibdpExtracts',
   darkMode:       'frenchCoach_darkMode',
   // Sound effects on/off (Profile → Sound effects). A device preference like darkMode: raw 'true'/'false', default on.
   soundEnabled:   'frenchCoach_soundEnabled',

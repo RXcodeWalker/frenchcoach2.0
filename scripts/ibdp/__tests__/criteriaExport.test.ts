@@ -5,7 +5,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ORAL_CRITERIA, PRESENTATION_EXPECTATIONS, bandByKey, bandKey } from '../../../src/domain/ibdp';
+import {
+  LITERATURE_HL,
+  ORAL_CRITERIA,
+  ORAL_FORMAT,
+  PRESENTATION_EXPECTATIONS,
+  bandByKey,
+  bandKey,
+} from '../../../src/domain/ibdp';
 import { CRITERIA_EXPORT_PATH, buildCriteriaExport, criteriaExportText } from '../criteriaExport';
 
 const REPO = resolve(__dirname, '../../..');
@@ -33,6 +40,13 @@ describe('IB criteria export', () => {
 
   it('carries the presentation expectations the B1 judge quotes (guide p.44, incl. the cultural-link rule)', () => {
     expect(buildCriteriaExport().presentationExpectations).toEqual(PRESENTATION_EXPECTATIONS);
+  });
+
+  it('carries the HL rules the HL Part 2 examiner and B1 judge quote (oral format pp.43, 50; literature pp.22–23)', () => {
+    const exported = buildCriteriaExport();
+    expect(exported.oralFormat).toEqual(ORAL_FORMAT);
+    expect(exported.literatureHL).toEqual(LITERATURE_HL);
+    expect(exported.presentationExpectations.HL).not.toHaveProperty('culturalLinks'); // p.44's rule is SL-only
   });
 
   it('bandByKey refuses keys for no band', () => {
