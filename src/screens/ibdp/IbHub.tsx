@@ -6,6 +6,7 @@
  */
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { TopContextBar } from '../../components/TopContextBar';
 import { enter } from '../../components/motion/variants';
@@ -70,7 +71,11 @@ export function IbHub() {
 
           {readiness?.status === 'ready' && (
             <motion.section variants={enter} aria-label="Practice" className="surface rounded-card p-5" data-testid="ib-ready">
-              <p className="text-body-base text-ink-muted">IB practice modes appear here as they are built.</p>
+              <Link to="/ib/part3" data-testid="ib-part3-card" className="block rounded-card border border-hairline-strong p-4 transition-colors duration-state ease-smooth hover:bg-track">
+                <p className="text-title text-ink">Oral Part 3 — general discussion</p>
+                <p className="mt-1 text-body-s text-ink-muted">5–6 minutes with an AI examiner, on the themes of the course. Feedback describes how your French matched the IB descriptors; it is practice, not a mark.</p>
+              </Link>
+              <p className="mt-3 text-body-s text-ink-subtle" data-testid="ib-more-coming">More practice modes are coming.</p>
             </motion.section>
           )}
 

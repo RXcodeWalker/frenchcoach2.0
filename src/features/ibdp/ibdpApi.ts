@@ -1,0 +1,157 @@
+/**
+ * IB DP French B — the oral Part 3 drill's calls to the backend (`backend/routers/ibdp_oral.py`):
+ * one examiner turn, the end-of-discussion feedback, and transcription with `purpose: 'ibdp_oral'`
+ * (its own `ibdp_oral_transcribe` quota). Types mirror the router's request/response models.
+ *
+ * Auth, the guest allowance and the dev/prod base URL come from `apiClient`; this file only adds the
+ * IB request/response shapes and maps a failure to a kind the screen can say something honest about.
+ * It never touches the 0520 feedback path (ADR 0019).
+ */
+import type { Level, ThemeId } from '../../domain/ibdp';
+import { AuthRequiredError, isAuthRequiredError } from '../../lib/authToken';
+import { ConsentRequiredError } from '../../lib/consentRequired';
+import { ApiHttpError, TranscribeHttpError, apiPostJson, transcribeAudio, type TranscribeAudioResult } from '../../services/api/apiClient';
+
+export type OralSpeaker = 'examiner' | 'candidate';
+export interface OralLine { speaker: OralSpeaker; text: string }
+
+export type OralMove = 'follow_up' | 'rephrase' | 'extend' | 'new_theme' | 'close';
+
+export interface OralTurnRequest {
+  turn_id: string;
+  level: Level;
+  part: 'part3';
+  theme_id: ThemeId;
+  opening_question: string;
+  history: OralLine[];
+  candidate_transcript: string;
+  elapsed_sec: number;
+  themes_covered: ThemeId[];
+  wrap_up: boolean;
+}
+
+export interface OralTurnResponse {
+  reply: string;
+  move: OralMove;
+  theme_id: ThemeId;
+  source: string;
+}
+
+export interface OralFeedbackRequest {
+  request_id: string;
+  level: Level;
+  part: 'part3';
+  edition: 'LB2020';
+  transcript: OralLine[];
+  duration_sec: number;
+  themes_covered: ThemeId[];
+}
+
+export interface OralEvidence { quote: string; why: string }
+
+export interface OralCriterionFeedback {
+  criterion: 'A' | 'B2' | 'C';
+  status: 'banded' | 'insufficient_evidence';
+  /** Opaque key into the sourced descriptors (`bandByKey`); null when `insufficient_evidence`. */
+  band_key: string | null;
+  evidence: OralEvidence[];
+  next_step: string;
+}
+
+export interface OralFeedbackResponse {
+  edition: string;
+  scope_note: string;
+  criteria: OralCriterionFeedback[];
+  coaching: string;
+  /** Always null today (ADR 0020 gate). The screen ignores it. */
+  marks: unknown;
+  measures?: Record<string, unknown>;
+  guardrails_applied?: unknown[];
+  model_used: string;
+}
+
+export type IbdpApiErrorKind = 'sign_in' | 'guest_limit' | 'consent' | 'daily_limit' | 'rate_limited' | 'not_covered' | 'unavailable';
+
+const GUEST_MESSAGE = 'You have used today’s free guest practice. Sign in to keep going.';
+
+export class IbdpApiError extends Error {
+  constructor(readonly kind: IbdpApiErrorKind, message: string) {
+    super(message);
+    this.name = 'IbdpApiError';
+  }
+}
+
+/** Only these are worth a "Try again"; a limit or a sign-in needs something else. */
+export const isRetryableIbdpError = (kind: IbdpApiErrorKind): boolean => kind === 'rate_limited' || kind === 'unavailable';
+
+/** A cap or sign-in wall mid-discussion: what was said so far can still go to feedback (if feedback has allowance). */
+export const isLimitIbdpError = (kind: IbdpApiErrorKind): boolean => kind === 'daily_limit' || kind === 'guest_limit' || kind === 'sign_in';
+
+export const newIbdpId = (): string => crypto.randomUUID();
+
+function detailCode(body: string | undefined): string | null {
+  try {
+    const parsed = JSON.parse(body ?? '') as { detail?: { error?: unknown } };
+    return typeof parsed.detail?.error === 'string' ? parsed.detail.error : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Maps any failure to an `IbdpApiError`; the screen never sees a raw status. */
+export function mapIbdpError(err: unknown): IbdpApiError {
+  if (err instanceof IbdpApiError) return err;
+  if (isAuthRequiredError(err) || err instanceof AuthRequiredError) return new IbdpApiError('sign_in', err instanceof Error ? err.message : 'Sign in to continue.');
+  if (err instanceof ConsentRequiredError) return new IbdpApiError('consent', 'A parent or guardian needs to confirm before you can use the microphone.');
+  if (err instanceof ApiHttpError) {
+    const code = detailCode(err.body);
+    if (err.status === 429) {
+      if (code === 'guest_limit_reached') return new IbdpApiError('guest_limit', GUEST_MESSAGE);
+      return code === 'daily_quota_reached'
+        ? new IbdpApiError('daily_limit', 'You have used today’s IB practice allowance. It resets at midnight India time.')
+        : new IbdpApiError('rate_limited', 'Too many requests just now. Wait a moment and try again.');
+    }
+    if (err.status === 422 && code === 'edition_not_covered') return new IbdpApiError('not_covered', 'Your exam session’s guide edition is not covered yet.');
+  }
+  return new IbdpApiError('unavailable', 'The AI examiner could not be reached. Check your connection and try again.');
+}
+
+async function call<T>(path: string, body: unknown, timeoutMs: number): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await apiPostJson<T>(path, body, controller.signal);
+  } catch (err) {
+    throw mapIbdpError(err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** One examiner turn. 45 s: above the backend's own 40 s provider limit (AI_PROVIDER_TIMEOUT_SEC). */
+export function ibdpOralTurn(req: OralTurnRequest): Promise<OralTurnResponse> {
+  return call<OralTurnResponse>('/api/ibdp/oral/turn', req, 45_000);
+}
+
+/** The end-of-discussion feedback (one judged call, slower than a turn). */
+export function ibdpOralFeedback(req: OralFeedbackRequest): Promise<OralFeedbackResponse> {
+  return call<OralFeedbackResponse>('/api/ibdp/oral/feedback', req, 60_000);
+}
+
+/** Whisper's reading of one candidate turn; failures are mapped like the other two calls. */
+export async function ibdpTranscribe(
+  audio: Blob,
+  transcribe: (a: Blob, lang: string, o: Parameters<typeof transcribeAudio>[2]) => Promise<TranscribeAudioResult> = transcribeAudio,
+): Promise<string> {
+  try {
+    const result = await transcribe(audio, 'fr', { purpose: 'ibdp_oral' });
+    if (result.source === 'transcription-unavailable') throw new IbdpApiError('unavailable', 'Transcription is unavailable right now.');
+    return result.text.trim();
+  } catch (err) {
+    // A daily-cap 429 carries no Retry-After; a rate-limit 429 does.
+    if (err instanceof TranscribeHttpError && err.status === 429 && err.retryAfterS === null) {
+      throw new IbdpApiError('daily_limit', 'You have used today’s IB speech-recognition allowance. You can type your answer instead.');
+    }
+    throw mapIbdpError(err);
+  }
+}

@@ -106,6 +106,20 @@ describe('Part 3 French strings — typography and register', () => {
     }
   });
 
+  it('never agrees a participle or adjective with the candidate (gender-neutral tu)', () => {
+    // Forms that would assume the learner's gender. Extend this list when a new one is found.
+    const GENDERED = [
+      /\bt’(a|as|ont|avait)( [a-zé]+)? (influencée?|marquée?|surprise?|mise?|touchée?|inspirée?|motivée?|déçue?|émue?|choquée?|attirée?|intéressée?)\b/i,
+      /\btu (es|étais|seras|serais) (devenue?|née?|allée?|venue?|partie?|restée?|petite?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?|différente?|stressée?|fatiguée?|motivée?|intéressée?)\b/i,
+      /\b(te sens|te sens-tu|sens-tu)( un peu| plus)? (différente?|seule?|heureuse|heureux|fière?|stressée?)\b/i,
+      /\b(es-tu|étais-tu) (devenue?|née?|allée?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?)\b/i,
+      /\b(toi-même )?seule?\b(?! personne)/i,
+    ];
+    for (const [label, text] of frenchStrings) {
+      for (const re of GENDERED) expect(text, `${label}: ${re}`).not.toMatch(re);
+    }
+  });
+
   it('asks no factual-knowledge questions', () => {
     for (const [label, text] of frenchStrings) {
       expect(text, label).not.toMatch(/^(en quelle année|quand a|qui a inventé|quelle est la capitale|combien d’habitants)/i);

@@ -54,6 +54,7 @@ import {
   Home,
   JuniorHome,
   IbHub,
+  Part3Drill,
   MissionPlayer,
   Learn,
   LearnSounds,
@@ -366,6 +367,7 @@ function AppShell() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/ib" element={<IbHub />} />
+          <Route path="/ib/part3" element={<Part3Drill />} />
           <Route path="/junior" element={<JuniorHome />} />
           <Route path="/junior/:themeId" element={<MissionPlayer />} />
           <Route path="/learn" element={<Learn />} />

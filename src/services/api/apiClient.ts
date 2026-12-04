@@ -634,6 +634,12 @@ async function postWithSignal<T>(path: string, body: unknown, signal: AbortSigna
 }
 
 /**
+ * The authenticated JSON POST (guests pass while guest AI is on) for sibling features that own their own
+ * request/response types (`features/ibdp/ibdpApi.ts`). A non-2xx is an `ApiHttpError` carrying the body.
+ */
+export const apiPostJson = postWithSignal;
+
+/**
  * Learn's daily allowance of AI-marked answers is used up (launch limit: 3 per account per
  * day; backend `learn_answer`). Not "this engine is down": every engine shares the same
  * allowance, so it propagates out of getAIFeedback and Learn says "come back tomorrow"
@@ -734,7 +740,7 @@ export interface TranscribeAudioResult {
  * _TRANSCRIBE_QUOTA_FEATURE): omitted = the shared `transcribe` cap, `exam_turn`
  * = one answer of an Exam Sim / Coached exam, `learn` = one Learn answer.
  */
-export type TranscribePurpose = 'learn' | 'exam_turn' | 'junior';
+export type TranscribePurpose = 'learn' | 'exam_turn' | 'junior' | 'ibdp_oral';
 
 export interface TranscribeAudioOptions {
   /**

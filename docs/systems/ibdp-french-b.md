@@ -5,8 +5,8 @@ what the course and its assessment are, which rules any IB feature must follow, 
 the foundation. Why IB is a separate programme from Cambridge 0520: ADR 0019. This page is **§-numbered
 and live — never renumber a section** (cite as `ibdp §N`).
 
-**Status (2026-12-03): foundation + programme choice.** The sourced data module `src/domain/ibdp/` is built and
-tested; onboarding and Profile set the programme, level and exam session (`src/features/ibdp/`, `/ib` hub). Later modes are listed in §10. Every IB fact below
+**Status (2026-12-04): foundation, programme choice and the oral Part 3 drill.** The sourced data module `src/domain/ibdp/` is built and
+tested; onboarding and Profile set the programme, level and exam session (`src/features/ibdp/`, `/ib` hub); mode 1, the Part 3 drill, is built (`/ib/part3`, backend `routers/ibdp_oral.py`, ADR 0020). Later modes are listed in §10. Every IB fact below
 comes from the IB *Language B guide* (first assessment 2020, published February 2018, updated May
 2019 and August 2021) by printed page, from another IB document listed in `IB_DOCUMENTS` (`sources.ts`) by PDF page,
 or is listed in `src/domain/ibdp/unsourced.ts` with what would resolve it.
@@ -270,8 +270,10 @@ From `src/domain/ibdp/unsourced.ts`, plus product decisions. Each needs the owne
    in a browser, save as PDF; it turns the reported examiner notes into cited rules.
 3. **Paper 2 reading** (`paper2-reading-format`): a French B reading paper and markscheme (SL, HL).
 4. **Last LB2020 session** (`lb2020-last-session`): the IB "Retaking examinations" page, saved as PDF.
-5. **Marks policy** (§8): practice feedback with or without criterion marks, and the calibration gate.
-6. **Who first:** SL or HL, May 2027 or May 2028 candidates (both on `LB2020`).
+5. **Marks policy** (§8): decided 2026-12-03 — criterion marks, gated on calibration (ADR 0020); the
+   calibration thresholds in ADR 0020 are proposed and still need the owner's confirmation.
+6. **Who first:** decided 2026-12-03 — SL first. SL visual stimuli are open-licence Wikimedia Commons
+   photos, licence recorded per image (§11).
 7. **February 2027:** transcribe the revised guide (`LB2029`, §13) before August 2027 first teaching.
 
 ## §13 Extending and verifying

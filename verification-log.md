@@ -5107,3 +5107,19 @@ findings (premature programme save, passed session shown as another, date-fragil
 invalid profile deleting a valid one) fixed and tested. `npm run typecheck` pass, `npm run lint` 0 errors, full
 `npm test`: 14,622 passed, 7 failed — the same 6 `reference/conjugate` failures and the flaky `GenderDetective` clue test
 also fail on a clean `origin/main` checkout. **Not verified:** a real browser run of the flow.
+
+## 2026-12-04 — IB DP French B stage 2: oral Part 3 discussion drill (ADR 0020)
+
+Frontend `/ib/part3` (`src/features/ibdp/part3/`, `ibdpApi.ts`, `Part3Drill.tsx`) + backend `routers/ibdp_oral.py`
+(`/api/ibdp/oral/turn`, `/api/ibdp/oral/feedback`, transcribe purpose `ibdp_oral`; migration `20261203090000` seeds
+`ibdp_oral_turn` 60, `ibdp_oral_feedback` 10, `ibdp_oral_transcribe` 150 — **not applied to production**). Descriptors
+reach the backend only as the generated `backend/data/ibdp/criteria.LB2020.json` (parity test
+`scripts/ibdp/__tests__/criteriaExport.test.ts`). Opus review findings fixed: examiner replies with praise, corrections,
+"vous" or English fall back (and the turn is given back); numbers/ranges/grade words stripped from learner text; every
+band (band 0 included) needs a ≥3-word verbatim quote; middle within-band placement; guest/daily-limit handling with
+"feedback on what you said"; 6:00 limit no longer drops an answer in transcription; Back/Escape confirm. Gates: backend
+`pytest tests` 1,291 passed; `npm run typecheck` pass; `npm run lint` 0 errors; full `npm test` 14,664 passed, 6 failed
+(the `reference/conjugate` failures that also fail on clean `origin/main`); `typecheck:scripts` back to main's 14
+pre-existing errors (two IB test spreads fixed). Judge/examiner worst cases ≈ 7,660 / 5,320 tokens at 3.5 chars/token
+(< Groq's 8,000). **Not verified:** no live model call was made — prompt behaviour on real Groq/Featherless output,
+reasoning-token use, and marking quality are unmeasured; marks stay off (no calibration record exists).

@@ -24,11 +24,15 @@ describe('IbHub', () => {
     expect(screen.queryByTestId('ibdp-not-covered')).toBeNull();
   });
 
-  it('a May 2028 session is ready: honest empty state, level and session shown', () => {
+  it('a May 2028 session is ready: Part 3 card, more-modes line, level and session shown', () => {
     resetStore({ examProgramme: 'ibdp', ibdpProfile: profile('may', 2028, 'HL') });
     view();
     expect(screen.getByRole('heading', { name: /French B HL · May 2028/ })).toBeTruthy();
-    expect(screen.getByTestId('ib-ready').textContent).toBe('IB practice modes appear here as they are built.');
+    const card = screen.getByTestId('ib-part3-card');
+    expect(card.textContent).toContain('Oral Part 3 — general discussion');
+    expect(card.textContent).toContain('5–6 minutes');
+    expect(card.getAttribute('href')).toBe('/ib/part3');
+    expect(screen.getByTestId('ib-more-coming').textContent).toBe('More practice modes are coming.');
     expect(screen.queryByTestId('ibdp-not-covered')).toBeNull();
   });
 

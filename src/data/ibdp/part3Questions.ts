@@ -90,7 +90,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     topicId: 'health-and-well-being',
     fr: 'En quoi les réseaux sociaux influencent-ils ta façon de manger ou de faire du sport ?',
     followUps: [
-      'Peux-tu me donner l’exemple d’un message ou d’une vidéo qui t’a influencé ?',
+      'Peux-tu me donner l’exemple d’un message ou d’une vidéo qui a eu une influence sur toi ?',
       'Comment peut-on faire la différence entre un bon conseil et une simple publicité ?',
       'Quelles habitudes de santé de ta famille ou de ta culture trouves-tu précieuses ?',
     ],
@@ -129,7 +129,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     topicId: 'language-and-identity',
     fr: 'Quelles langues parles-tu, et dans quelles situations utilises-tu chacune d’elles ?',
     followUps: [
-      'En quoi te sens-tu un peu différent quand tu parles français ?',
+      'Qu’est-ce qui change en toi quand tu parles français ?',
       'Quelle langue préfères-tu pour exprimer tes émotions, et pourquoi ?',
       'Que penses-tu des jeunes, au Québec ou au Maroc par exemple, qui mélangent plusieurs langues dans une même phrase ?',
     ],
@@ -246,7 +246,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     topicId: 'leisure-activities',
     fr: 'Que fais-tu pendant ton temps libre, et pourquoi as-tu choisi ces activités ?',
     followUps: [
-      'Comment tes loisirs ont-ils changé depuis que tu étais petit ?',
+      'Comment tes loisirs ont-ils changé depuis ton enfance ?',
       'Préfères-tu les loisirs en solitaire ou en groupe, et pourquoi ?',
       'Quelle activité pratiquée dans un pays francophone aimerais-tu essayer, et pourquoi ?',
     ],
@@ -257,9 +257,9 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     themeId: 'experiences',
     level: 'SL',
     topicId: 'holidays-and-travel',
-    fr: 'Quel voyage ou quelle sortie t’a le plus marqué, et pourquoi ?',
+    fr: 'De quel voyage ou de quelle sortie gardes-tu le meilleur souvenir, et pourquoi ?',
     followUps: [
-      'Qu’est-ce qui t’a surpris pendant ce voyage ?',
+      'Qu’est-ce qui était surprenant pour toi pendant ce voyage ?',
       'Qu’as-tu appris sur toi-même à cette occasion ?',
       'Si tu pouvais repartir, que ferais-tu différemment ?',
     ],
@@ -444,7 +444,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     fr: 'Quel film, quelle série ou quel jeu vidéo t’a beaucoup plu récemment, et pourquoi ?',
     followUps: [
       'Qu’est-ce qui rend une histoire captivante, selon toi ?',
-      'Préfères-tu regarder des films seul ou avec d’autres, et pourquoi ?',
+      'Préfères-tu regarder des films en solo ou avec d’autres, et pourquoi ?',
       'Qu’est-ce qui pourrait te donner envie de regarder un film ou une série en français ?',
     ],
     appEn: 'Which film, series or video game have you enjoyed recently, and why?',
@@ -534,7 +534,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     topicId: 'artistic-expressions',
     fr: 'L’art doit-il avant tout être beau, ou doit-il déranger et faire réfléchir ?',
     followUps: [
-      'Quelle œuvre t’a déjà mis mal à l’aise, et qu’en as-tu retenu ?',
+      'Quelle œuvre t’a déjà causé un malaise, et qu’en as-tu retenu ?',
       'Qui décide de ce qui est de l’art et de ce qui n’en est pas ?',
       'À ton avis, comment l’art de rue, à Dakar ou à Bruxelles par exemple, change-t-il la manière dont on regarde une ville ?',
     ],
@@ -782,7 +782,7 @@ export const PART3_QUESTIONS: readonly Part3Question[] = [
     topicId: 'social-relationships',
     fr: 'Les réseaux sociaux nous rapprochent-ils des autres, ou renforcent-ils l’isolement ?',
     followUps: [
-      'Comment expliques-tu qu’on puisse se sentir seul tout en étant connecté en permanence ?',
+      'Comment expliques-tu qu’on puisse souffrir de solitude tout en étant en ligne en permanence ?',
       'En quoi les codes de la politesse changent-ils entre la vie en ligne et la vie hors ligne ?',
       'Dans quelle mesure l’idée même d’amitié dépend-elle de la culture dans laquelle on grandit ?',
     ],
@@ -1010,7 +1010,7 @@ export const THEME_BRIDGES: readonly ThemeBridge[] = [
     from: 'identities',
     to: 'social-organization',
     level: 'both',
-    fr: 'On a parlé de toi en tant qu’individu ; quel rôle ta famille, tes amis ou ton école jouent-ils dans ce que tu es devenu ?',
+    fr: 'On a parlé de toi en tant qu’individu ; quel rôle ta famille, tes amis ou ton école jouent-ils dans la personne que tu es aujourd’hui ?',
     appEn: 'We talked about you as an individual; what part do your family, friends or school play in who you have become?',
   },
   {

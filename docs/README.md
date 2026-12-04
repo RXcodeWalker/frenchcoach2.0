@@ -43,7 +43,7 @@ Depth 2. Four live categories, one archive.
 - `guides/learn-demands.md` — Learn demand-tagging rules
 - `guides/learn-marking-test-protocol.md` — the pre-registered 22-answer test set rules, stages, budget and pass gates G1–G14 for the Learn marking ladder
 - `guides/development.md` — commands, the three test suites, the Assessment-Engine change procedure
-- `decisions/0001-cambridge-0520-only.md` through `0019-ib-dp-french-b-is-a-second-separately-sourced-programme.md` — ADRs (`0014` is Premium, `0016` the learner model, `0017` is why Verb Gym's verb data is written here and no GPL/CC BY-SA table is imported, `0018` on-device voice visuals, `0019` IB DP French B as a second programme)
+- `decisions/0001-cambridge-0520-only.md` through `0020-ib-criterion-marks-are-gated-on-calibration.md` — ADRs (`0014` is Premium, `0016` the learner model, `0017` is why Verb Gym's verb data is written here and no GPL/CC BY-SA table is imported, `0018` on-device voice visuals, `0019` IB DP French B as a second programme, `0020` the IB marking pipeline and its calibration gate on criterion marks)
 - `archive/` — historical documents; see `archive/README.md`
 
 ## Authority model

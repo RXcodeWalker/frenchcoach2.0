@@ -12,7 +12,7 @@ import { SideRail } from '../Navigation';
 
 function Where() { return <span data-testid="where">{useLocation().pathname}</span>; }
 const view = () => render(<MemoryRouter initialEntries={['/']}><SideRail /><Where /></MemoryRouter>);
-const labels = () => [...new Set([...document.querySelectorAll('[data-tour]')].map((b) => b.textContent))];
+const labels = () => [...new Set(Array.from(document.querySelectorAll('[data-tour]')).map((b) => b.textContent))];
 
 afterEach(cleanup);
 

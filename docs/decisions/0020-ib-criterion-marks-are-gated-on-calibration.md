@@ -1,0 +1,81 @@
+# 0020 — IB criterion marks are gated on calibration
+
+Date: 2026-12-03
+Status: Accepted (owner decision, 2026-12-03); the calibration thresholds below are **proposed — owner to confirm**
+
+## Decision
+
+IB DP French B practice feedback is marked against the IB criteria, but **no numeric criterion mark
+reaches a learner until a calibration record shows the marker agrees with IB-marked samples.** This
+is the decision ADR 0019 rule 6 and `ibdp §8` require before any AI judgement emits an IB criterion
+mark, and it settles `ibdp §12.5` (marks policy) except for the thresholds, which the owner confirms.
+
+1. **The pipeline is ADR 0002's three layers applied to IB criteria, never collapsed.** First users:
+   the oral Part 3 drill (backend `routers/ibdp_oral.py`, `POST /api/ibdp/oral/feedback`).
+   - **Evidence (deterministic):** from the transcript only — candidate word count, candidate and
+     examiner turn counts, words per candidate turn, the share of the candidate's recognisable
+     function words that are French rather than English, the session duration, and the themes covered.
+   - **Judgement (constrained LLM):** one call that picks **one band per criterion** by best fit, given
+     the learner's level's descriptors verbatim with `MARKING_METHOD`, `BEST_FIT_RULES` and
+     `FLUENCY_DEFINITION`. Every band must cite verbatim candidate evidence; quotes that are not in a
+     candidate turn (or are under three words) are dropped in code. It also records where the work
+     sits within the band — `upper` (close to the band above), `lower` (close to the band below) or
+     `middle` (squarely within it). It never sees or proposes a mark range.
+   - **Guardrails (deterministic):** only sourced rules or rules labelled as app rules in code. Too
+     little candidate speech yields `insufficient_evidence`, not a band (app rule, no model call and no
+     charge). Every band, band 0 included, needs at least one surviving verbatim quote, otherwise the
+     criterion is `insufficient_evidence`. Band 0 is given only through its own sourced descriptor ("The
+     work does not reach a standard described by the descriptors below."), never as a stand-in for
+     "could not judge". When every criterion ends `insufficient_evidence`, the charge is given back.
+   - **Output:** a `band_key` per criterion (`<component>.<level>.<criterion>.<bandIndex>`, e.g.
+     `oral.SL.A.2`). The client renders that band's quoted descriptor, never its mark range.
+2. **Descriptors reach the backend only as a generated export** of `src/domain/ibdp`
+   (`npm run ibdp:export-criteria` → `backend/data/ibdp/criteria.LB2020.json`, parity test
+   `scripts/ibdp/__tests__/criteriaExport.test.ts`). No descriptor is typed in Python.
+3. **The marks gate.** The backend returns `marks: null` unless **both** the environment flag
+   `IBDP_CRITERION_MARKS` is on (default off) **and** a calibration record for that component is
+   committed (oral Part 3: backend `data/ibdp/calibration/oral_part3.json`, absent today) with
+   `passed: true` and `owner_approved: true`. The flag alone does nothing. A released mark follows the
+   guide's within-band rule (pp.41–42): `upper` takes the band's highest mark, `lower` its lowest, and
+   `middle` the middle mark of a three-mark band (the lower mark of a two-mark band). The judgement
+   records the placement from the start so calibration can measure it.
+4. **Calibration thresholds — proposed, owner to confirm.** A component may be switched on when, on
+   at least **30 IB-marked samples** for that component and level (teacher-support IO samples or other
+   recordings whose marks were given or moderated by the IB), for **every criterion**:
+   - exact-band agreement **≥ 70 %**,
+   - within-one-band agreement **≥ 95 %**, and
+   - no sample more than one band away on criterion A.
+
+   The calibration set is used only to measure, never to tune: any prompt or guardrail tuning uses a
+   separate set, and the record names both sets so they can be checked as disjoint (root `CLAUDE.md`
+   rule 5). A change to the judgement prompt, the guardrails, the model or the guide edition voids the
+   record until it is re-run.
+5. **Part 3 alone is a partial reading.** The real individual oral is marked over all three parts
+   together (criteria A, B2 and C span the whole conversation; B1 is the presentation). A Part 3 drill
+   judges A, B2 and C on five or six minutes of one part, and from a transcript only — it cannot hear
+   pronunciation or intonation, which criterion A includes. Every response says so (`scope_note`), and
+   a Part 3 calibration record releases marks for the Part 3 drill only.
+6. **Grades stay behind marks.** `pastGradeRange` (ADR 0019 amendment) is shown only for a mark the
+   gate has released. With marks off there is no number to range.
+
+## Why
+
+The owner chose criterion marks over descriptor-only feedback (2026-12-03), but a number from an
+uncalibrated model would read as a teacher's mark and invite exactly the confusion ADR 0005 avoids
+for 0520 practice feedback. Building the full pipeline now — band per criterion, verbatim evidence,
+guardrails, within-band placement — means calibration can run the production path unchanged the day
+IB-marked samples are available (`ibdp §12.1`); keeping the number behind a flag and a committed
+record means switching it on is a reviewable change, not an environment tweak.
+
+Bands without numbers are still useful: the IB's descriptors are the learner's target, and the
+quoted descriptor plus the candidate's own words is honest feedback a teacher would recognise.
+
+## Consequences
+
+- Until a record passes, IB practice feedback shows a band's descriptor text and evidence, never
+  "x/12", "x/6", a total or a grade.
+- A new IB component (Parts 1–2, the full oral, Paper 1) reuses this pipeline shape and needs its own
+  calibration record before its marks are released.
+- The calibration set, when it exists, is IB material: it is never committed to either repository;
+  only its agreement statistics and identifiers are.
+- If the owner changes the proposed thresholds, this record is amended (append-only), not edited.

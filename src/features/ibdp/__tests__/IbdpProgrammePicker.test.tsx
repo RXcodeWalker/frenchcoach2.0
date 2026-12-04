@@ -23,7 +23,7 @@ describe('IbdpProgrammePicker', () => {
     fireEvent.click(screen.getByTestId('programme-ibdp'));
     expect(screen.getByTestId('ibdp-level-SL')).toBeTruthy();
     expect(screen.getByTestId('ibdp-cefr-hint').textContent).toBe('Not sure? An IB-commissioned study suggests learners at CEFR A2–B1 can comfortably take SL, and B1–B2 HL (Language B guide, p.11). It is only a hint — choose what your school entered you for.');
-    const options = [...screen.getByTestId('ibdp-session').querySelectorAll('option')].map((o) => o.textContent);
+    const options = Array.from(screen.getByTestId('ibdp-session').querySelectorAll('option')).map((o) => o.textContent);
     expect(options[1]).toBe('May 2027');
     expect(options).toContain('May 2029');
   });

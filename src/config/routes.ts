@@ -59,6 +59,7 @@ export const ROUTES: RouteEntry[] = [
   { path: '/notebook', kind: 'app', indexable: false },
   { path: '/learn/sounds/check', kind: 'app', indexable: false },
   { path: '/ib', kind: 'app', indexable: false },
+  { path: '/ib/part3', kind: 'app', indexable: false },
   { path: '/junior', kind: 'app', indexable: false },
   { path: '/junior/:themeId', kind: 'dynamic', indexable: false },
   { path: '/exam', kind: 'app', indexable: false },
