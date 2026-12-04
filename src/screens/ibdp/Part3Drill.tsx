@@ -147,6 +147,10 @@ function Drill({ level }: { level: 'SL' | 'HL' }) {
   const recording = useRecording(consentStatus === 'pending');
   const submit = useCallback((text: string) => {
     const t = text.trim();
+    if (!t && stateRef.current.hardStop) {
+      dispatch({ type: 'answering', value: false });
+      return;
+    }
     if (!t) {
       setNote('We did not catch anything. Try again, or type your answer.');
       return;
@@ -181,6 +185,17 @@ function Drill({ level }: { level: 'SL' | 'HL' }) {
       setReading(false);
     }
   };
+
+  // The hold limit passed on an answer in progress: stop the recorder and send what there is (or nothing); the discussion ends.
+  const toggleRef = useRef(toggleRecord);
+  toggleRef.current = toggleRecord;
+  useEffect(() => {
+    if (s.phase !== 'candidate_turn' || !s.hardStop || reading) return;
+    if (recording.isRecording) void toggleRef.current();
+    else if (typed.trim()) submit(typed);
+    else dispatch({ type: 'answering', value: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires on the hard stop, and again once a held recording has stopped
+  }, [s.phase, s.hardStop, recording.isRecording, reading]);
 
   // Leaving mid-recording or mid-speech stops both.
   useEffect(() => () => TTS.stop(), []);

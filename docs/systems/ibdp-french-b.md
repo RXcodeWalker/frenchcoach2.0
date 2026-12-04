@@ -5,8 +5,8 @@ what the course and its assessment are, which rules any IB feature must follow, 
 the foundation. Why IB is a separate programme from Cambridge 0520: ADR 0019. This page is **§-numbered
 and live — never renumber a section** (cite as `ibdp §N`).
 
-**Status (2026-12-04): foundation, programme choice and the oral Part 3 drill.** The sourced data module `src/domain/ibdp/` is built and
-tested; onboarding and Profile set the programme, level and exam session (`src/features/ibdp/`, `/ib` hub); mode 1, the Part 3 drill, is built (`/ib/part3`, backend `routers/ibdp_oral.py`, ADR 0020). Later modes are listed in §10. Every IB fact below
+**Status (2026-12-04): foundation, programme choice, the oral Part 3 drill and the SL individual-oral simulator.** The sourced data module `src/domain/ibdp/` is built and
+tested; onboarding and Profile set the programme, level and exam session (`src/features/ibdp/`, `/ib` hub); mode 1, the Part 3 drill, is built (`/ib/part3`, backend `routers/ibdp_oral.py`, ADR 0020), and so is mode 2, the SL simulator (`/ib/oral`, open-licence Wikimedia Commons stimuli in `src/data/ibdp/stimuli.ts`, ADR 0020 amendment 2026-12-04). Later modes are listed in §10. Every IB fact below
 comes from the IB *Language B guide* (first assessment 2020, published February 2018, updated May
 2019 and August 2021) by printed page, from another IB document listed in `IB_DOCUMENTS` (`sources.ts`) by PDF page,
 or is listed in `src/domain/ibdp/unsourced.ts` with what would resolve it.

@@ -32,6 +32,8 @@ describe('IbHub', () => {
     expect(card.textContent).toContain('Oral Part 3 — general discussion');
     expect(card.textContent).toContain('5–6 minutes');
     expect(card.getAttribute('href')).toBe('/ib/part3');
+    expect(screen.getByTestId('ib-oral-card').getAttribute('href')).toBe('/ib/oral');
+    expect(screen.getByTestId('ib-oral-card').textContent).toMatch(/Individual oral \(SL\)/);
     expect(screen.getByTestId('ib-more-coming').textContent).toBe('More practice modes are coming.');
     expect(screen.queryByTestId('ibdp-not-covered')).toBeNull();
   });

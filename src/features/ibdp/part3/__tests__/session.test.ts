@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PART3_QUESTIONS } from '../../../../data/ibdp/part3Questions';
 import {
+  HOLD_LIMIT_SEC,
   PART3_INTRO_LINE,
   feedbackRequest,
   initialState,
@@ -183,5 +184,27 @@ describe('forced end while answering (timer race)', () => {
     s = part3Reducer(s, { type: 'feedback_so_far' });
     expect(s.phase).toBe('feedback_loading');
     expect(feedbackRequest(s).transcript.some((l) => l.speaker === 'candidate')).toBe(true);
+  });
+});
+
+describe('answer length', () => {
+  it('slices an answer to the backend’s 4,000 characters', () => {
+    const s = answer(started(), 'b'.repeat(5000));
+    expect(s.history[s.history.length - 1].text).toHaveLength(4000);
+  });
+});
+
+describe('hold limit', () => {
+  it('holds the 6:00 end for 60 s while answering, then sets hardStop; the part then ends with or without an answer', () => {
+    let s = part3Reducer(part3Reducer(started(), { type: 'examiner_done' }), { type: 'answering', value: true });
+    s = part3Reducer(s, { type: 'tick', elapsedSec: 360 });
+    expect(s.forceEnd).toBe(true);
+    expect(s.hardStop).toBe(false);
+    expect(part3Reducer(s, { type: 'tick', elapsedSec: 360 + HOLD_LIMIT_SEC - 1 }).hardStop).toBe(false);
+    s = part3Reducer(s, { type: 'tick', elapsedSec: 360 + HOLD_LIMIT_SEC });
+    expect(s.hardStop).toBe(true);
+    expect(s.phase).toBe('candidate_turn');
+    expect(part3Reducer(s, { type: 'answering', value: false }).phase).toBe('feedback_loading');
+    expect(part3Reducer(s, { type: 'candidate_submit', text: 'Dit.', turnId: 'x' }).phase).toBe('feedback_loading');
   });
 });

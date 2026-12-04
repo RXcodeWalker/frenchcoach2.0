@@ -5123,3 +5123,20 @@ band (band 0 included) needs a ≥3-word verbatim quote; middle within-band plac
 pre-existing errors (two IB test spreads fixed). Judge/examiner worst cases ≈ 7,660 / 5,320 tokens at 3.5 chars/token
 (< Groq's 8,000). **Not verified:** no live model call was made — prompt behaviour on real Groq/Featherless output,
 reasoning-token use, and marking quality are unmeasured; marks stay off (no calibration record exists).
+
+## 2026-12-04 — IB DP French B stage 3: SL individual-oral simulator
+
+Frontend `/ib/oral` (`src/features/ibdp/oral/`, `IbOralSim.tsx`; HL learners are told no HL simulator exists yet) +
+backend `/api/ibdp/oral/turn` part `part2` and `/api/ibdp/oral/feedback` part `full` (criteria A, B1, B2, C; two judge
+calls under one `ibdp_oral_sim_feedback` grant; migration `20261204090000` seeds it at 5/day — **not applied to
+production**). Sourced B1 guardrail (guide p.44, ADR 0020 amendment 2026-12-04): without a verbatim ≥3-word cultural-link
+quote B1 leaves the top band's upper placement. Stimulus bank: 38 open-licence Wikimedia Commons photos
+(`src/data/ibdp/stimuli.ts`, 6–8 per theme, 17 francophone countries/territories), each licence read on its File: page,
+attribution rendered under the image and in `public/ibdp/stimuli/ATTRIBUTION.md`; not precached by the service worker.
+Opus review findings fixed: "comes later" copy removed; the judge transcript cap now counts rendered lines (worst case
+7,748 at 3.5 chars/token, many-short-lines case tested); prompts built before the grant is taken; 4,000-char answer cap;
+failed presentation transcription kept with retry; forced end held at most 60 s past a part's limit (drill too);
+end-of-oral wording rejected in Part 2. Gates: backend `pytest tests` 1,420 passed; `npm run typecheck`,
+`typecheck:server` pass; `typecheck:scripts` main's 14; `npm run lint` 0 errors; full `npm test` 14,717 passed, 7 failed
+(the 6 `reference/conjugate` + flaky `GenderDetective` failures that also fail on clean `origin/main`). **Not verified:**
+no live model call or real-browser run; marking quality unmeasured; marks stay off (no `oral_full_sl` record).

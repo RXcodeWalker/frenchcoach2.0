@@ -71,6 +71,10 @@ export function IbHub() {
 
           {readiness?.status === 'ready' && (
             <motion.section variants={enter} aria-label="Practice" className="surface rounded-card p-5" data-testid="ib-ready">
+              <Link to="/ib/oral" data-testid="ib-oral-card" className="mb-3 block rounded-card border border-hairline-strong p-4 transition-colors duration-state ease-smooth hover:bg-track">
+                <p className="text-title text-ink">Individual oral (SL)</p>
+                <p className="mt-1 text-body-s text-ink-muted">The whole oral with an AI examiner: 15 minutes of preparation on a photo, your presentation, a follow-up discussion and a general discussion. Feedback describes how your French matched the IB descriptors; it is practice, not a mark.{profile?.level === 'HL' ? ' Not available for HL yet.' : ''}</p>
+              </Link>
               <Link to="/ib/part3" data-testid="ib-part3-card" className="block rounded-card border border-hairline-strong p-4 transition-colors duration-state ease-smooth hover:bg-track">
                 <p className="text-title text-ink">Oral Part 3 — general discussion</p>
                 <p className="mt-1 text-body-s text-ink-muted">5–6 minutes with an AI examiner, on the themes of the course. Feedback describes how your French matched the IB descriptors; it is practice, not a mark.</p>

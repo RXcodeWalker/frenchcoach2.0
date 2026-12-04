@@ -14,13 +14,18 @@ import { ApiHttpError, TranscribeHttpError, apiPostJson, transcribeAudio, type T
 
 export type OralSpeaker = 'examiner' | 'candidate';
 export interface OralLine { speaker: OralSpeaker; text: string }
+/** A line of the full-oral transcript: tagged with the part it was said in (`/feedback` part `full`). */
+export interface OralPartLine extends OralLine { part: 'part2' | 'part3' }
+
+/** The chosen visual stimulus as the backend takes it: its theme and the app's own description of the image. */
+export interface OralStimulusBody { theme_id: ThemeId; description: string; place: string }
 
 export type OralMove = 'follow_up' | 'rephrase' | 'extend' | 'new_theme' | 'close';
 
 export interface OralTurnRequest {
   turn_id: string;
   level: Level;
-  part: 'part3';
+  part: 'part2' | 'part3';
   theme_id: ThemeId;
   opening_question: string;
   history: OralLine[];
@@ -28,6 +33,10 @@ export interface OralTurnRequest {
   elapsed_sec: number;
   themes_covered: ThemeId[];
   wrap_up: boolean;
+  /** Required for part2; in the simulator's part3 it names the theme Parts 1–2 already covered. */
+  stimulus?: OralStimulusBody;
+  /** The Part 1 transcript (at most 3,000 characters). */
+  presentation?: string;
 }
 
 export interface OralTurnResponse {
@@ -40,29 +49,40 @@ export interface OralTurnResponse {
 export interface OralFeedbackRequest {
   request_id: string;
   level: Level;
-  part: 'part3';
+  /** `part3` is the drill; `full` is the SL simulator (every transcript line tagged with its part). */
+  part: 'part3' | 'full';
   edition: 'LB2020';
-  transcript: OralLine[];
+  transcript: Array<OralLine | OralPartLine>;
   duration_sec: number;
   themes_covered: ThemeId[];
+  /** `full` only (all three required there): */
+  stimulus?: OralStimulusBody;
+  presentation?: string;
+  durations?: { presentation_sec: number; part2_sec: number; part3_sec: number };
 }
 
 export interface OralEvidence { quote: string; why: string }
 
 export interface OralCriterionFeedback {
-  criterion: 'A' | 'B2' | 'C';
+  criterion: 'A' | 'B1' | 'B2' | 'C';
   status: 'banded' | 'insufficient_evidence';
   /** Opaque key into the sourced descriptors (`bandByKey`); null when `insufficient_evidence`. */
   band_key: string | null;
   evidence: OralEvidence[];
   next_step: string;
+  /** `full` only: which part(s) of the oral this criterion is judged from. */
+  part_scope?: string;
 }
+
+/** `full` only: whether the presentation made a clear link to francophone culture(s), with the learner's own words. */
+export interface OralCulturalLink { present: boolean; quote: string | null }
 
 export interface OralFeedbackResponse {
   edition: string;
   scope_note: string;
   criteria: OralCriterionFeedback[];
   coaching: string;
+  cultural_link?: OralCulturalLink;
   /** Always null today (ADR 0020 gate). The screen ignores it. */
   marks: unknown;
   measures?: Record<string, unknown>;
@@ -133,7 +153,7 @@ export function ibdpOralTurn(req: OralTurnRequest): Promise<OralTurnResponse> {
   return call<OralTurnResponse>('/api/ibdp/oral/turn', req, 45_000);
 }
 
-/** The end-of-discussion feedback (one judged call, slower than a turn). */
+/** The end-of-oral feedback: the backend runs one or two judge calls under one grant, so it is slower than a turn. */
 export function ibdpOralFeedback(req: OralFeedbackRequest): Promise<OralFeedbackResponse> {
   return call<OralFeedbackResponse>('/api/ibdp/oral/feedback', req, 60_000);
 }

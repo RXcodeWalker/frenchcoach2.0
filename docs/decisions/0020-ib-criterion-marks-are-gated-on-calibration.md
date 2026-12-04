@@ -79,3 +79,33 @@ quoted descriptor plus the candidate's own words is honest feedback a teacher wo
 - The calibration set, when it exists, is IB material: it is never committed to either repository;
   only its agreement statistics and identifiers are.
 - If the owner changes the proposed thresholds, this record is amended (append-only), not edited.
+
+## Amendment — 2026-12-04: the SL individual-oral simulator
+
+The SL simulator (`ibdp §10` mode 2; backend `POST /api/ibdp/oral/feedback` with `part: "full"`)
+marks a whole practice oral on **A, B1, B2 and C** (`ORAL_CRITERIA.SL`) with the same three layers
+and the same gate. HL's oral (on a literary extract) is not covered yet: the route refuses it
+(`level_not_supported`).
+
+1. **A new component with its own record.** The full SL oral is component `oral_full_sl`; its marks
+   are released only by `IBDP_CRITERION_MARKS` **and** a passed, owner-approved
+   `data/ibdp/calibration/oral_full_sl.json` (absent today), calibrated on IB-marked full SL orals
+   under rule 4's thresholds. An `oral_part3` record releases nothing here, and an `oral_full_sl`
+   record releases nothing for the Part 3 drill.
+2. **Two judgements, one charge.** Each Groq call stays under 8,000 tokens, so the judgement is split:
+   **B1** is judged from the stimulus (its theme and the app's description of the image — the model
+   never sees the image) and the presentation transcript alone, against B1's descriptors and the
+   guide's presentation expectations (`PRESENTATION_EXPECTATIONS.SL`, p.44, quoted verbatim from the
+   export); **A, B2 and C** are judged in a second call over the whole oral — A over the presentation
+   and both discussions, B2 and C over Parts 2 and 3, and their quotes must sit in those parts. One
+   quota grant covers both calls and is given back if either fails or nothing is banded. B1 needs at
+   least 40 words of presentation (app rule), A/B2/C the Part 3 drill's minimum over Parts 2–3;
+   below either, that side gets `insufficient_evidence` and no call.
+3. **The cultural-link guardrail (sourced, guide p.44).** "Students who do not make clear links to the
+   target culture(s) will not score full marks for Criterion B1." The B1 judgement reports
+   `cultural_link: {present, quote}`; a link counts only when its quote survives the verbatim check
+   (three words or more, inside the presentation). Without one, B1 may not sit at the top band's
+   `upper` placement — it is moved to `middle`, so a released B1 mark can never be the maximum. While
+   marks are off the learner sees the link's absence (`cultural_link.present: false`), not a number.
+4. **Scope.** The simulator still judges transcripts: pronunciation and intonation (part of A) are not
+   assessed, and each criterion carries a `part_scope` note saying which parts it read.

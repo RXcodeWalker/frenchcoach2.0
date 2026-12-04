@@ -18,6 +18,7 @@ import {
   MARKING_METHOD,
   ORAL_CRITERIA,
   PAPER1_CRITERIA,
+  PRESENTATION_EXPECTATIONS,
   THEMES,
   bandKey,
   type CriteriaComponent,
@@ -68,6 +69,7 @@ export function buildCriteriaExport() {
     fluencyDefinition: FLUENCY_DEFINITION,
     examinerConduct: EXAMINER_CONDUCT,
     discussionQuestionPurposes: DISCUSSION_QUESTION_PURPOSES,
+    presentationExpectations: PRESENTATION_EXPECTATIONS,
   };
 }
 

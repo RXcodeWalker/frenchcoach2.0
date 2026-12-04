@@ -29,6 +29,10 @@ export const PART3_INTRO_LINE = 'Passons maintenant à la discussion générale.
 /** The backend keeps the newest 30 turn-history lines and 40 feedback lines (`ibdp_oral.py`). */
 export const TURN_HISTORY_MAX = 30;
 export const FEEDBACK_LINES_MAX = 40;
+/** The backend rejects a transcript line over 4,000 characters (`OralTurnLine.text`). */
+export const TEXT_MAX_CHARS = 4000;
+/** A forced end waits for an answer in progress, but not for ever: this long past the upper bound it ends regardless. */
+export const HOLD_LIMIT_SEC = 60;
 
 export type Phase =
   | 'setup'
@@ -72,6 +76,8 @@ export interface Part3State {
   closing: boolean;
   /** The upper bound passed while a turn request was in flight. */
   forceEnd: boolean;
+  /** The hold limit passed: the screen sends what the learner has (or nothing) and the discussion ends. */
+  hardStop: boolean;
   /** The candidate is recording, transcribing or typing: a forced end waits for the answer. */
   answering: boolean;
   /** The turn in flight asked the examiner to close (`wrap_up`), decided when it was sent. */
@@ -95,6 +101,7 @@ export function initialState(level: Level = 'SL'): Part3State {
     elapsedSec: 0,
     closing: false,
     forceEnd: false,
+    hardStop: false,
     answering: false,
     wrapSent: false,
     turnId: '',
@@ -150,12 +157,12 @@ export function part3Reducer(state: Part3State, action: Part3Action): Part3State
       // Upper bound: end now. A request in flight finishes as the closing line.
       if (state.phase === 'waiting') return { ...next, forceEnd: true };
       // Never drop an answer being recorded, transcribed or typed: hold the end until it arrives.
-      if (state.phase === 'candidate_turn' && state.answering) return { ...next, forceEnd: true };
+      if (state.phase === 'candidate_turn' && state.answering) return { ...next, forceEnd: true, hardStop: elapsedSec >= part3Bounds(state.level).maxSec + HOLD_LIMIT_SEC };
       return { ...next, phase: 'feedback_loading', error: null };
     }
     case 'candidate_submit': {
       if (state.phase !== 'candidate_turn') return state;
-      const text = action.text.trim();
+      const text = action.text.trim().slice(0, TEXT_MAX_CHARS);
       if (!text) return state;
       const history: OralLine[] = [...state.history, { speaker: 'candidate', text }];
       // Time ran out while this answer was being given: keep it, and go straight to feedback (no more examiner).

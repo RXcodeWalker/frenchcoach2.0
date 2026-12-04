@@ -8,15 +8,20 @@
 import { motion } from 'framer-motion';
 import { ORAL_CRITERIA, bandByKey, type Level } from '../../../domain/ibdp';
 import { enter } from '../../../components/motion/variants';
-import type { OralCriterionFeedback, OralFeedbackResponse } from '../ibdpApi';
+import type { OralCriterionFeedback, OralCulturalLink, OralFeedbackResponse } from '../ibdpApi';
 
 export const INSUFFICIENT_COPY = 'Not enough of your French to judge this criterion this time.';
 export const DESCRIPTOR_INTRO = 'Your discussion best matched this description:';
 export const BELOW_FIRST_COPY = 'Your discussion did not reach the first description for this criterion yet.';
+export const BELOW_FIRST_PRESENTATION_COPY = 'Your presentation did not reach the first description for this criterion yet.';
 export const PRONUNCIATION_NOTE = 'Pronunciation and intonation are part of this description but can’t be judged from a transcript.';
+export const PRESENTATION_INTRO = 'Your presentation best matched this description:';
+export const CULTURAL_LINK_HEADING = 'Your link to the francophone world';
+export const NO_CULTURAL_LINK_COPY =
+  'The IB guide says students who do not make clear links to the target culture(s) will not score full marks for the presentation criterion. This time we could not find a clear link to a francophone culture in your words. Next time, add one concrete link: a place, a custom or a way of life from the French-speaking world that your image brings to mind.';
 export const FEEDBACK_FOOTER = 'Practice feedback, not an IB mark. Not affiliated with or endorsed by the International Baccalaureate.';
 
-function CriterionCard({ level, item }: { level: Level; item: OralCriterionFeedback }) {
+function CriterionCard({ level, item, spoken }: { level: Level; item: OralCriterionFeedback; spoken: string }) {
   const fallback = ORAL_CRITERIA[level].find((c) => c.id === item.criterion);
   // Only a band of THIS drill's own table counts: oral component, this level, this criterion.
   const found = item.status === 'banded' && item.band_key ? bandByKey(item.band_key) : null;
@@ -26,13 +31,14 @@ function CriterionCard({ level, item }: { level: Level; item: OralCriterionFeedb
     <motion.section variants={enter} aria-labelledby={`crit-${item.criterion}`} className="surface rounded-card p-5" data-testid={`criterion-${item.criterion}`}>
       <h3 id={`crit-${item.criterion}`} className="text-title text-ink">{criterion?.name ?? item.criterion}</h3>
       {criterion && <p className="mt-1 text-body-s text-ink-muted">{criterion.question}</p>}
+      {item.part_scope && <p className="mt-1 text-label text-ink-subtle" data-testid={`scope-${item.criterion}`}>{item.part_scope}</p>}
 
       {hit ? (
         hit.bandIndex === 0 ? (
-          <p className="mt-3 text-body-base text-ink">{BELOW_FIRST_COPY}</p>
+          <p className="mt-3 text-body-base text-ink">{item.criterion === 'B1' ? BELOW_FIRST_PRESENTATION_COPY : BELOW_FIRST_COPY}</p>
         ) : (
           <div className="mt-3">
-            <p className="text-label text-ink-muted">{DESCRIPTOR_INTRO}</p>
+            <p className="text-label text-ink-muted">{item.criterion === 'B1' ? PRESENTATION_INTRO : DESCRIPTOR_INTRO}</p>
             <blockquote className="mt-2 flex flex-col gap-2 border-l-2 border-hairline-strong pl-3 text-body-base text-ink" data-testid={`descriptor-${item.criterion}`}>
               {hit.band.descriptor.map((line) => <p key={line}>{line}</p>)}
             </blockquote>
@@ -44,7 +50,7 @@ function CriterionCard({ level, item }: { level: Level; item: OralCriterionFeedb
       )}
 
       {item.evidence.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-3" aria-label="From your discussion">
+        <ul className="mt-4 flex flex-col gap-3" aria-label={`From your ${spoken}`}>
           {item.evidence.map((e, i) => (
             <li key={i} className="rounded-control surface-recessed p-3">
               <q lang="fr" className="text-body-base text-ink">{e.quote}</q>
@@ -61,14 +67,32 @@ function CriterionCard({ level, item }: { level: Level; item: OralCriterionFeedb
   );
 }
 
+/** The cultural-link note (SL simulator, guide p.44): the learner's own words when there, the sourced rule in plain words when not. */
+function CulturalLinkCard({ link }: { link: OralCulturalLink }) {
+  return (
+    <motion.section variants={enter} aria-labelledby="cultural-link-heading" className="surface rounded-card p-5" data-testid="cultural-link">
+      <h3 id="cultural-link-heading" className="text-title text-ink">{CULTURAL_LINK_HEADING}</h3>
+      {link.present && link.quote ? (
+        <q lang="fr" className="mt-2 block rounded-control surface-recessed p-3 text-body-base text-ink" data-testid="cultural-link-quote">{link.quote}</q>
+      ) : (
+        <p className="mt-2 text-body-base text-ink" data-testid="cultural-link-absent">{NO_CULTURAL_LINK_COPY}</p>
+      )}
+    </motion.section>
+  );
+}
+
 export function FeedbackView({ level, feedback }: { level: Level; feedback: OralFeedbackResponse }) {
   // feedback.marks is deliberately never read (ADR 0020: no mark is displayed without its own reviewed change).
+  // A `full` response (SL simulator) carries `cultural_link` and each criterion's `part_scope`.
+  const full = feedback.cultural_link !== undefined;
+  const b1Banded = feedback.criteria.some((c) => c.criterion === 'B1' && c.status === 'banded');
   return (
-    <div className="flex flex-col gap-5" data-testid="part3-feedback">
+    <div className="flex flex-col gap-5" data-testid={full ? 'oral-feedback' : 'part3-feedback'}>
       <motion.p variants={enter} role="note" className="rounded-control border border-hairline-strong bg-track p-3 text-body-s text-ink" data-testid="part3-scope-note">
         {feedback.scope_note}
       </motion.p>
-      {feedback.criteria.map((item) => <CriterionCard key={item.criterion} level={level} item={item} />)}
+      {feedback.criteria.map((item) => <CriterionCard key={item.criterion} level={level} item={item} spoken={full ? 'oral' : 'discussion'} />)}
+      {full && feedback.cultural_link && (b1Banded || feedback.cultural_link.present) && <CulturalLinkCard link={feedback.cultural_link} />}
       {feedback.coaching && (
         <motion.section variants={enter} aria-label="Coaching" className="surface rounded-card p-5" data-testid="part3-coaching">
           <h3 className="text-title text-ink">Coaching</h3>

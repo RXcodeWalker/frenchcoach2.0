@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ORAL_CRITERIA, bandByKey, bandKey } from '../../../src/domain/ibdp';
+import { ORAL_CRITERIA, PRESENTATION_EXPECTATIONS, bandByKey, bandKey } from '../../../src/domain/ibdp';
 import { CRITERIA_EXPORT_PATH, buildCriteriaExport, criteriaExportText } from '../criteriaExport';
 
 const REPO = resolve(__dirname, '../../..');
@@ -29,6 +29,10 @@ describe('IB criteria export', () => {
   it('copies descriptors verbatim', () => {
     const oralSlA = buildCriteriaExport().components.oral.SL[0];
     expect(oralSlA.bands.map((b) => b.descriptor)).toEqual(ORAL_CRITERIA.SL[0].bands.map((b) => b.descriptor));
+  });
+
+  it('carries the presentation expectations the B1 judge quotes (guide p.44, incl. the cultural-link rule)', () => {
+    expect(buildCriteriaExport().presentationExpectations).toEqual(PRESENTATION_EXPECTATIONS);
   });
 
   it('bandByKey refuses keys for no band', () => {

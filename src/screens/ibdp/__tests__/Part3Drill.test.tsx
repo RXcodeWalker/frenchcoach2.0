@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 vi.mock('../../../context/AppContext', async () => ({ useApp: (await import('../../../features/ibdp/__tests__/testStore')).useStoreApp }));
@@ -224,5 +224,24 @@ describe('Part3Drill feedback', () => {
     });
     expect(screen.getByTestId('insufficient-B2').textContent).toBe('Not enough of your French to judge this criterion this time.');
     expect(screen.queryByTestId('descriptor-A')).toBeNull();
+  });
+});
+
+describe('Part3Drill hold limit', () => {
+  it('holds the 6:00 end while an answer is being typed, and past 7:00 sends what there is and ends', async () => {
+    feedback.mockResolvedValue({ edition: 'LB2020', scope_note: 'Part 3 only.', criteria: [], coaching: 'ok', marks: null, model_used: 'groq' });
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date(2026, 11, 3));
+    await toCandidateTurn();
+    fireEvent.click(screen.getByTestId('part3-type-toggle'));
+    fireEvent.change(screen.getByTestId('part3-typed'), { target: { value: 'Une réponse très longue.' } });
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    await act(async () => { vi.advanceTimersByTime(359_000); });
+    expect(feedback).not.toHaveBeenCalled();
+    expect(screen.getByTestId('part3-candidate')).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    await waitFor(() => expect(feedback).toHaveBeenCalledTimes(1));
+    expect(feedback.mock.calls[0][0].transcript.some((l: { text: string }) => l.text === 'Une réponse très longue.')).toBe(true);
   });
 });
