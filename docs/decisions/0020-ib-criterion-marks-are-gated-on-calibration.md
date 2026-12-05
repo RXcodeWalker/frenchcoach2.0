@@ -141,3 +141,34 @@ earlier amendment's "HL … is not covered yet" no longer holds.
 5. **Each call stays under 8,000 tokens** at the conservative 3.5 characters a token with every line
    counted as sent; the HL B1 call carries the whole extract and the whole presentation without a cut
    (backend `tests/test_ibdp_oral_hl.py` pins the worst cases).
+
+## Amendment — 2026-12-05 (Paper 1)
+
+The Paper 1 writing studio (`ibdp §5`, `§10` mode 4; backend `POST /api/ibdp/writing/feedback`, quota
+`ibdp_paper1_feedback`) judges one typed practice response on **A, B and C** (`PAPER1_CRITERIA`) with the
+same three layers and the same gate.
+
+1. **Its own components.** Paper 1 is component `paper1_sl` at SL and `paper1_hl` at HL: marks only with
+   `IBDP_CRITERION_MARKS` **and** a passed, owner-approved `data/ibdp/calibration/paper1_sl.json` or
+   `paper1_hl.json` (absent today), calibrated on IB-marked Paper 1 scripts under rule 4. No oral record
+   releases a Paper 1 mark, and a Paper 1 record releases nothing else.
+2. **Task fit is reported first, and p.35 is quoted, not enforced.** The guide says "A response that
+   ignores context, purpose and audience may receive marks of 0 for criteria B and C, even if the response
+   has received a high mark for criterion A." (`PAPER1_CONTEXT_NOTE`, p.35). That "may" is not a rule a
+   guardrail can apply, so no cap is derived from it: the note is quoted verbatim to the judges, and the
+   response returns `task_fit` (context, purpose, audience, text type: `met`, `partly`, `missed` or
+   `unclear`) before the criteria. A verdict counts only with a surviving verbatim quote (three words or
+   more, inside the response); without one it is `unclear`. When a verified verdict says context, purpose
+   or audience was `missed`, `context_note: true` tells the client to quote p.35 above the criteria.
+3. **The word range is shown, never penalised.** The response's word count and the level's range
+   (`ASSESSMENT.*.paper1.wordRange`) are evidence-layer facts; what happens outside the range is not stated
+   by the guide (`wordRangeEnforcement` is unsourced, `examiner-instructions-2026`), so neither the judges
+   nor the guardrails lower a band for it.
+4. **Two judgements, one charge.** To keep each Groq call under 8,000 tokens (at the conservative 3.5
+   characters a token, a 6,000-character response and HL descriptors), task fit and criterion C are one
+   call and criteria A and B another; one grant covers both and is given back if either fails or nothing
+   is banded. Below 60 words, or with a response mostly not in French, nothing is judged or charged (app
+   rules). The task prompt and the response are fenced as data.
+5. **A grant belongs to its content.** Every IB feedback grant (Paper 1 and the oral `/feedback` routes)
+   is keyed on `request_id` plus a digest of the rest of the request: a retry replays its grant, while
+   new text under a reused id is a new charge.

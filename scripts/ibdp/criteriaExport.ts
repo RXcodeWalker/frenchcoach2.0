@@ -10,8 +10,12 @@
  */
 
 import {
+  ASSESSMENT,
   BEST_FIT_RULES,
+  CONCEPTS,
+  CONCEPTS_IN_PAPER1,
   DISCUSSION_QUESTION_PURPOSES,
+  EXAM_RULES,
   EXAMINER_CONDUCT,
   FLUENCY_DEFINITION,
   LEVELS,
@@ -19,8 +23,11 @@ import {
   MARKING_METHOD,
   ORAL_CRITERIA,
   ORAL_FORMAT,
+  PAPER1_CONTEXT_NOTE,
   PAPER1_CRITERIA,
   PRESENTATION_EXPECTATIONS,
+  TEXT_CATEGORIES,
+  TEXT_TYPES_STATUS,
   THEMES,
   bandKey,
   type CriteriaComponent,
@@ -76,6 +83,18 @@ export function buildCriteriaExport() {
     oralFormat: ORAL_FORMAT,
     /** What literature is for at HL (pp.22–23): not literary criticism, a stimulus for ideas. */
     literatureHL: LITERATURE_HL,
+    /** Paper 1 per level (pp.29–36): duration, word range (its enforcement unsourced), tasks offered. */
+    paper1Format: Object.fromEntries(LEVELS.map((level) => [level, ASSESSMENT[level].paper1])),
+    /** p.35: "may receive marks of 0 for criteria B and C" — quoted to the writing judge, never a cap in code. */
+    paper1ContextNote: PAPER1_CONTEXT_NOTE,
+    /** The concepts Paper 1 assesses (pp.24, 31): the writing judge's task-fit and criterion C rules. */
+    concepts: CONCEPTS,
+    conceptsInPaper1: CONCEPTS_IN_PAPER1,
+    /** Text categories and their register (pp.21–22); the table is not "the Paper 1 list" (p.21). */
+    textCategories: TEXT_CATEGORIES,
+    textTypesStatus: TEXT_TYPES_STATUS,
+    /** Rules for both papers (pp.31, 36): no dictionaries, no factual knowledge tested, the HL demand. */
+    examRules: EXAM_RULES,
   };
 }
 

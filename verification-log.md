@@ -5158,3 +5158,29 @@ worst case at 289-char lines pinned. Gates: backend `pytest tests` 1,517 passed,
 `npm test` 14,772 passed, 6 failed (the `reference/conjugate` failures that also fail on clean `origin/main`). Token worst
 cases (3.5 chars/token): HL A/B2/C 7,879, HL Part 2 turn ~7,381, HL B1 5,975. **Not verified:** no live model call or
 real-browser run; marks stay off (no `oral_full_hl` record).
+
+## 2026-12-05 — IB DP French B stage 5: Paper 1 writing studio
+
+Frontend `/ib/writing`: three original tasks from three different themes (`src/data/ibdp/paper1Tasks.ts`, 40 tasks, 4 per
+theme per level, never adapted from an IB paper), a text type chosen from the task's three with an original conventions
+card (`textTypeConventions.ts`, 16 cards, labelled "App guidance, not from the IB guide"), the guide's time (SL 75 / HL 90
+min, from `ASSESSMENT`) that never locks the text, a word count against the guide's range with no deduction language
+(unsourced: `examiner-instructions-2026`), spell-check off. One draft per account in the lazy `paper1DraftStore.ts`
+(out of startup — 893,076 of 900,000 bytes, `startupBundle.test.ts` now forbids `src/features/ibdp/paper1`;
+write-verified; a save is made only over the value this tab last read or wrote, so a second tab's draft or discard is
+never undone; deleted with the account). Feedback order: task fit (context, purpose, audience, text type; a verdict
+needs a surviving verbatim ≥3-word quote or becomes "Could not tell") → guide p.35's note with a lead-in when context,
+purpose or audience was missed (quoted, never a cap) → A/B/C descriptors, never marks → coaching. Backend
+`routers/ibdp_writing.py`: `/api/ibdp/writing/feedback`, quota `ibdp_paper1_feedback` (5/day, migration `20261205090000`
+— **not applied to production**), two judge calls (task fit + C, A + B) under one grant, marks gate `paper1_sl`/`paper1_hl`
+(no record). Opus review findings fixed: judge prompts (Paper 1 and oral) now ask for ≥3-word quotes, so sign-offs are
+not dropped; the banned-text filter now strikes only number-adjacent mark/point/note wording; feedback grants (Paper 1 and
+both oral feedback paths) are keyed on `request_id` + a digest of the request, so a reused id with new content is a new
+charge (Paper 1's clock is left out of the digest); every IB token estimator counts newlines and client text is sent on
+one line (≤80 breaks for HL extracts and Paper 1 responses); word counting pinned in both repos by
+`backend/data/ibdp/word_count_vectors.json` (26 cases; Python changed on 6 to match the frontend); the p.35 lead-in,
+the truthful Leave dialog and the replace-draft prompt. `part3Questions.test.ts`'s banned-word check made letter-aware.
+Gates: backend `pytest tests` 1,658 passed, 1 skipped; `npm run typecheck`, `typecheck:server` pass;
+`typecheck:scripts` main's 14; `npm run lint` 0 errors; full `npm test` 14,879 passed, 6 failed (the `reference/conjugate`
+failures that also fail on clean `origin/main`). Token worst cases (3.5 chars/token, newlines counted): Paper 1 HL ~7,880,
+HL full oral ~7,940. **Not verified:** no live model call or real-browser run; marking quality unmeasured; marks stay off.

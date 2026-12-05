@@ -6,10 +6,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  ASSESSMENT,
+  CONCEPTS,
+  CONCEPTS_IN_PAPER1,
+  EXAM_RULES,
   LITERATURE_HL,
   ORAL_CRITERIA,
   ORAL_FORMAT,
+  PAPER1_CONTEXT_NOTE,
   PRESENTATION_EXPECTATIONS,
+  TEXT_CATEGORIES,
+  TEXT_TYPES_STATUS,
   bandByKey,
   bandKey,
 } from '../../../src/domain/ibdp';
@@ -47,6 +54,19 @@ describe('IB criteria export', () => {
     expect(exported.oralFormat).toEqual(ORAL_FORMAT);
     expect(exported.literatureHL).toEqual(LITERATURE_HL);
     expect(exported.presentationExpectations.HL).not.toHaveProperty('culturalLinks'); // p.44's rule is SL-only
+  });
+
+  it('carries the Paper 1 rules the writing judge quotes (context note p.35, concepts, text categories, exam rules)', () => {
+    const exported = buildCriteriaExport();
+    expect(exported.paper1ContextNote).toEqual(PAPER1_CONTEXT_NOTE);
+    expect(exported.concepts).toEqual(CONCEPTS);
+    expect(exported.conceptsInPaper1).toEqual(CONCEPTS_IN_PAPER1);
+    expect(exported.textCategories).toEqual(TEXT_CATEGORIES);
+    expect(exported.textTypesStatus).toEqual(TEXT_TYPES_STATUS);
+    expect(exported.examRules).toEqual(EXAM_RULES);
+    expect(exported.paper1Format).toEqual({ SL: ASSESSMENT.SL.paper1, HL: ASSESSMENT.HL.paper1 });
+    // What happens outside the word range is not stated by the guide (ibdp §5): the export says so.
+    expect(exported.paper1Format.SL.wordRangeEnforcement).toEqual({ kind: 'unsourced', id: 'examiner-instructions-2026' });
   });
 
   it('bandByKey refuses keys for no band', () => {

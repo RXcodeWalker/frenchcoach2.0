@@ -20,6 +20,7 @@ export const Home = lazyScreen(() => import('../screens/Home'), 'Home');
 export const JuniorHome = lazyScreen(() => import('../screens/junior/JuniorHome'), 'JuniorHome');
 export const IbHub = lazyScreen(() => import('../screens/ibdp/IbHub'), 'IbHub');
 export const IbOralSim = lazyScreen(() => import('../screens/ibdp/IbOralSim'), 'IbOralSim');
+export const IbWriting = lazyScreen(() => import('../screens/ibdp/IbWriting'), 'IbWriting');
 export const Part3Drill = lazyScreen(() => import('../screens/ibdp/Part3Drill'), 'Part3Drill');
 export const MissionPlayer = lazyScreen(() => import('../screens/junior/MissionPlayer'), 'MissionPlayer');
 export const Learn = lazyScreen(() => import('../screens/Learn'), 'Learn');
@@ -180,6 +181,7 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/ib', [IbHub]],
   ['/ib/part3', [Part3Drill]],
   ['/ib/oral', [IbOralSim]],
+  ['/ib/writing', [IbWriting]],
   ['/learn', [Learn]],
   ['/learn/saved', [SavedAnswers]],
   ['/learn/sounds', [LearnSounds]],

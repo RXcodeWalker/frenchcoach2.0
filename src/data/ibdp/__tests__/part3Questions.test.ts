@@ -102,18 +102,18 @@ describe('Part 3 French strings — typography and register', () => {
   it('uses the tu register throughout (no vous/votre/vos)', () => {
     expect(PART3_REGISTER).toBe('tu');
     for (const [label, text] of frenchStrings) {
-      expect(text, label).not.toMatch(/\b(vous|votre|vos)\b/i);
+      expect(text, label).not.toMatch(/(?<!\p{L})(vous|votre|vos)(?!\p{L})/iu);
     }
   });
 
   it('never agrees a participle or adjective with the candidate (gender-neutral tu)', () => {
     // Forms that would assume the learner's gender. Extend this list when a new one is found.
     const GENDERED = [
-      /\bt’(a|as|ont|avait)( [a-zé]+)? (influencée?|marquée?|surprise?|mise?|touchée?|inspirée?|motivée?|déçue?|émue?|choquée?|attirée?|intéressée?)\b/i,
-      /\btu (es|étais|seras|serais) (devenue?|née?|allée?|venue?|partie?|restée?|petite?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?|différente?|stressée?|fatiguée?|motivée?|intéressée?)\b/i,
-      /\b(te sens|te sens-tu|sens-tu)( un peu| plus)? (différente?|seule?|heureuse|heureux|fière?|stressée?)\b/i,
-      /\b(es-tu|étais-tu) (devenue?|née?|allée?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?)\b/i,
-      /\b(toi-même )?seule?\b(?! personne)/i,
+      /(?<!\p{L})t’(a|as|ont|avait)( [a-zé]+)? (influencée?|marquée?|surprise?|mise?|touchée?|inspirée?|motivée?|déçue?|émue?|choquée?|attirée?|intéressée?)(?!\p{L})/iu,
+      /(?<!\p{L})tu (es|étais|seras|serais) (devenue?|née?|allée?|venue?|partie?|restée?|petite?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?|différente?|stressée?|fatiguée?|motivée?|intéressée?)(?!\p{L})/iu,
+      /(?<!\p{L})(te sens|te sens-tu|sens-tu)( un peu| plus)? (différente?|seule?|heureuse|heureux|fière?|stressée?)(?!\p{L})/iu,
+      /(?<!\p{L})(es-tu|étais-tu) (devenue?|née?|allée?|seule?|prête?|sûre?|heureuse|heureux|fière?|contente?)(?!\p{L})/iu,
+      /(?<!\p{L})(toi-même )?seule?(?!\p{L})(?! personne)/iu,
     ];
     for (const [label, text] of frenchStrings) {
       for (const re of GENDERED) expect(text, `${label}: ${re}`).not.toMatch(re);

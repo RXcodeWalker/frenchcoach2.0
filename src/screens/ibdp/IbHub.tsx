@@ -11,6 +11,7 @@ import { PageShell } from '../../components/layout/PageShell';
 import { TopContextBar } from '../../components/TopContextBar';
 import { enter } from '../../components/motion/variants';
 import { useApp } from '../../context/AppContext';
+import { ASSESSMENT } from '../../domain/ibdp';
 import { IbdpProgrammePicker } from '../../features/ibdp/IbdpProgrammePicker';
 import { NotCoveredNotice } from '../../features/ibdp/NotCoveredNotice';
 import { formatSession, ibdpReadiness, isSessionPast, levelLabel } from '../../features/ibdp/profile';
@@ -76,6 +77,10 @@ export function IbHub() {
                 <p className="mt-1 text-body-s text-ink-muted">{profile?.level === 'HL'
                   ? 'The whole oral with an AI examiner: 20 minutes of preparation on an extract from one of your two literary works (you paste the extracts; they stay on this device), your presentation, a follow-up discussion and a general discussion. Feedback describes how your French matched the IB descriptors; it is practice, not a mark.'
                   : 'The whole oral with an AI examiner: 15 minutes of preparation on a photo, your presentation, a follow-up discussion and a general discussion. Feedback describes how your French matched the IB descriptors; it is practice, not a mark.'}</p>
+              </Link>
+              <Link to="/ib/writing" data-testid="ib-writing-card" className="mb-3 block rounded-card border border-hairline-strong p-4 transition-colors duration-state ease-smooth hover:bg-track">
+                <p className="text-title text-ink">Paper 1 writing studio</p>
+                <p className="mt-1 text-body-s text-ink-muted">Choose one of three writing tasks and a text type, write against the {ASSESSMENT[profile?.level === 'HL' ? 'HL' : 'SL'].paper1.durationMinutes}-minute countdown, then see how your text fits the task and which IB descriptors it matched. It is practice, not a mark.</p>
               </Link>
               <Link to="/ib/part3" data-testid="ib-part3-card" className="block rounded-card border border-hairline-strong p-4 transition-colors duration-state ease-smooth hover:bg-track">
                 <p className="text-title text-ink">Oral Part 3 — general discussion</p>

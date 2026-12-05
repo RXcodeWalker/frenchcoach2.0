@@ -27,6 +27,8 @@ export const STORAGE_KEYS = {
   ibdpProfile:    'frenchCoach_ibdpProfile',
   // HL oral extracts the learner pasted. Account-scoped, local only, never synced.
   ibdpExtracts:   'frenchCoach_ibdpExtracts',
+  // The Paper 1 writing studio's one draft (task, text type, text, time spent). Account-scoped, local only, never synced.
+  ibdpPaper1Draft: 'frenchCoach_ibdpPaper1Draft',
   darkMode:       'frenchCoach_darkMode',
   // Sound effects on/off (Profile → Sound effects). A device preference like darkMode: raw 'true'/'false', default on.
   soundEnabled:   'frenchCoach_soundEnabled',

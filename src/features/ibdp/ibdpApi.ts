@@ -98,6 +98,58 @@ export interface OralFeedbackResponse {
   model_used: string;
 }
 
+// ── Paper 1 writing studio (`backend/routers/ibdp_writing.py`) ─────────────────────────────────
+
+/** The task the learner answered and the text type they chose (`WritingTask`: prompt ≤900, text_type_name ≤60). */
+export interface Paper1TaskBody { id: string; theme_id: ThemeId; prompt: string; text_type_id: string; text_type_name: string }
+
+export interface Paper1FeedbackRequest {
+  request_id: string;
+  level: Level;
+  edition: 'LB2020';
+  task: Paper1TaskBody;
+  /** At most 6,000 characters. */
+  response: string;
+  elapsed_sec: number;
+}
+
+export type Paper1Aspect = 'context' | 'purpose' | 'audience' | 'text_type';
+export type Paper1Verdict = 'met' | 'partly' | 'missed' | 'unclear';
+export interface Paper1TaskFitItem { verdict: Paper1Verdict; quote: string | null; why: string }
+
+export interface Paper1CriterionFeedback {
+  criterion: 'A' | 'B' | 'C';
+  status: 'banded' | 'insufficient_evidence';
+  /** Opaque key into the sourced descriptors (`bandByKey`); null when `insufficient_evidence`. */
+  band_key: string | null;
+  evidence: OralEvidence[];
+  next_step: string;
+}
+
+export interface Paper1Measures {
+  words: number;
+  range: { min: number; max: number };
+  inside_range: boolean;
+  paragraphs: number;
+  [more: string]: unknown;
+}
+
+export interface Paper1FeedbackResponse {
+  edition: string;
+  scope_note: string;
+  measures: Paper1Measures;
+  task_fit: Record<Paper1Aspect, Paper1TaskFitItem>;
+  /** True when context, purpose or audience was missed: the UI quotes the guide's p.35 note above the criteria. */
+  context_note: boolean;
+  criteria: Paper1CriterionFeedback[];
+  coaching: string;
+  /** Always null today (ADR 0020 gate). The screen ignores it. */
+  marks: unknown;
+  guardrails_applied?: unknown[];
+  /** `none` when the response was not judged (too short, not French): no call, no charge. */
+  model_used: string;
+}
+
 export type IbdpApiErrorKind = 'sign_in' | 'guest_limit' | 'consent' | 'daily_limit' | 'rate_limited' | 'not_covered' | 'unavailable';
 
 const GUEST_MESSAGE = 'You have used today’s free guest practice. Sign in to keep going.';
@@ -164,6 +216,11 @@ export function ibdpOralTurn(req: OralTurnRequest): Promise<OralTurnResponse> {
 /** The end-of-oral feedback: the backend runs one or two judge calls under one grant, so it is slower than a turn. */
 export function ibdpOralFeedback(req: OralFeedbackRequest): Promise<OralFeedbackResponse> {
   return call<OralFeedbackResponse>('/api/ibdp/oral/feedback', req, 60_000);
+}
+
+/** The Paper 1 feedback: the backend runs two judge calls under one grant, so it is slower than a turn. */
+export function ibdpPaper1Feedback(req: Paper1FeedbackRequest): Promise<Paper1FeedbackResponse> {
+  return call<Paper1FeedbackResponse>('/api/ibdp/writing/feedback', req, 60_000);
 }
 
 /** Whisper's reading of one candidate turn; failures are mapped like the other two calls. */
