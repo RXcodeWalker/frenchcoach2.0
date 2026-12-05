@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { MarketingLink } from './MarketingLink';
 
 interface BaseProps {
   children: ReactNode;
@@ -28,9 +29,9 @@ export function CtaButton(props: Props) {
 
   if ('href' in props && props.href) {
     return (
-      <a href={props.href} onClick={props.onClick} className={`inline-flex items-center justify-center ${className}`}>
+      <MarketingLink href={props.href} onClick={props.onClick} className={`inline-flex items-center justify-center ${className}`}>
         {props.children}
-      </a>
+      </MarketingLink>
     );
   }
 

@@ -65,6 +65,7 @@ import {
   MonthlyCheckScreen,
   ExamMode,
   Explore,
+  Resources,
   Progress,
   Profile,
   Shop,
@@ -112,6 +113,7 @@ import {
   ExamReportPreview,
   LiveExaminerLab,
   NotFound,
+  Landing,
   IgcseFrenchSpeaking,
   FrenchRoleplayPractice,
   TopicsHub,
@@ -121,6 +123,14 @@ import {
   Story,
   MarkingGuide,
   CommonMistakes,
+  AnswerUpgrades,
+  ExaminerSurvival,
+  CheatSheet,
+  WritingCrossover,
+  SentenceFrames,
+  SpeakingTraps,
+  RevisionPlan,
+  ParentsTeachers,
   GrammarHub,
   GrammarPointRoute,
   WordsHub,
@@ -148,6 +158,16 @@ import {
   FrancophoneRoute,
   AbbreviationsHub,
   AbbreviationsRoute,
+  FalseFriendsHub,
+  FalseFriendRoute,
+  PrepositionsHub,
+  PrepositionRoute,
+  ConnectorsHub,
+  ConnectorRoute,
+  MindMapsHub,
+  MindMapRoute,
+  SpellingHub,
+  SpellingRoute,
   PrivacyPolicy,
   TermsOfService,
   AdminLayout,
@@ -390,6 +410,7 @@ function AppShell() {
             </ComingSoonGate>
           } />
           <Route path="/explore" element={<Explore />} />
+          <Route path="/resources" element={<Resources />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/premium" element={
@@ -578,9 +599,9 @@ function AppShell() {
         <Route path="/onboarding/ready" element={<OnboardingReady />} />
         <Route path="/onboarding/placement" element={<OnboardingPlacement />} />
 
-        {/* Marketing pages, reachable for signed-in/guest users via footer
-            links on the other marketing pages. Each renders its own
-            MarketingLayout — no MainLayout/AppProvider chrome needed. */}
+        {/* Marketing pages, reachable for signed-in/guest users via /resources,
+            /welcome, or footer links. Each renders its own MarketingLayout. */}
+        <Route path="/welcome" element={<Landing preview />} />
         <Route path="/igcse-french-speaking" element={<IgcseFrenchSpeaking />} />
         <Route path="/french-roleplay-practice" element={<FrenchRoleplayPractice />} />
         <Route path="/igcse-french-speaking/topics" element={<TopicsHub />} />
@@ -591,6 +612,14 @@ function AppShell() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
         <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+        <Route path="/igcse-french-speaking/answer-upgrades" element={<AnswerUpgrades />} />
+        <Route path="/igcse-french-speaking/examiner-survival" element={<ExaminerSurvival />} />
+        <Route path="/igcse-french-speaking/cheat-sheet" element={<CheatSheet />} />
+        <Route path="/igcse-french-speaking/writing-crossover" element={<WritingCrossover />} />
+        <Route path="/igcse-french-speaking/sentence-frames" element={<SentenceFrames />} />
+        <Route path="/igcse-french-speaking/speaking-traps" element={<SpeakingTraps />} />
+        <Route path="/igcse-french-speaking/revision-plan" element={<RevisionPlan />} />
+        <Route path="/igcse-french-speaking/for-parents-and-teachers" element={<ParentsTeachers />} />
         <Route path="/grammar" element={<GrammarHub />} />
         <Route path="/grammar/:point" element={<GrammarPointRoute />} />
         <Route path="/words" element={<WordsHub />} />
@@ -618,6 +647,16 @@ function AppShell() {
         <Route path="/francophone/:region" element={<FrancophoneRoute />} />
         <Route path="/abbreviations" element={<AbbreviationsHub />} />
         <Route path="/abbreviations/:term" element={<AbbreviationsRoute />} />
+        <Route path="/false-friends" element={<FalseFriendsHub />} />
+        <Route path="/false-friends/:pair" element={<FalseFriendRoute />} />
+        <Route path="/prepositions" element={<PrepositionsHub />} />
+        <Route path="/prepositions/:pattern" element={<PrepositionRoute />} />
+        <Route path="/connectors" element={<ConnectorsHub />} />
+        <Route path="/connectors/:category" element={<ConnectorRoute />} />
+        <Route path="/mind-maps" element={<MindMapsHub />} />
+        <Route path="/mind-maps/:topic" element={<MindMapRoute />} />
+        <Route path="/spelling" element={<SpellingHub />} />
+        <Route path="/spelling/:rule" element={<SpellingRoute />} />
         <Route path="/terms" element={<TermsOfService />} />
         {/* The weekly email's unsubscribe link; also in PublicRoutes (a parent is never signed in). */}
         <Route path="/unsubscribe" element={<Unsubscribe />} />

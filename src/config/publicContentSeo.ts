@@ -2,13 +2,32 @@ import { PAGE_SEO, type PageSeo } from './seo';
 import { getReferenceSeo } from '../data/seo/referencePaths';
 import { TOPIC_PAGES } from '../data/seo/topics';
 import { ROLE_PLAY_EXAMPLES } from '../data/seo/rolePlays';
-import { MARKING_SEO, MISTAKES_SEO } from './publicGuideSeo';
 import {
+  ANSWER_UPGRADES_SEO,
+  CHEAT_SHEET_SEO,
+  EXAMINER_SURVIVAL_SEO,
+  MARKING_SEO,
+  MISTAKES_SEO,
+  PARENTS_TEACHERS_SEO,
+  REVISION_PLAN_SEO,
+  SENTENCE_FRAMES_SEO,
+  SPEAKING_TRAPS_SEO,
+  WRITING_CROSSOVER_SEO,
+} from './publicGuideSeo';
+import {
+  ANSWER_UPGRADES_PATH,
+  CHEAT_SHEET_PATH,
+  EXAMINER_SURVIVAL_PATH,
   IGCSE_PATH,
   MARKING_PATH,
   MISTAKES_PATH,
+  PARENTS_TEACHERS_PATH,
+  REVISION_PLAN_PATH,
   ROLEPLAY_HUB_PATH,
+  SENTENCE_FRAMES_PATH,
+  SPEAKING_TRAPS_PATH,
   TOPICS_HUB_PATH,
+  WRITING_CROSSOVER_PATH,
   rolePlayPath,
   topicPath,
 } from '../data/seo/paths';
@@ -110,6 +129,14 @@ function publicContentSeo(): Map<string, PageSeo> {
   cache.set(ROLEPLAY_HUB_PATH, ROLEPLAY_HUB_SEO);
   cache.set(MARKING_PATH, MARKING_SEO);
   cache.set(MISTAKES_PATH, MISTAKES_SEO);
+  cache.set(ANSWER_UPGRADES_PATH, ANSWER_UPGRADES_SEO);
+  cache.set(EXAMINER_SURVIVAL_PATH, EXAMINER_SURVIVAL_SEO);
+  cache.set(CHEAT_SHEET_PATH, CHEAT_SHEET_SEO);
+  cache.set(WRITING_CROSSOVER_PATH, WRITING_CROSSOVER_SEO);
+  cache.set(SENTENCE_FRAMES_PATH, SENTENCE_FRAMES_SEO);
+  cache.set(SPEAKING_TRAPS_PATH, SPEAKING_TRAPS_SEO);
+  cache.set(REVISION_PLAN_PATH, REVISION_PLAN_SEO);
+  cache.set(PARENTS_TEACHERS_PATH, PARENTS_TEACHERS_SEO);
   for (const t of TOPIC_PAGES) cache.set(topicPath(t.slug), buildTopicSeo(t));
   for (const r of ROLE_PLAY_EXAMPLES) cache.set(rolePlayPath(r.slug), buildRolePlaySeo(r));
   return cache;

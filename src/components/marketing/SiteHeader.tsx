@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowLeft, Menu, X } from 'lucide-react';
 import { startPractisingFree, trackSignInLink } from './startPractisingFree';
 import { SITE_NAV, isSectionItem, navHref } from './siteNav';
+import { useSignedInApp } from './useSignedInApp';
+import { MarketingLink } from './MarketingLink';
 
 interface BreadcrumbItem {
   label: string;
@@ -63,11 +65,13 @@ function useActiveSection(ids: string[]): string | null {
 export function SiteHeader({ onLanding = false, currentPath, breadcrumb }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const { isSignedInApp } = useSignedInApp();
   // Scroll-spy only has sections to watch on the landing page.
   const active = useActiveSection(onLanding ? SECTION_IDS : []);
 
+  const landingRoot = isSignedInApp ? '/welcome' : '/';
   const navItems = SITE_NAV.map((item) => {
-    const href = navHref(item, onLanding);
+    const href = navHref(item, onLanding, landingRoot);
     let current: 'true' | 'page' | undefined;
     if (isSectionItem(item)) {
       if (onLanding && active === item.section) current = 'true';
@@ -99,37 +103,57 @@ export function SiteHeader({ onLanding = false, currentPath, breadcrumb }: Props
   return (
     <header className="mk-header sticky top-0 z-50 border-b mk-hairline">
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
-        <a href="/" className="mk-focus flex items-center gap-2 shrink-0 rounded-md min-h-[44px]" aria-label="French Coach home">
+        <MarketingLink href="/" className="mk-focus flex items-center gap-2 shrink-0 rounded-md min-h-[44px]" aria-label="French Coach home">
           <span aria-hidden="true" className="mk-logo-mark">F</span>
           <span className="font-display text-[17px] leading-none">French Coach</span>
-        </a>
+        </MarketingLink>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           {navItems.map((item) => (
-            <a
+            <MarketingLink
               key={item.href}
               href={item.href}
               aria-current={item.current}
               className="mk-navlink mk-focus text-[13px] font-medium px-3 py-2 rounded-full"
             >
               {item.label}
-            </a>
+            </MarketingLink>
           ))}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <a href="/login" onClick={() => trackSignInLink('header_sign_in')} className="mk-navlink mk-focus text-[13px] font-semibold px-2 sm:px-3 min-h-[44px] inline-flex items-center rounded-full">
-            Sign in
-          </a>
-          <button
-            type="button"
-            onClick={() => startPractisingFree('header_start')}
-            className="mk-cta mk-focus px-3.5 sm:px-4 min-h-[44px] rounded-full text-[13px] font-semibold whitespace-nowrap"
-          >
-            {/* Shorter on phones so logo, Sign in, CTA and menu fit in 343px. */}
-            <span className="sm:hidden">Start free</span>
-            <span className="hidden sm:inline">Get started</span>
-          </button>
+          {isSignedInApp ? (
+            <>
+              <MarketingLink
+                href="/resources"
+                className="mk-navlink mk-focus text-[13px] font-semibold px-2 sm:px-3 min-h-[44px] inline-flex items-center rounded-full"
+              >
+                Resources
+              </MarketingLink>
+              <MarketingLink
+                href="/"
+                className="mk-cta mk-focus px-3.5 sm:px-4 min-h-[44px] rounded-full text-[13px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5"
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>App Home</span>
+              </MarketingLink>
+            </>
+          ) : (
+            <>
+              <a href="/login" onClick={() => trackSignInLink('header_sign_in')} className="mk-navlink mk-focus text-[13px] font-semibold px-2 sm:px-3 min-h-[44px] inline-flex items-center rounded-full">
+                Sign in
+              </a>
+              <button
+                type="button"
+                onClick={() => startPractisingFree('header_start')}
+                className="mk-cta mk-focus px-3.5 sm:px-4 min-h-[44px] rounded-full text-[13px] font-semibold whitespace-nowrap"
+              >
+                {/* Shorter on phones so logo, Sign in, CTA and menu fit in 343px. */}
+                <span className="sm:hidden">Start free</span>
+                <span className="hidden sm:inline">Get started</span>
+              </button>
+            </>
+          )}
           <button
             ref={menuButtonRef}
             type="button"
@@ -147,7 +171,7 @@ export function SiteHeader({ onLanding = false, currentPath, breadcrumb }: Props
       <div id="mk-mobile-menu" hidden={!menuOpen} className="md:hidden border-t mk-hairline">
         <nav aria-label="Menu" className="max-w-6xl mx-auto px-4 py-3 flex flex-col">
           {navItems.map((item) => (
-            <a
+            <MarketingLink
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
@@ -155,8 +179,26 @@ export function SiteHeader({ onLanding = false, currentPath, breadcrumb }: Props
               className="mk-navlink mk-focus text-base font-medium px-3 min-h-[48px] flex items-center rounded-xl"
             >
               {item.label}
-            </a>
+            </MarketingLink>
           ))}
+          {isSignedInApp && (
+            <>
+              <MarketingLink
+                href="/resources"
+                onClick={() => setMenuOpen(false)}
+                className="mk-navlink mk-focus text-base font-semibold px-3 min-h-[48px] flex items-center rounded-xl border-t mk-hairline mt-1 pt-1"
+              >
+                All resources &amp; guides
+              </MarketingLink>
+              <MarketingLink
+                href="/"
+                onClick={() => setMenuOpen(false)}
+                className="mk-navlink mk-focus text-base font-semibold px-3 min-h-[48px] flex items-center rounded-xl"
+              >
+                Back to App Home
+              </MarketingLink>
+            </>
+          )}
         </nav>
       </div>
 
@@ -171,9 +213,9 @@ export function SiteHeader({ onLanding = false, currentPath, breadcrumb }: Props
               <li key={i} className="flex items-center gap-1.5">
                 {i > 0 && <span aria-hidden="true">/</span>}
                 {item.href ? (
-                  <a href={item.href} className="mk-link">
-                    {item.label}
-                  </a>
+                  <MarketingLink href={i === 0 && isSignedInApp && item.href === '/' ? '/resources' : item.href} className="mk-link">
+                    {i === 0 && isSignedInApp && item.href === '/' ? 'Resources' : item.label}
+                  </MarketingLink>
                 ) : (
                   <span style={{ color: 'var(--mk-ink-muted)' }}>{item.label}</span>
                 )}

@@ -44,6 +44,8 @@ export const FEATURES: FeatureCard[] = [
   { id: 'grammar_repair', title: 'Grammar Repair', description: 'Fix errors in your writing instantly', icon: '🔧', category: 'Words & Grammar', color: '#7C3AED', locked: true },
   { id: 'fluency_trainer', title: 'Fluency Trainer', description: 'Your speed and pauses, plus the 60-45-30 s drill', icon: '⏱', category: 'Insights & Plan', color: '#10B981', locked: false, screen: 'fluency', badge: 'New' },
   { id: 'my_plan', title: 'My Plan', description: 'Your path to the exam: today, this week and every stage after', icon: '🗺', category: 'Insights & Plan', color: '#7C3AED', locked: false, screen: 'plan', badge: 'New' },
+  // no `needsConnection`: every guide and reference hub is bundled in the app
+  { id: 'resources', title: 'Guides & Reference Library', description: 'Exam guides, model answers, grammar, vocab, and tools', icon: '📚', category: 'Insights & Plan', color: '#7C3AED', locked: false, screen: 'resources' },
   { id: 'challenges', title: 'Challenges', description: 'Weekly competitive events', icon: '⚔', category: 'Compete & Rewards', color: '#EF4444', locked: true, screen: 'challenges' },
   { id: 'daily_challenge', title: 'Daily Challenge', description: 'Same 8 sentences for everyone, once a day', icon: '📅', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'daily-challenge', needsConnection: true, badge: 'New' },
   { id: 'league', title: 'Leagues', description: 'Climb from Bronze to Diamond each week', icon: '🛡', category: 'Compete & Rewards', color: '#F59E0B', locked: false, screen: 'league', needsConnection: true, badge: 'New' },

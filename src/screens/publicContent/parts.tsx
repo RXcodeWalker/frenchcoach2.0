@@ -1,6 +1,7 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 import { CtaButton } from '../../components/marketing/CtaButton';
 import { startPractisingFree } from '../../components/marketing/startPractisingFree';
+import { useSignedInApp } from '../../components/marketing/useSignedInApp';
 import type { LandingCta } from '../../services/telemetry/telemetryService';
 import { MUTED } from './styles';
 
@@ -38,6 +39,7 @@ export function PracticePanel({
   /** Where the guest lands (an internal path); defaults to Home. */
   to?: string;
 }) {
+  const { isSignedInApp } = useSignedInApp();
   return (
     <section
       className="rounded-2xl border p-7 flex flex-wrap items-center gap-6"
@@ -49,7 +51,11 @@ export function PracticePanel({
           {body}
         </p>
       </div>
-      <CtaButton onClick={() => startPractisingFree(cta, to)}>{button}</CtaButton>
+      {isSignedInApp ? (
+        <CtaButton href={to ?? '/learn'}>{button}</CtaButton>
+      ) : (
+        <CtaButton onClick={() => startPractisingFree(cta, to)}>{button}</CtaButton>
+      )}
     </section>
   );
 }

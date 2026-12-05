@@ -21,7 +21,7 @@ const storageRemoveMock = vi.fn();
 const scopeMock = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock('../../persistence/storage', () => ({
   getStorageScope: () => scopeMock.value,
-  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', takeTimeline: 'frenchCoach_takeTimeline', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior', examProgramme: 'frenchCoach_examProgramme', ibdpProfile: 'frenchCoach_ibdpProfile', ibdpExtracts: 'frenchCoach_ibdpExtracts', ibdpPaper1Draft: 'frenchCoach_ibdpPaper1Draft' },
+  STORAGE_KEYS: { notebook: 'frenchCoach_notebook', pronunciationLab: 'frenchCoach_pronunciationLab', takeTimeline: 'frenchCoach_takeTimeline', speakingLog: 'frenchCoach_speakingLog', learnerTrack: 'frenchCoach_learnerTrack', junior: 'frenchCoach_junior', examProgramme: 'frenchCoach_examProgramme', ibdpProfile: 'frenchCoach_ibdpProfile', ibdpExtracts: 'frenchCoach_ibdpExtracts', ibdpPaper1Draft: 'frenchCoach_ibdpPaper1Draft', recentResources: 'frenchCoach_recentResources' },
   storageRemove: (...args: unknown[]) => storageRemoveMock(...args),
 }));
 

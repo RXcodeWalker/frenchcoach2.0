@@ -35,6 +35,7 @@ import { buildWeekPlan } from '../services/coach/weekPlan';
 import { resolveFeatureStatus } from '../config/featureFlags';
 import { HomeworkCard } from '../features/homework/HomeworkCard';
 import { RecentActivity } from './home/RecentActivity';
+import { HomeResourcesCard } from './home/HomeResourcesCard';
 
 /** A coach move counts as shown once it has stayed on Home this long (not a flash before the allowance arrives). */
 const MOVE_SEEN_AFTER_MS = 1500;
@@ -336,6 +337,8 @@ export function Home() {
             <RecentActivity sessions={state.recentSessions} compact />
           </>
         )}
+
+        <HomeResourcesCard onOpenPath={navigate} compact={!desktop} />
       </PageShell>
     </div>
   );

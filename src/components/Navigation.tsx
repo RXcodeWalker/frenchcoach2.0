@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { Screen } from '../types';
-import { BarChart3, BookMarked, BookOpen, Compass, GraduationCap, Home, Keyboard, MessageSquare, Sprout, User } from 'lucide-react';
+import { BarChart3, BookMarked, BookOpen, Compass, GraduationCap, Home, Keyboard, Library, MessageSquare, Sprout, User } from 'lucide-react';
 import { requestShortcutHelp } from '../lib/keyboardShortcuts';
 import { useShellChrome } from './layout/shellChrome';
 import { useAuth } from '../context/AuthContext';
@@ -99,11 +99,23 @@ export function SideRail({ keyHint = true }: { /** Show the `?` key in the keybo
         </div>
         <button
           type="button"
+          onClick={() => navigate('/resources')}
+          aria-label="Guides & Reference Library"
+          title="Guides & Reference Library (g then r)"
+          data-testid="rail-resources"
+          className={`mt-auto flex h-10 w-10 items-center justify-center rounded-control transition-colors duration-state ease-smooth ${
+            location.pathname === '/resources' ? 'bg-action-soft text-action-text' : 'text-ink-subtle hover:text-ink-muted'
+          }`}
+        >
+          <Library size={20} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
           onClick={() => setFeedbackOpen(true)}
           aria-label="Send feedback"
           title="Send feedback"
           data-testid="rail-send-feedback"
-          className="mt-auto flex h-10 w-10 items-center justify-center rounded-control text-ink-subtle transition-colors duration-state ease-smooth hover:text-ink-muted"
+          className="-mt-4 flex h-10 w-10 items-center justify-center rounded-control text-ink-subtle transition-colors duration-state ease-smooth hover:text-ink-muted"
         >
           <MessageSquare size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>

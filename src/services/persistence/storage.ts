@@ -174,6 +174,8 @@ export const STORAGE_KEYS = {
   learnerModel:                  'frenchCoach_learnerModel',
   // This browser's id for its own learner-model bucket (device-scoped, never synced on its own).
   learnerModelDevice:            'frenchCoach_learnerModelDevice',
+  // ── In-app Resources & Library: last opened guides/reference pages (account-scoped, local only) ──
+  recentResources:               'frenchCoach_recentResources',
 } as const;
 
 export type StorageKey = typeof STORAGE_KEYS[keyof typeof STORAGE_KEYS];

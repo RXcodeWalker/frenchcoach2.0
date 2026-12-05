@@ -8,10 +8,21 @@ import { Founder } from './landing/Founder';
 import { Faq } from './landing/Faq';
 import { FinalCta } from './landing/FinalCta';
 
-export function Landing() {
+const WELCOME_PREVIEW_SEO = {
+  title: 'French Coach — Overview & Study Guides',
+  description: 'How French Coach works, Paper 3 exam structure, sample report, FAQ, and study guides.',
+  canonicalPath: '/welcome',
+  robots: 'noindex, nofollow' as const,
+};
+
+export function Landing({ preview = false }: { preview?: boolean }) {
   useScrollToHash();
   return (
-    <MarketingLayout route="/" landing>
+    <MarketingLayout
+      route={preview ? '/welcome' : '/'}
+      landing
+      seo={preview ? WELCOME_PREVIEW_SEO : undefined}
+    >
       <Hero />
       <HowItWorks />
       <Benefits />

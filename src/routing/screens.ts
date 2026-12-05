@@ -34,6 +34,7 @@ export const RolePlayDrill = lazyScreen(() => import('../screens/rolePlayDrill/R
 export const ExamGuide = lazyScreen(() => import('../screens/examGuide/ExamGuide'), 'ExamGuide');
 export const ExamHub = lazyScreen(() => import('../screens/examHub/ExamHub'), 'ExamHub');
 export const Explore = lazyScreen(() => import('../screens/Explore'), 'Explore');
+export const Resources = lazyScreen(() => import('../screens/Resources'), 'Resources');
 export const Progress = lazyScreen(() => import('../screens/Progress'), 'Progress');
 export const Profile = lazyScreen(() => import('../screens/Profile'), 'Profile');
 export const Shop = lazyScreen(() => import('../screens/Shop'), 'Shop');
@@ -133,6 +134,14 @@ export const TopicsHub = lazyScreen(() => import('../screens/publicContent/Topic
 export const RolePlayHub = lazyScreen(() => import('../screens/publicContent/RolePlayHub'), 'RolePlayHub');
 export const MarkingGuide = lazyScreen(() => import('../screens/publicContent/MarkingGuide'), 'MarkingGuide');
 export const CommonMistakes = lazyScreen(() => import('../screens/publicContent/CommonMistakes'), 'CommonMistakes');
+export const AnswerUpgrades = lazyScreen(() => import('../screens/publicContent/AnswerUpgrades'), 'AnswerUpgrades');
+export const ExaminerSurvival = lazyScreen(() => import('../screens/publicContent/ExaminerSurvival'), 'ExaminerSurvival');
+export const CheatSheet = lazyScreen(() => import('../screens/publicContent/CheatSheet'), 'CheatSheet');
+export const WritingCrossover = lazyScreen(() => import('../screens/publicContent/WritingCrossover'), 'WritingCrossover');
+export const SentenceFrames = lazyScreen(() => import('../screens/publicContent/SentenceFrames'), 'SentenceFrames');
+export const SpeakingTraps = lazyScreen(() => import('../screens/publicContent/SpeakingTraps'), 'SpeakingTraps');
+export const RevisionPlan = lazyScreen(() => import('../screens/publicContent/RevisionPlan'), 'RevisionPlan');
+export const ParentsTeachers = lazyScreen(() => import('../screens/publicContent/ParentsTeachers'), 'ParentsTeachers');
 export const TopicRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'TopicRoute');
 export const RolePlayRoute = lazyScreen(() => import('../screens/publicContent/routes'), 'RolePlayRoute');
 export const PrivacyPolicy = lazyScreen(() => import('../screens/PrivacyPolicy'), 'PrivacyPolicy');
@@ -166,6 +175,16 @@ export const FrancophoneHub = lazyScreen(() => import('../screens/reference/fran
 export const FrancophoneRoute = lazyScreen(() => import('../screens/reference/francophone'), 'LeafRouteScreen');
 export const AbbreviationsHub = lazyScreen(() => import('../screens/reference/abbreviations'), 'HubScreen');
 export const AbbreviationsRoute = lazyScreen(() => import('../screens/reference/abbreviations'), 'LeafRouteScreen');
+export const FalseFriendsHub = lazyScreen(() => import('../screens/reference/falseFriends'), 'HubScreen');
+export const FalseFriendRoute = lazyScreen(() => import('../screens/reference/falseFriends'), 'LeafRouteScreen');
+export const PrepositionsHub = lazyScreen(() => import('../screens/reference/prepositions'), 'HubScreen');
+export const PrepositionRoute = lazyScreen(() => import('../screens/reference/prepositions'), 'LeafRouteScreen');
+export const ConnectorsHub = lazyScreen(() => import('../screens/reference/connectors'), 'HubScreen');
+export const ConnectorRoute = lazyScreen(() => import('../screens/reference/connectors'), 'LeafRouteScreen');
+export const MindMapsHub = lazyScreen(() => import('../screens/reference/mindMaps'), 'HubScreen');
+export const MindMapRoute = lazyScreen(() => import('../screens/reference/mindMaps'), 'LeafRouteScreen');
+export const SpellingHub = lazyScreen(() => import('../screens/reference/spelling'), 'HubScreen');
+export const SpellingRoute = lazyScreen(() => import('../screens/reference/spelling'), 'LeafRouteScreen');
 
 type AnyScreen = Pick<LazyScreen<never>, 'preload'>;
 
@@ -194,6 +213,8 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/exam/guide', [ExamGuide]],
   ['/exam/hub', [ExamHub]],
   ['/explore', [Explore]],
+  ['/resources', [Resources]],
+  ['/welcome', [Landing]],
   ['/progress', [Progress]],
   ['/profile', [Profile]],
   ['/shop', [Shop]],
@@ -240,6 +261,14 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/igcse-french-speaking/role-play/:slug', [RolePlayRoute]],
   ['/igcse-french-speaking/marking', [MarkingGuide]],
   ['/igcse-french-speaking/common-mistakes', [CommonMistakes]],
+  ['/igcse-french-speaking/answer-upgrades', [AnswerUpgrades]],
+  ['/igcse-french-speaking/examiner-survival', [ExaminerSurvival]],
+  ['/igcse-french-speaking/cheat-sheet', [CheatSheet]],
+  ['/igcse-french-speaking/writing-crossover', [WritingCrossover]],
+  ['/igcse-french-speaking/sentence-frames', [SentenceFrames]],
+  ['/igcse-french-speaking/speaking-traps', [SpeakingTraps]],
+  ['/igcse-french-speaking/revision-plan', [RevisionPlan]],
+  ['/igcse-french-speaking/for-parents-and-teachers', [ParentsTeachers]],
   ['/grammar', [GrammarHub]],
   ['/grammar/:point', [GrammarPointRoute]],
   ['/words', [WordsHub]],
@@ -267,6 +296,16 @@ export const SCREEN_PATHS: ReadonlyArray<readonly [string, readonly AnyScreen[]]
   ['/francophone/:region', [FrancophoneRoute]],
   ['/abbreviations', [AbbreviationsHub]],
   ['/abbreviations/:term', [AbbreviationsRoute]],
+  ['/false-friends', [FalseFriendsHub]],
+  ['/false-friends/:pair', [FalseFriendRoute]],
+  ['/prepositions', [PrepositionsHub]],
+  ['/prepositions/:pattern', [PrepositionRoute]],
+  ['/connectors', [ConnectorsHub]],
+  ['/connectors/:category', [ConnectorRoute]],
+  ['/mind-maps', [MindMapsHub]],
+  ['/mind-maps/:topic', [MindMapRoute]],
+  ['/spelling', [SpellingHub]],
+  ['/spelling/:rule', [SpellingRoute]],
   ['/story', [Story]],
   ['/privacy', [PrivacyPolicy]],
   ['/terms', [TermsOfService]],

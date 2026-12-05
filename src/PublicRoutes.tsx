@@ -10,6 +10,14 @@ import {
   RolePlayRoute,
   MarkingGuide,
   CommonMistakes,
+  AnswerUpgrades,
+  ExaminerSurvival,
+  CheatSheet,
+  WritingCrossover,
+  SentenceFrames,
+  SpeakingTraps,
+  RevisionPlan,
+  ParentsTeachers,
   GrammarHub,
   GrammarPointRoute,
   WordsHub,
@@ -37,6 +45,16 @@ import {
   FrancophoneRoute,
   AbbreviationsHub,
   AbbreviationsRoute,
+  FalseFriendsHub,
+  FalseFriendRoute,
+  PrepositionsHub,
+  PrepositionRoute,
+  ConnectorsHub,
+  ConnectorRoute,
+  MindMapsHub,
+  MindMapRoute,
+  SpellingHub,
+  SpellingRoute,
   Story,
   PrivacyPolicy,
   TermsOfService,
@@ -67,6 +85,14 @@ export function PublicRoutes() {
       <Route path="/igcse-french-speaking/role-play/:slug" element={<RolePlayRoute />} />
       <Route path="/igcse-french-speaking/marking" element={<MarkingGuide />} />
       <Route path="/igcse-french-speaking/common-mistakes" element={<CommonMistakes />} />
+      <Route path="/igcse-french-speaking/answer-upgrades" element={<AnswerUpgrades />} />
+      <Route path="/igcse-french-speaking/examiner-survival" element={<ExaminerSurvival />} />
+      <Route path="/igcse-french-speaking/cheat-sheet" element={<CheatSheet />} />
+      <Route path="/igcse-french-speaking/writing-crossover" element={<WritingCrossover />} />
+      <Route path="/igcse-french-speaking/sentence-frames" element={<SentenceFrames />} />
+      <Route path="/igcse-french-speaking/speaking-traps" element={<SpeakingTraps />} />
+      <Route path="/igcse-french-speaking/revision-plan" element={<RevisionPlan />} />
+      <Route path="/igcse-french-speaking/for-parents-and-teachers" element={<ParentsTeachers />} />
       <Route path="/grammar" element={<GrammarHub />} />
       <Route path="/grammar/:point" element={<GrammarPointRoute />} />
       <Route path="/words" element={<WordsHub />} />
@@ -94,6 +120,16 @@ export function PublicRoutes() {
       <Route path="/francophone/:region" element={<FrancophoneRoute />} />
       <Route path="/abbreviations" element={<AbbreviationsHub />} />
       <Route path="/abbreviations/:term" element={<AbbreviationsRoute />} />
+      <Route path="/false-friends" element={<FalseFriendsHub />} />
+      <Route path="/false-friends/:pair" element={<FalseFriendRoute />} />
+      <Route path="/prepositions" element={<PrepositionsHub />} />
+      <Route path="/prepositions/:pattern" element={<PrepositionRoute />} />
+      <Route path="/connectors" element={<ConnectorsHub />} />
+      <Route path="/connectors/:category" element={<ConnectorRoute />} />
+      <Route path="/mind-maps" element={<MindMapsHub />} />
+      <Route path="/mind-maps/:topic" element={<MindMapRoute />} />
+      <Route path="/spelling" element={<SpellingHub />} />
+      <Route path="/spelling/:rule" element={<SpellingRoute />} />
       <Route path="/story" element={<Story />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />

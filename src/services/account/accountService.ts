@@ -156,4 +156,5 @@ export async function deleteMyAccount(): Promise<void> {
   storageRemove(STORAGE_KEYS.coachExamLosses);
   // The learner model's local copy (its cloud row, if synced, cascades with the profile).
   storageRemove(STORAGE_KEYS.learnerModel);
+  storageRemove(STORAGE_KEYS.recentResources);
 }
