@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   RECORDED_VOICES,
+  type RecordedVoiceId,
   TTS_BUCKET,
   VOICE_KEY_VERSION,
   normalizeSpokenText,
@@ -54,8 +55,24 @@ describe('voiceObjectPath', () => {
     expect(a).toMatch(/^v2\/henri\/[0-9a-f]{32}\.mp3$/);
   });
 
-  it('records Henri only (owner decision)', () => {
-    expect(RECORDED_VOICES).toEqual({ henri: 'fr-FR-HenriNeural' });
+  it('keeps Henri unchanged and adds the regional voices for IB listening', () => {
+    expect(RECORDED_VOICES.henri).toBe('fr-FR-HenriNeural');
+    expect(RECORDED_VOICES).toEqual({
+      henri: 'fr-FR-HenriNeural',
+      brigitte: 'fr-FR-BrigitteNeural',
+      sylvie: 'fr-CA-SylvieNeural',
+      jean: 'fr-CA-JeanNeural',
+      antoine: 'fr-CA-AntoineNeural',
+      charline: 'fr-BE-CharlineNeural',
+      gerard: 'fr-BE-GerardNeural',
+      ariane: 'fr-CH-ArianeNeural',
+      fabrice: 'fr-CH-FabriceNeural',
+    });
+  });
+
+  it('keys one text differently in every voice', async () => {
+    const paths = await Promise.all(Object.keys(RECORDED_VOICES).map((v) => voiceObjectPath('Bonjour !', v as keyof typeof RECORDED_VOICES)));
+    expect(new Set(paths).size).toBe(paths.length);
   });
 });
 
@@ -79,12 +96,22 @@ describe.skipIf(!existsSync(VECTORS))('voice key parity with the backend', () =>
     const data = JSON.parse(readFileSync(VECTORS, 'utf-8')) as {
       version: string;
       vectors: { text: string; normalized: string; path: string }[];
+      voice_vectors?: { voice: string; text: string; path: string }[];
     };
     expect(data.version).toBe(VOICE_KEY_VERSION);
     expect(data.vectors.length).toBeGreaterThan(5);
     for (const v of data.vectors) {
       expect(normalizeSpokenText(v.text)).toBe(v.normalized);
       expect(await voiceObjectPath(v.text, 'henri')).toBe(v.path);
+    }
+  });
+
+  it('computes a pinned path for every voice, and the backend lists exactly the voices recorded here', async () => {
+    const data = JSON.parse(readFileSync(VECTORS, 'utf-8')) as { voice_vectors?: { voice: string; text: string; path: string }[] };
+    const vectors = data.voice_vectors ?? [];
+    expect(vectors.map((v) => v.voice).sort()).toEqual(Object.keys(RECORDED_VOICES).sort());
+    for (const v of vectors) {
+      expect(await voiceObjectPath(v.text, v.voice as RecordedVoiceId)).toBe(v.path);
     }
   });
 });

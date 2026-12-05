@@ -14,6 +14,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { collectLines } from '../collectLines';
+import { LISTENING_SETS, LISTENING_VOICE_IDS } from '../../../src/data/ibdp/listeningSets';
+import { RECORDED_VOICES } from '../../../src/services/tts/voiceKey';
 import { BUDGET_LIMIT_CHARS } from '../recordVoices';
 import { OFFLINE_FIXTURES } from '../../../src/data/exam/bank/fixtures';
 import { toSessionQuestionSet } from '../../../src/data/exam/bank/adapter';
@@ -346,8 +348,28 @@ describe('recorded-voices catalogue coverage', () => {
   });
 
   it('lists each line once and never an empty one', () => {
-    const keys = CATALOGUE.map((l) => normalizeSpokenText(l.text));
+    const keys = CATALOGUE.map((l) => `${l.voice ?? 'henri'}|${normalizeSpokenText(l.text)}`);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).not.toContain('');
+    expect(CATALOGUE.map((l) => normalizeSpokenText(l.text))).not.toContain('');
+    // Henri's lines stay unique by text alone, as before.
+    const henri = CATALOGUE.filter((l) => !l.voice).map((l) => normalizeSpokenText(l.text));
+    expect(new Set(henri).size).toBe(henri.length);
+  });
+
+  it('every voice the listening sets use is a recorded voice', () => {
+    for (const v of LISTENING_VOICE_IDS) expect(Object.keys(RECORDED_VOICES)).toContain(v);
+  });
+
+  it('catalogues every IB listening line in its speaker voice, tagged only when not Henri', () => {
+    const lines = CATALOGUE.filter((l) => l.source === 'ibdp-listening');
+    expect(lines.length).toBeGreaterThan(0);
+    const known = new Set(Object.keys(RECORDED_VOICES));
+    for (const l of lines) expect(l.voice === undefined || (known.has(l.voice) && l.voice !== 'henri')).toBe(true);
+    // Every speaker's voice in the sets is recorded for each of its lines.
+    for (const set of LISTENING_SETS) for (const t of set.texts) for (const line of t.lines) {
+      const voice = t.speakers.find((s) => s.id === line.speaker)!.voice;
+      const key = normalizeSpokenText(line.text);
+      expect(CATALOGUE.some((c) => normalizeSpokenText(c.text) === key && (c.voice ?? 'henri') === voice)).toBe(true);
+    }
   });
 });

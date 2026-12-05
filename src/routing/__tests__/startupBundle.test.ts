@@ -72,6 +72,7 @@ describe('startup download (code splitting)', () => {
       'node_modules/zod/',
       'src/features/ibdp/extracts',
       'src/features/ibdp/paper1',
+      'src/features/ibdp/paper2',
       'src/data/ibdp/',
     ]);
   });

@@ -5184,3 +5184,31 @@ Gates: backend `pytest tests` 1,658 passed, 1 skipped; `npm run typecheck`, `typ
 `typecheck:scripts` main's 14; `npm run lint` 0 errors; full `npm test` 14,879 passed, 6 failed (the `reference/conjugate`
 failures that also fail on clean `origin/main`). Token worst cases (3.5 chars/token, newlines counted): Paper 1 HL ~7,880,
 HL full oral ~7,940. **Not verified:** no live model call or real-browser run; marking quality unmeasured; marks stay off.
+
+## 2026-12-05 — IB DP French B stage 6: Paper 2 listening practice
+
+Frontend `/ib/listening`: 8 original sets (`src/data/ibdp/listeningSets.ts`, 4 SL + 4 HL, 24 texts, 194 items, 25 marks
+per set, three themes per set, every theme at least twice per level; SL texts 257–308 words, HL 334–367; never adapted
+from an IB paper), voiced by Henri and Brigitte (France) and Azure fr-CA, fr-BE and fr-CH voices — every set has at least
+two non-metropolitan accents (p.32). Exam timing from `ASSESSMENT[level].paper2` (reading time, two plays with a pause,
+section time shown not enforced) or Practice mode; one choice per option box, choose-5 capped. Marked by the deterministic
+`src/features/ibdp/paper2/checker.ts` (no AI call, no quota), one named implementation per `LISTENING_MARKING_RULES` rule:
+key notation, spelling slips by edit distance, phonetic folding, a real-word guard (a learner word that is another word of
+the text is not a slip, except a plural/verb ending of the key word), `reject` phrases, unkeyed negations and numbers,
+length cap, gap-fill endings exact except a left-off accent, written times (10h, 10:00, 30 min), proper nouns never
+fuzzy, mostly-English answers 0. Every key, variant and listed learner answer runs through the real checker in
+`listeningSets.test.ts`; the screen grades by the same path (`session.real.test.ts`). Results: per item ✓/✗, model answer,
+reason, the answer's audio lines (`appLines`) highlighted, "N of 25 on this app's answer key", no grade. Recording:
+`RECORDED_VOICES` gains 8 voices (names checked on Microsoft's language-support page) in both repos with parity
+vectors; a regional voice records only lines tagged with it (catalogue +43.8k → ~873k characters, under the 1M guard;
+nothing recorded yet — needs a "Record voices" run); `/api/native-voice` stays Henri-only. Without a recording the
+device's French voice reads the text with a notice; with no French voice the text is not played, the learner is told,
+and Exam timing holds. Opus review findings fixed: the screen skipped the lexicon guard; the guard refused accent-less
+and inflected forms of the key word; written times refused; « Irlande » accepted for « Islande »; un/une gender slips;
+« sans » read as a negation; 8 answer-key gaps; a false "device voice reads it" notice and a sitting that ran on in
+silence; the ticking clock inside a live region; "Both" vs « les deux ». Gates: backend `pytest tests` 1,660 passed,
+1 skipped; `npm run typecheck`, `typecheck:server` pass; `typecheck:scripts` main's 14; `npm run lint` 0 errors; full
+`npm test` 15,058 passed, 7 failed (the 6 `reference/conjugate` failures and the flaky `GenderDetective` test, which also
+fail on clean `origin/main`). Spot-checked the review's inputs against the real checker. **Known limit:** colloquial
+negation without « ne » before a verb (« elle va plus accueillir… ») is not detected. **Not verified:** no recorded
+regional audio yet, no real-browser run; Paper 2 reading is not built (`paper2-reading-format` unsourced).

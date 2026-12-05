@@ -11,7 +11,7 @@
 import { recordedVoiceUrl, voiceObjectPath, type RecordedVoiceId } from './voiceKey';
 import { attachEngine } from '../audio/playbackControl';
 
-/** The voice every recorded line is played in (Henri only, owner decision 2026-10-24). */
+/** The voice a recorded line is played in unless the caller names another (Henri, the only general voice: owner decision 2026-10-24; IB listening names regional voices). */
 export const DEFAULT_RECORDED_VOICE: RecordedVoiceId = 'henri';
 
 export type RecordedPlayResult = 'played' | 'missing' | 'stopped';

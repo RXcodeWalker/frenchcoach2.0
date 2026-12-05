@@ -38,6 +38,9 @@ describe('IbHub', () => {
     expect(screen.getByTestId('ib-writing-card').getAttribute('href')).toBe('/ib/writing');
     expect(screen.getByTestId('ib-writing-card').textContent).toMatch(/Paper 1 writing studio/);
     expect(screen.getByTestId('ib-writing-card').textContent).toContain('90-minute');
+    expect(screen.getByTestId('ib-listening-card').getAttribute('href')).toBe('/ib/listening');
+    expect(screen.getByTestId('ib-listening-card').textContent).toMatch(/Listening \(Paper 2\)/);
+    expect(screen.getByTestId('ib-listening-card').textContent).not.toMatch(/official/i);
     expect(screen.getByTestId('ib-more-coming').textContent).toBe('More practice modes are coming.');
     expect(screen.queryByTestId('ibdp-not-covered')).toBeNull();
   });

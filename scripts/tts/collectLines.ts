@@ -31,7 +31,8 @@ import { listScenarios } from '../../src/data/scenarios/registry';
 import { BENCHMARK_SENTENCES } from '../../src/domain/pronunciation/lab/benchmark';
 import { splitSentences } from '../../src/domain/pronunciation/lab/sentences';
 import { guideTexts, lexiconTexts } from '../../src/domain/pronunciation/lab/lexicon';
-import { normalizeSpokenText } from '../../src/services/tts/voiceKey';
+import { normalizeSpokenText, type RecordedVoiceId } from '../../src/services/tts/voiceKey';
+import { LISTENING_SETS } from '../../src/data/ibdp/listeningSets';
 import { NEWS_EDITIONS } from '../../src/data/news';
 import { NEWS_LEVELS } from '../../src/data/news/types';
 import { DICTEE_ITEMS, acceptedSpellings } from '../../src/data/dictee';
@@ -47,13 +48,19 @@ export type LineSource =
   | 'lab-words'
   | 'lab-sentences'
   | 'news'
-  | 'dictee';
+  | 'dictee'
+  | 'ibdp-listening';
 
 export interface CatalogueLine {
   /** The authored text, exactly as the app speaks it (and as Azure receives it). */
   text: string;
   /** Where it first came from — a line used in two places is listed once. */
   source: LineSource;
+  /**
+   * The voice that records this line. Absent = Henri, the app's general voice. A regional voice
+   * (IB Paper 2 listening) records only the lines tagged with it, never the whole catalogue.
+   */
+  voice?: RecordedVoiceId;
 }
 
 /**
@@ -190,8 +197,33 @@ export function dicteeLines(): string[] {
 }
 
 /**
+ * IB Paper 2 listening: every line of every text of every set, with its speaker's voice (`ibdp §6`).
+ * Henri's lines are untagged, like the rest of the catalogue.
+ */
+export function ibdpListeningLines(): CatalogueLine[] {
+  const out: CatalogueLine[] = [];
+  for (const set of LISTENING_SETS) {
+    for (const text of set.texts) {
+      const voiceOf = new Map(text.speakers.map((s) => [s.id, s.voice]));
+      for (const line of text.lines) {
+        const voice = voiceOf.get(line.speaker);
+        if (!voice) throw new Error(`${text.id}: line spoken by unknown speaker "${line.speaker}"`);
+        out.push({ text: line.text, source: 'ibdp-listening', ...(voice === 'henri' ? {} : { voice: voice as RecordedVoiceId }) });
+      }
+    }
+  }
+  return out;
+}
+
+/** The voice that records a line (Henri unless tagged). */
+export function lineVoice(line: CatalogueLine): RecordedVoiceId {
+  return line.voice ?? 'henri';
+}
+
+/**
  * The whole catalogue, deduplicated by `normalizeSpokenText` (the key the
- * recording is stored under). Exam sets come from the bundled fixtures, which
+ * recording is stored under). Henri's lines are unique by text; a regional voice's line is unique by voice + text, so
+ * a sentence two voices both say is listed once for each. Exam sets come from the bundled fixtures, which
  * `npm run authoring:parity` keeps identical to the backend's published bank.
  */
 export function collectLines(): CatalogueLine[] {
@@ -225,6 +257,14 @@ export function collectLines(): CatalogueLine[] {
       seen.add(key);
       lines.push({ text, source });
     }
+  }
+  // IB Paper 2 listening: each line in its speaker's voice (a line Henri says that is already catalogued is skipped).
+  for (const line of ibdpListeningLines()) {
+    const text = normalizeSpokenText(line.text);
+    const key = line.voice ? `${line.voice}|${text}` : text;
+    if (text === '' || seen.has(key)) continue;
+    seen.add(key);
+    lines.push(line);
   }
   return lines;
 }

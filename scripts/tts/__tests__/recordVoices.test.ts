@@ -13,7 +13,7 @@ import {
   type RecordOptions,
 } from '../recordVoices';
 import type { CatalogueLine } from '../collectLines';
-import { voiceObjectPath } from '../../../src/services/tts/voiceKey';
+import { RECORDED_VOICES, voiceObjectPath } from '../../../src/services/tts/voiceKey';
 
 const ENV: RecordEnv = {
   azureKey: 'azure-secret',
@@ -248,6 +248,53 @@ describe('recordVoices', () => {
   });
 });
 
+describe('regional voices (IB listening)', () => {
+  const tagged = (text: string, voice: CatalogueLine['voice']): CatalogueLine => ({ text, source: 'ibdp-listening', voice });
+  const ALL = Object.keys(RECORDED_VOICES) as RecordOptions['voices'];
+
+  it('records a tagged line only in its own voice, and untagged lines only in Henri', async () => {
+    const { calls, fetchFn } = fakeNetwork();
+    const lines = [line('Un.'), tagged('Salut, ça va ?', 'sylvie'), tagged('Bonne journée.', 'ariane')];
+    const summary = await recordVoices(lines, { ...OPTIONS, voices: ALL }, ENV, deps(fetchFn).d);
+    expect(summary.recorded).toBe(3);
+    const sent = azureCalls(calls).map((c) => String(c.body));
+    expect(sent).toHaveLength(3); // never the catalogue × nine voices
+    expect(sent.filter((b) => b.includes('fr-FR-HenriNeural') && b.includes('Un.'))).toHaveLength(1);
+    expect(sent.filter((b) => b.includes('fr-CA-SylvieNeural') && b.includes('Salut'))).toHaveLength(1);
+    expect(sent.filter((b) => b.includes('fr-CH-ArianeNeural') && b.includes('Bonne journée.'))).toHaveLength(1);
+    const paths = uploads(calls).map((c) => c.url);
+    expect(paths.filter((u) => u.includes('/v2/henri/'))).toHaveLength(1);
+    expect(paths.filter((u) => u.includes('/v2/sylvie/'))).toHaveLength(1);
+    expect(paths.filter((u) => u.includes('/v2/ariane/'))).toHaveLength(1);
+  });
+
+  it('skips a tagged line already stored under its voice', async () => {
+    const stored = await voiceObjectPath('Salut, ça va ?', 'sylvie');
+    const { calls, fetchFn } = fakeNetwork({ existing: [stored] });
+    const summary = await recordVoices([tagged('Salut, ça va ?', 'sylvie')], { ...OPTIONS, voices: ALL }, ENV, deps(fetchFn).d);
+    expect(summary).toMatchObject({ recorded: 0, skipped: 1 });
+    expect(azureCalls(calls)).toHaveLength(0);
+  });
+
+  it('a Henri-only run ignores lines tagged for another voice', async () => {
+    const { calls, fetchFn } = fakeNetwork();
+    await recordVoices([tagged('Salut.', 'jean')], OPTIONS, ENV, deps(fetchFn).d);
+    expect(azureCalls(calls)).toHaveLength(0);
+  });
+
+  it('counts tagged lines in the budget guard', async () => {
+    const long = tagged('a'.repeat(BUDGET_LIMIT_CHARS + 1), 'charline');
+    const { calls, fetchFn } = fakeNetwork();
+    const summary = await recordVoices([long], { ...OPTIONS, voices: ALL }, ENV, deps(fetchFn).d);
+    expect(summary.aborted).toMatch(/budget guard/);
+    expect(azureCalls(calls)).toHaveLength(0);
+  });
+
+  it('names the regional voice in the SSML', () => {
+    expect(buildSsml('Salut', 'gerard')).toContain('<voice name="fr-BE-GerardNeural">');
+  });
+});
+
 describe('parseArgs / readEnv', () => {
   it('parses the flags the workflow passes, including an empty --limit', () => {
     expect(parseArgs(['--dry-run', '--limit', '5', '--voices', 'henri'])).toEqual({
@@ -256,7 +303,8 @@ describe('parseArgs / readEnv', () => {
       voices: ['henri'],
       allowOver: false,
     });
-    expect(parseArgs(['--limit=', '--allow-over'])).toMatchObject({ limit: null, allowOver: true, voices: ['henri'] });
+    expect(parseArgs(['--limit=', '--allow-over'])).toMatchObject({ limit: null, allowOver: true, voices: Object.keys(RECORDED_VOICES) });
+    expect(parseArgs(['--voices', 'henri,sylvie']).voices).toEqual(['henri', 'sylvie']);
     expect(() => parseArgs(['--limit', '0'])).toThrow(/positive integer/);
     expect(() => parseArgs(['--voices', 'bob'])).toThrow(/--voices/);
     expect(() => parseArgs(['--voices', 'denise'])).toThrow(/--voices/);

@@ -6,7 +6,7 @@
  *
  *   npm run voices:record -- --dry-run
  *   AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=... SUPABASE_URL=... SUPABASE_SERVICE_KEY=... \
- *     npm run voices:record -- [--limit N] [--voices henri] [--allow-over]
+ *     npm run voices:record -- [--limit N] [--voices henri,sylvie] [--allow-over]
  *
  * - Paths come from `src/services/tts/voiceKey.ts`, the same module the app
  *   uses, so a recording is found by exactly the text that is spoken.
@@ -16,6 +16,8 @@
  * - Azure F0 allows ~20 requests/min and 500k characters/month: requests are
  *   spaced ≥ 3.4 s apart, and a run that would send more than 450k characters
  *   aborts unless `--allow-over`.
+ * - Voices: Henri records every untagged line; a regional voice (IB listening) records only the lines whose
+ *   `CatalogueLine.voice` names it — never the whole catalogue × voices.
  * - `--limit N` records at most N missing lines per voice.
  * - `--dry-run` prints the catalogue's counts and characters and makes no
  *   network call, so it needs no secrets.
@@ -23,7 +25,7 @@
  */
 
 import { pathToFileURL } from 'node:url';
-import { collectLines, type CatalogueLine, type LineSource } from './collectLines';
+import { collectLines, lineVoice, type CatalogueLine, type LineSource } from './collectLines';
 import {
   RECORDED_VOICES,
   TTS_BUCKET,
@@ -327,7 +329,11 @@ export async function recordVoices(
 
   const items: Item[] = [];
   for (const voice of options.voices) {
-    for (const line of lines) items.push({ voice, line, path: await voiceObjectPath(line.text, voice) });
+    // Henri records every untagged line; any other voice records ONLY the lines tagged with it.
+    for (const line of lines) {
+      if (lineVoice(line) !== voice) continue;
+      items.push({ voice, line, path: await voiceObjectPath(line.text, voice) });
+    }
   }
 
   if (options.dryRun) {

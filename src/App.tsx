@@ -57,6 +57,7 @@ import {
   Part3Drill,
   IbOralSim,
   IbWriting,
+  IbListening,
   MissionPlayer,
   Learn,
   LearnSounds,
@@ -372,6 +373,7 @@ function AppShell() {
           <Route path="/ib/part3" element={<Part3Drill />} />
           <Route path="/ib/oral" element={<IbOralSim />} />
           <Route path="/ib/writing" element={<IbWriting />} />
+          <Route path="/ib/listening" element={<IbListening />} />
           <Route path="/junior" element={<JuniorHome />} />
           <Route path="/junior/:themeId" element={<MissionPlayer />} />
           <Route path="/learn" element={<Learn />} />

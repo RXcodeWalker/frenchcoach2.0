@@ -31,7 +31,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { collectLines, type CatalogueLine, type LineSource } from './collectLines';
+import { collectLines, lineVoice, type CatalogueLine, type LineSource } from './collectLines';
 import {
   AbortRun,
   listExisting,
@@ -239,6 +239,7 @@ export async function alignVoices(
   const items: Item[] = [];
   for (const voice of options.voices) {
     for (const line of lines) {
+      if (lineVoice(line) !== voice) continue; // a regional voice only has the lines tagged with it
       if (!options.sources.includes(line.source) || timedWords(line.text).length < 2) continue;
       const mp3Path = await voiceObjectPath(line.text, voice);
       items.push({ voice, line, mp3Path, jsonPath: timingsPathFor(mp3Path) });

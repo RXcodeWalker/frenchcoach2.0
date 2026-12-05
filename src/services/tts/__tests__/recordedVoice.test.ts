@@ -49,6 +49,17 @@ describe('recordedVoicesEnabled', () => {
 });
 
 describe('playRecorded', () => {
+  it("plays a line from the requested voice's path (IB listening's regional voices), Henri by default", async () => {
+    const sylvie = recordedVoiceUrl(SUPABASE, await voiceObjectPath('Salut !', 'sylvie'));
+    expect(sylvie).toContain('/v2/sylvie/');
+    expect(sylvie).not.toBe(await urlOf('Salut !'));
+    const { result, audio } = await start('Salut !', { voice: 'sylvie' });
+    expect(audio.src).toBe(sylvie);
+    audio.emit('playing');
+    audio.emit('ended');
+    await expect(result).resolves.toBe('played');
+  });
+
   it('plays the file at the voiceKey URL and resolves "played" when it ends', async () => {
     const onStart = vi.fn();
     const onEnd = vi.fn();
