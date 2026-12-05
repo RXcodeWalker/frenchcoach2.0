@@ -83,3 +83,15 @@ describe('error mapping', () => {
     expect(newIbdpId()).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
+
+describe('parseIbdpMarks', () => {
+  it('accepts well-formed marks and rejects anything malformed', async () => {
+    const { parseIbdpMarks, parseMarksCalibrated } = await import('../ibdpApi');
+    expect(parseIbdpMarks({ A: { mark: 7, max: 12 } })).toEqual({ A: { mark: 7, max: 12 } });
+    for (const bad of [null, undefined, 5, 'x', [], {}, { A: 7 }, { A: { mark: 13, max: 12 } }, { A: { mark: -1, max: 12 } }, { A: { mark: 1, max: 0 } }, { A: { mark: NaN, max: 12 } }, { A: { mark: 1, max: 12 }, B: null }]) {
+      expect(parseIbdpMarks(bad)).toBeNull();
+    }
+    expect(parseMarksCalibrated(true)).toBe(true);
+    expect(parseMarksCalibrated('true')).toBeNull();
+  });
+});

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { bandByKey, bandKey } from '../../../../domain/ibdp';
 import { BELOW_FIRST_PRESENTATION_COPY, CULTURAL_LINK_HEADING, NO_CULTURAL_LINK_COPY, PRESENTATION_INTRO, FeedbackView } from '../../part3/FeedbackView';
-import type { OralFeedbackResponse } from '../../ibdpApi';
+import { MARKS_UNCALIBRATED_COPY } from '../../MarksView';
+import type { IbdpMarks, OralFeedbackResponse } from '../../ibdpApi';
 
 afterEach(cleanup);
 
@@ -22,7 +23,7 @@ const response = (over: Partial<OralFeedbackResponse> = {}): OralFeedbackRespons
   ],
   coaching: 'Keep going.',
   cultural_link: { present: true, quote: QUOTE },
-  marks: { A: 7, B1: 5, total: 20, grade: 6 },
+  marks: null,
   model_used: 'groq',
   ...over,
 });
@@ -37,8 +38,40 @@ describe('FeedbackView for the SL simulator', () => {
     const descriptor = bandByKey(b1Key)!.band.descriptor;
     for (const lineText of descriptor) expect(screen.getByTestId('descriptor-B1').textContent).toContain(lineText);
     expect(screen.getByTestId('insufficient-B2')).toBeTruthy();
-    // marks is never read, even when present
+    // marks: null renders exactly as before
+    expect(screen.queryByTestId('marks-total-card')).toBeNull();
     expect(root.textContent).not.toMatch(/marks?\b.*\d|\bgrade\b|\b20\b|\/\s*\d/i);
+  });
+
+  it('malformed marks (old shape, bad numbers) render nothing', () => {
+    for (const bad of [{ A: 7, total: 20 }, { A: { mark: 9, max: 7 } }, { A: { mark: 'x', max: 7 } }, {}, [], 'x'] as unknown[]) {
+      render(<FeedbackView level="SL" feedback={response({ marks: bad as IbdpMarks })} />);
+      expect(screen.queryByTestId('marks-total-card')).toBeNull();
+      expect(screen.queryByTestId('mark-A')).toBeNull();
+      cleanup();
+    }
+  });
+
+  const SL_MARKS: IbdpMarks = { A: { mark: 8, max: 12 }, B1: { mark: 5, max: 10 }, B2: { mark: 6, max: 10 }, C: { mark: 7, max: 10 } };
+  const HL_MARKS: IbdpMarks = { A: { mark: 9, max: 12 }, B1: { mark: 4, max: 6 }, B2: { mark: 3, max: 6 }, C: { mark: 8, max: 12 } };
+
+  it.each([['SL', SL_MARKS, '26 / 42'], ['HL', HL_MARKS, '24 / 36']] as const)('%s full oral: N / max per criterion, the total, the uncalibrated line, no grade, cultural card free of numbers', (level, marks, total) => {
+    render(<FeedbackView level={level} full feedback={response({ marks, marks_calibrated: false, cultural_link: level === 'SL' ? { present: true, quote: QUOTE } : null })} />);
+    for (const [id, m] of Object.entries(marks)) expect(screen.getByTestId(`mark-${id}`).textContent).toBe(`${m.mark} / ${m.max}`);
+    expect(screen.getByTestId('marks-total').textContent).toBe(`Total: ${total}`);
+    expect(screen.getByTestId('marks-note').textContent).toBe(MARKS_UNCALIBRATED_COPY);
+    const t = screen.getByTestId('oral-feedback').textContent ?? '';
+    expect(t).not.toMatch(/\bgrade\b|predicted|your (mark|score)/i);
+    expect(t).not.toMatch(/\b[1-7]\s*\/\s*7\b/);
+    if (level === 'SL') expect(screen.getByTestId('cultural-link').textContent).not.toMatch(/\d/);
+  });
+
+  it('shows just "Practice estimate." once marks_calibrated is true, and the long line when it is null or absent', () => {
+    render(<FeedbackView level="SL" feedback={response({ marks: SL_MARKS, marks_calibrated: true })} />);
+    expect(screen.getByTestId('marks-note').textContent).toBe('Practice estimate.');
+    cleanup();
+    render(<FeedbackView level="SL" feedback={response({ marks: SL_MARKS, marks_calibrated: null })} />);
+    expect(screen.getByTestId('marks-note').textContent).toBe(MARKS_UNCALIBRATED_COPY);
   });
 
   it('a present cultural link shows the learner’s own quote under "Your link to the francophone world"', () => {

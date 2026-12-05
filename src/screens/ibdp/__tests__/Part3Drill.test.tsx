@@ -168,6 +168,26 @@ describe('Part3Drill feedback', () => {
     expect(feedback.mock.calls[0][0]).toMatchObject({ edition: 'LB2020', part: 'part3' });
   }
 
+  it('with marks: shows N / max per criterion, the total and the uncalibrated line, no grade', async () => {
+    await finish({
+      edition: 'LB2020',
+      scope_note: 'Part 3 only.',
+      criteria: [
+        { criterion: 'A', status: 'banded', band_key: key, evidence: [], next_step: '' },
+        { criterion: 'B2', status: 'insufficient_evidence', band_key: null, evidence: [], next_step: '' },
+        { criterion: 'C', status: 'banded', band_key: 'oral.SL.C.1', evidence: [], next_step: '' },
+      ],
+      coaching: 'Keep going.',
+      marks: { A: { mark: 7, max: 12 }, B2: { mark: 3, max: 10 }, C: { mark: 5, max: 10 } },
+      marks_calibrated: false,
+      model_used: 'groq',
+    });
+    expect(screen.getByTestId('mark-A').textContent).toBe('7 / 12');
+    expect(screen.getByTestId('marks-total').textContent).toBe('Total: 15 / 32');
+    expect(screen.getByTestId('marks-note').textContent).toMatch(/^Practice estimate — not yet checked against IB-marked work, so it may be off by a band or more\./);
+    expect(screen.getByTestId('part3-feedback').textContent).not.toMatch(/\bgrade\b|predicted|your (mark|score)/i);
+  });
+
   it('renders the descriptor text verbatim, the scope note and the footer, with no mark numbers', async () => {
     await finish({
       edition: 'LB2020',

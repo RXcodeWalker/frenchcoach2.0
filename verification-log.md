@@ -5212,3 +5212,12 @@ silence; the ticking clock inside a live region; "Both" vs « les deux ». Gates
 fail on clean `origin/main`). Spot-checked the review's inputs against the real checker. **Known limit:** colloquial
 negation without « ne » before a verb (« elle va plus accueillir… ») is not detected. **Not verified:** no recorded
 regional audio yet, no real-browser run; Paper 2 reading is not built (`paper2-reading-format` unsourced).
+
+## 2026-12-05 — IB marks shown under the owner's uncalibrated override
+
+Owner decision: show IB criterion marks before calibration. Backend `IBDP_CRITERION_MARKS=uncalibrated`
+(set on Render production 2026-12-05) releases marks with `marks_calibrated: false` (test pins that the plain
+flag still needs a record); frontend `MarksView.tsx` shows "N / max" per criterion, a total and the
+uncalibrated-estimate line, never a grade. ADR 0020 amended. Gates: backend `pytest tests` 1,661 passed;
+`npm run typecheck` passes; IB + routing suites 345 passed; eslint 0 errors. **Not verified:** accuracy of
+the marks — that is exactly what calibration would measure, and none has been done.

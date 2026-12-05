@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { PAPER1_CONTEXT_NOTE, PAPER1_CRITERIA, bandKey } from '../../../../domain/ibdp';
-import type { Paper1FeedbackResponse } from '../../ibdpApi';
+import type { IbdpMarks, Paper1FeedbackResponse } from '../../ibdpApi';
+import { MARKS_UNCALIBRATED_COPY } from '../../MarksView';
 import { FEEDBACK_FOOTER } from '../../part3/FeedbackView';
 import { Paper1FeedbackView } from '../Paper1FeedbackView';
 import { CONTEXT_NOTE_LEAD, NOT_JUDGED_COPY, UNCLEAR_COPY, WRITING_BELOW_FIRST_COPY } from '../copy';
@@ -85,8 +86,8 @@ describe('Paper1FeedbackView', () => {
     }
   });
 
-  it('renders no mark, band number, grade or score, even when the response carries marks', () => {
-    const fb = base({ marks: { A: 9, B: 8, C: 4, total: 21, out_of: 30 }, context_note: true });
+  it('renders no mark, band number, grade or score when marks is null or malformed', () => {
+    const fb = base({ marks: { A: 9, B: 8, C: 4, total: 21, out_of: 30 } as unknown as IbdpMarks, context_note: true });
     render(<Paper1FeedbackView level="SL" feedback={fb} />);
     const t = text();
     for (const re of MARK_PATTERNS) expect(t).not.toMatch(re);
@@ -118,5 +119,25 @@ describe('Paper1FeedbackView', () => {
     render(<Paper1FeedbackView level="HL" feedback={base({ criteria: [{ criterion: 'A', status: 'banded', band_key: bandKey('paper1', 'HL', 'A', 2), evidence: [], next_step: '' }] })} />);
     expect(screen.getByTestId('paper1-footer').textContent).toBe('Practice feedback, not an IB mark. Not affiliated with or endorsed by the International Baccalaureate.');
     expect(screen.getByTestId('descriptor-A').textContent).toContain(PAPER1_CRITERIA.HL[0].bands[2].descriptor[0]);
+  });
+
+  it('with marks: N / max per criterion, the total, the uncalibrated line, and no grade', () => {
+    const marks: IbdpMarks = { A: { mark: 8, max: 12 }, B: { mark: 7, max: 12 }, C: { mark: 4, max: 6 } };
+    render(<Paper1FeedbackView level="SL" feedback={base({ marks, marks_calibrated: false })} />);
+    expect(screen.getByTestId('mark-A').textContent).toBe('8 / 12');
+    expect(screen.getByTestId('mark-B').textContent).toBe('7 / 12');
+    expect(screen.getByTestId('mark-C').textContent).toBe('4 / 6');
+    expect(screen.getByTestId('marks-total').textContent).toBe('Total: 19 / 30');
+    expect(screen.getByTestId('marks-note').textContent).toBe(MARKS_UNCALIBRATED_COPY);
+    expect(text()).not.toMatch(/\bgrade\b|predicted|your (mark|score)/i);
+    cleanup();
+    render(<Paper1FeedbackView level="SL" feedback={base({ marks, marks_calibrated: true })} />);
+    expect(screen.getByTestId('marks-note').textContent).toBe('Practice estimate.');
+  });
+
+  it('shows no marks card when the response was not judged', () => {
+    const marks: IbdpMarks = { A: { mark: 8, max: 12 } };
+    render(<Paper1FeedbackView level="SL" feedback={base({ marks, model_used: 'none' })} />);
+    expect(screen.queryByTestId('marks-total-card')).toBeNull();
   });
 });

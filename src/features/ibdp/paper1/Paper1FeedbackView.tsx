@@ -2,13 +2,14 @@
  * The Paper 1 practice feedback (ibdp §5, §8, ADR 0020). Order: how the response fits its task first (context, purpose,
  * audience, text type — each with the learner's own words), then, only when the backend flags it, the guide's p.35 note quoted
  * verbatim, then criteria A, B and C as the sourced descriptor the response best matched, then the word count against the
- * level's range (reported, never judged), coaching and the footer. Never a mark, a band's min–max, its index or a grade:
- * `marks` in the response is ignored on purpose (ADR 0020 — display arrives only with its own reviewed change).
+ * level's range (reported, never judged), coaching and the footer. Never a band's min–max, its index or a grade. Practice
+ * marks ("N / max" per criterion + total, labelled an estimate) show only when `marks` is well-formed (owner decision 2026-12-05).
  */
 import { motion } from 'framer-motion';
 import { PAPER1_CONTEXT_NOTE, PAPER1_CRITERIA, bandByKey, type Level } from '../../../domain/ibdp';
 import { enter } from '../../../components/motion/variants';
-import type { Paper1Aspect, Paper1CriterionFeedback, Paper1FeedbackResponse, Paper1TaskFitItem, Paper1Verdict } from '../ibdpApi';
+import { parseIbdpMarks, parseMarksCalibrated, type IbdpMarks, type Paper1Aspect, Paper1CriterionFeedback, Paper1FeedbackResponse, Paper1TaskFitItem, Paper1Verdict } from '../ibdpApi';
+import { CriterionMark, MarksTotal } from '../MarksView';
 import { INSUFFICIENT_COPY, FEEDBACK_FOOTER } from '../part3/FeedbackView';
 import {
   ASPECTS, CONTEXT_NOTE_CITE, CONTEXT_NOTE_LEAD, NOT_JUDGED_COPY, NOT_JUDGED_HEADING, UNCLEAR_COPY, VERDICT_WORDS, WRITING_BELOW_FIRST_COPY, WRITING_DESCRIPTOR_INTRO,
@@ -35,7 +36,7 @@ function TaskFitRow({ id, label, question, item }: { id: Paper1Aspect; label: st
   );
 }
 
-function CriterionCard({ level, item }: { level: Level; item: Paper1CriterionFeedback }) {
+function CriterionCard({ level, item, marks }: { level: Level; item: Paper1CriterionFeedback; marks: IbdpMarks | null }) {
   const fallback = PAPER1_CRITERIA[level].find((c) => c.id === item.criterion);
   // Only a band of THIS component's own table counts: Paper 1, this level, this criterion.
   const found = item.status === 'banded' && item.band_key ? bandByKey(item.band_key) : null;
@@ -43,7 +44,10 @@ function CriterionCard({ level, item }: { level: Level; item: Paper1CriterionFee
   const criterion = hit?.criterion ?? fallback;
   return (
     <motion.section variants={enter} aria-labelledby={`p1-crit-${item.criterion}`} className="surface rounded-card p-5" data-testid={`criterion-${item.criterion}`}>
-      <h3 id={`p1-crit-${item.criterion}`} className="text-title text-ink">{criterion?.name ?? item.criterion}</h3>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id={`p1-crit-${item.criterion}`} className="text-title text-ink">{criterion?.name ?? item.criterion}</h3>
+        <CriterionMark id={item.criterion} marks={marks} />
+      </div>
       {criterion && <p className="mt-1 text-body-s text-ink-muted">{criterion.question}</p>}
 
       {hit ? (
@@ -80,7 +84,7 @@ function CriterionCard({ level, item }: { level: Level; item: Paper1CriterionFee
 }
 
 export function Paper1FeedbackView({ level, feedback }: { level: Level; feedback: Paper1FeedbackResponse }) {
-  // feedback.marks is deliberately never read (ADR 0020).
+  const marks = parseIbdpMarks(feedback.marks);
   const judged = feedback.model_used !== 'none';
   const { words, range } = feedback.measures;
   const order = ['A', 'B', 'C'] as const;
@@ -111,7 +115,9 @@ export function Paper1FeedbackView({ level, feedback }: { level: Level; feedback
         </motion.figure>
       )}
 
-      {judged && criteria.map((item) => <CriterionCard key={item.criterion} level={level} item={item} />)}
+      {judged && criteria.map((item) => <CriterionCard key={item.criterion} level={level} item={item} marks={marks} />)}
+
+      {judged && <MarksTotal marks={marks} calibrated={parseMarksCalibrated(feedback.marks_calibrated)} />}
 
       <motion.section variants={enter} aria-labelledby="p1-length" className="surface rounded-card p-5" data-testid="paper1-length">
         <h3 id="p1-length" className="text-title text-ink">Length</h3>

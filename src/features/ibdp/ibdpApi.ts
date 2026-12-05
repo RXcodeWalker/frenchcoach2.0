@@ -69,6 +69,32 @@ export interface OralFeedbackRequest {
   durations?: { presentation_sec: number; part2_sec: number; part3_sec: number };
 }
 
+/** One criterion's practice mark out of its maximum. */
+export interface IbdpCriterionMark { mark: number; max: number }
+export type IbdpMarks = Record<string, IbdpCriterionMark>;
+
+/** Strict, defensive parse: anything that is not a non-empty map of `{mark, max}` with 0 <= mark <= max (finite, max > 0) is null. */
+export function parseIbdpMarks(raw: unknown): IbdpMarks | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: IbdpMarks = {};
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!v || typeof v !== 'object') return null;
+    const { mark, max } = v as { mark?: unknown; max?: unknown };
+    if (typeof mark !== 'number' || typeof max !== 'number' || !Number.isFinite(mark) || !Number.isFinite(max) || max <= 0 || mark < 0 || mark > max) return null;
+    out[id] = { mark, max };
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Only a real boolean counts; anything else is "not calibrated known" (null). */
+export function parseMarksCalibrated(raw: unknown): boolean | null {
+  return typeof raw === 'boolean' ? raw : null;
+}
+
+function normaliseMarks<T extends { marks?: unknown; marks_calibrated?: unknown }>(res: T): T {
+  return { ...res, marks: parseIbdpMarks(res.marks), marks_calibrated: parseMarksCalibrated(res.marks_calibrated) };
+}
+
 export interface OralEvidence { quote: string; why: string }
 
 export interface OralCriterionFeedback {
@@ -91,8 +117,10 @@ export interface OralFeedbackResponse {
   criteria: OralCriterionFeedback[];
   coaching: string;
   cultural_link?: OralCulturalLink | null;
-  /** Always null today (ADR 0020 gate). The screen ignores it. */
-  marks: unknown;
+  /** Per-criterion practice marks (owner decision 2026-12-05), or null. Use `parseIbdpMarks` on anything read from the wire. */
+  marks: IbdpMarks | null;
+  /** True only once a passed, owner-approved calibration record backs the marks; false/null: show the uncalibrated label. */
+  marks_calibrated?: boolean | null;
   measures?: Record<string, unknown>;
   guardrails_applied?: unknown[];
   model_used: string;
@@ -143,8 +171,9 @@ export interface Paper1FeedbackResponse {
   context_note: boolean;
   criteria: Paper1CriterionFeedback[];
   coaching: string;
-  /** Always null today (ADR 0020 gate). The screen ignores it. */
-  marks: unknown;
+  /** Per-criterion practice marks (owner decision 2026-12-05), or null. */
+  marks: IbdpMarks | null;
+  marks_calibrated?: boolean | null;
   guardrails_applied?: unknown[];
   /** `none` when the response was not judged (too short, not French): no call, no charge. */
   model_used: string;
@@ -215,12 +244,12 @@ export function ibdpOralTurn(req: OralTurnRequest): Promise<OralTurnResponse> {
 
 /** The end-of-oral feedback: the backend runs one or two judge calls under one grant, so it is slower than a turn. */
 export function ibdpOralFeedback(req: OralFeedbackRequest): Promise<OralFeedbackResponse> {
-  return call<OralFeedbackResponse>('/api/ibdp/oral/feedback', req, 60_000);
+  return call<OralFeedbackResponse>('/api/ibdp/oral/feedback', req, 60_000).then(normaliseMarks);
 }
 
 /** The Paper 1 feedback: the backend runs two judge calls under one grant, so it is slower than a turn. */
 export function ibdpPaper1Feedback(req: Paper1FeedbackRequest): Promise<Paper1FeedbackResponse> {
-  return call<Paper1FeedbackResponse>('/api/ibdp/writing/feedback', req, 60_000);
+  return call<Paper1FeedbackResponse>('/api/ibdp/writing/feedback', req, 60_000).then(normaliseMarks);
 }
 
 /** Whisper's reading of one candidate turn; failures are mapped like the other two calls. */

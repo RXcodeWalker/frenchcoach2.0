@@ -172,3 +172,12 @@ same three layers and the same gate.
 5. **A grant belongs to its content.** Every IB feedback grant (Paper 1 and the oral `/feedback` routes)
    is keyed on `request_id` plus a digest of the rest of the request: a retry replays its grant, while
    new text under a reused id is a new charge.
+
+## Amendment 2026-12-05 — owner override: uncalibrated marks shown
+
+The owner chose to show criterion marks now, before any calibration ("it's fine for now"). This does not
+pretend the gate passed: no calibration record was written. Instead `IBDP_CRITERION_MARKS=uncalibrated`
+releases marks with `marks_calibrated: false`, and the app labels every such total "Practice estimate — not
+yet checked against IB-marked work, so it may be off by a band or more." No grade or `pastGradeRange` is
+derived from them. The calibration path and thresholds above are unchanged; when a component passes
+calibration, its marks show `marks_calibrated: true`. Reverting is unsetting the env var.
