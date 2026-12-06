@@ -31,6 +31,8 @@ const ALLOWED: Record<string, string> = {
     'data computation only (Session.score write, XP calc, and mood/expression selection) — all read inside the `unscored ? ... : finalScore` branch, same shape as rolePlayDrill/RolePlayDrill.tsx',
   'src/features/learn/markingLevel.ts':
     'data computation only (scoreLearnAttempt: the Exam-standard bookkeeping score, read after the isUnscored early return) — never rendered',
+  'src/screens/StoryMode.tsx':
+    'data computation only (XP calc, Session.score write, expression selection, and a write-only running total) — all read after the isUnscored check, and the story screen renders no score',
   'src/screens/OnboardingPlacement.tsx':
     'data computation only (finalScore passthrough to observeAttempt, gated by isUnscored before use) — the placement diagnostic never renders a mark/band/grade to the user',
 };

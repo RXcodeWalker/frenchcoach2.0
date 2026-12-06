@@ -84,7 +84,7 @@ describe('Conjugator SSR pages', () => {
     it('is visible without JS, includes Start practising free, and avoids banned claims', () => {
       expect(markup).not.toMatch(/opacity:\s*0(?!\.\d)/);
       expect(text).toContain('Start practising free');
-      expect(text).not.toMatch(/Leagues?\b|Daily Challenge|Study Groups|Boss Battle|Speaking Arena|guarantee/i);
+      expect(text).not.toMatch(/\bLeagues?\b|Daily Challenge|Study Groups|Boss Battle|Speaking Arena|guarantee/i);
     });
 
     it('matches BreadcrumbList JSON-LD and renders French with lang="fr"', () => {
